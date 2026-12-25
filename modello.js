@@ -26,7 +26,7 @@ function stato3(){
  return d}
 async function motore(){
  if(T)return;
- const v="three@0.160.0",vie=[["https://cdn.jsdelivr.net/npm/"+v+"/+esm","https://cdn.jsdelivr.net/npm/"+v+"/examples/jsm/loaders/GLTFLoader.js/+esm"],["https://esm.sh/"+v,"https://esm.sh/"+v+"/examples/jsm/loaders/GLTFLoader.js"]];
+ const v="three@0.180.0",vie=[["https://cdn.jsdelivr.net/npm/"+v+"/+esm","https://cdn.jsdelivr.net/npm/"+v+"/examples/jsm/loaders/GLTFLoader.js/+esm"],["https://esm.sh/"+v,"https://esm.sh/"+v+"/examples/jsm/loaders/GLTFLoader.js"]];
  let err;
  for(const [a,b] of vie)try{const t=await import(a),l=await import(b);Carica=new l.GLTFLoader();T=t;return}catch(e){err=e}
  throw err}
@@ -515,4 +515,15 @@ camerino=function(){
  const D=stato3(),t=el("p","Calcolo le misure…","",k);t.id="misure-cm";t.setAttribute("role","status");t.style.fontWeight="600";
  const riga=el("div","","",k);k.insertBefore(riga,k.children[1]);k.insertBefore(t,k.children[1]);
  const disegna=()=>{riga.replaceChildren();scelte(riga,[[true,"Metro visibile"],[false,"Nascosto"]],x=>x===(D.metro!==false),x=>{D.metro=x;salva();disegna();if(vivo)vivo.aggiorna()})};disegna()};
+ // Ignora le regolazioni danneggiate, così il corpo non si deforma mai
+const cuoci0=cuoci;
+cuoci=function(m,w){
+ const mp=m.geometry.morphAttributes.position||[],d=m.morphTargetDictionary||{},buoni={};
+ Object.entries(w).forEach(([k,v])=>{
+  const a=mp[d[k]];if(!a)return;
+  if(a.sano===undefined){
+   let x=0;for(let i=0;i<a.count;i++)x=Math.max(x,Math.abs(a.getX(i)),Math.abs(a.getY(i)),Math.abs(a.getZ(i)));
+   a.sano=x<.45}
+  if(a.sano)buoni[k]=v});
+ return cuoci0(m,buoni)};
 })();
