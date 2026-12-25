@@ -601,4 +601,89 @@ const rifinisci=setInterval(()=>{
   if(localStorage.getItem("rosahub-cat-sexy")==="1")return;
   localStorage.setItem("rosahub-cat-sexy","1")}catch(e){return}
  scarica()},400);
+ // Toys
+ORDINE.push("Toys");
+NEGOZI.push(
+{n:"Chastity Cage Co",d:"chastitycage.co",s:"Toys",p:2,sicuro:1},
+{n:"Chastity Cages",d:"chastitycages.co",s:"Toys",p:2,sicuro:1},
+{n:"GXLOCK",d:"gxlockstore.myshopify.com",s:"Toys",p:2,sicuro:1},
+{n:"Chastity Box",d:"chastitybox.com",s:"Toys",p:2,sicuro:1},
+{n:"AdultVibeToys",d:"adultvibetoys.com",s:"Toys",p:8,sicuro:1},
+{n:"Stag Shop",d:"stagshop.com",s:"Toys",p:6,sicuro:1},
+{n:"HoneySX",d:"www.honeysx.com",s:"Toys",p:2,sicuro:1},
+{n:"DirtyToyz",d:"dirtytoyz.com",s:"Toys",p:2,sicuro:1},
+{n:"OTOUCH",d:"www.otouchfun.com",s:"Toys",p:1,sicuro:1});
+const GENERI=[
+["Chastity cage",/chastity|cock.?cage|cock.?lock/i],
+["Masturbatore",/masturbat|stroker|fleshlight/i],
+["Butt plug",/butt.?plug|anal.?plug|\bplugs?\b|anal beads|prostate/i],
+["Dildo",/dildo|\bdong\b|strap.?on/i],
+["Vibratore",/vibrat|\bwand\b|massager|\bbullet\b|rabbit|clit|suction toy|love egg/i]];
+REGOLE.Toys=GENERI.map(([nome,re])=>({nome,re,forma:"fiocco"}));
+REGOLE.Toys.push({nome:"Toy",re:/./,forma:"fiocco"});
+const TOY_NO=/\bdolls?\b|torso|teen|school|anime|hentai|young|virgin|loli|petite|\blube|lubricant|cleaner|batter(y|ies)|charger|\bbook\b|dvd|gift ?card|popper|condom|replacement|spare|\bpills?\b|cream|spray|horse|\bdogs?\b|canine|equine|wolf|animal|\bpup|\bkids?\b|\bbaby\b|storage|poster|t-?shirt|sticker/i;
+const TOY_DETTAGLI=[["micro|mini|small|tiny|nub","mini"],["inverted|negative","inverso"],["\\bflat\\b","piatto"],["belt","con cintura"],["steel|metal","in metallo"],["glass","in vetro"],["resin|3d","in resina"],["wood","in legno"],["realistic|lifelike","realistico"],["double|dual","doppio"],["huge|\\bxl\\b|xxl|large|giant","grande"],["suction cup","con ventosa"],["fantasy|monster|dragon|tentacle|alien","fantasy"],["strap.?on|harness","strap-on"],["\\btail\\b","con coda"],["jewel|\\bgem\\b|crystal|rhinestone","gioiello"],["beads","a sfere"],["inflatable","gonfiabile"],["prostate","per prostata"],["wand","wand"],["rabbit","rabbit"],["bullet","bullet"],["\\begg\\b","a ovetto"],["suck|suction(?! cup)|air pulse","a suzione"],["thrust","a spinta"],["remote","con telecomando"],["\\bapp\\b","con app"],["heat","riscaldante"],["automatic|hands.?free","automatico"],["clear|transparent","trasparente"],["\\bset\\b|\\bkit\\b","in set"]].map(x=>[new RegExp(x[0],"i"),x[1]]);
+
+const sezione1=sezione;
+sezione=function(p){
+ if(p.fissa!=="Toys")return sezione1(p);
+ const t=(p.title||"")+" "+(p.product_type||"");
+ return!TOY_NO.test(t)&&GENERI.some(g=>g[1].test(t))?"Toys":null};
+const inStile1=inStile;
+inStile=function(p,s){return s==="Toys"||inStile1(p,s)};
+const battezza1=battezza;
+battezza=function(p,s,usati){
+ if(s!=="Toys")return battezza1(p,s,usati);
+ const t=p.title,tutto=t+" "+(p.product_type||""),g=GENERI.find(x=>x[1].test(t))||GENERI.find(x=>x[1].test(tutto)),c=coloreDi(p);
+ const m=/(\d+(?:\.\d+)?)\s*-?\s*(?:inch(?:es)?\b|in\b|["”″])/i.exec(t),cm=/(\d+(?:\.\d+)?)\s*cm\b/i.exec(t);
+ let lungo=cm?+cm[1]:m?+m[1]*2.54:0;if(lungo<2||lungo>60)lungo=0;
+ const det=TOY_DETTAGLI.filter(d=>d[0].test(t)).map(d=>d[1]);
+ if(g[0]!=="Vibratore"&&/vibrat/i.test(t))det.push("vibrante");
+ const coda=(lungo?" "+Math.round(lungo)+" cm":"")+(c?" · "+c[1]:"");
+ let n="";
+ for(let q=Math.min(2,det.length);q<=Math.min(4,det.length);q++){n=[g[0],...det.slice(0,q)].join(" ")+coda;if(!usati.has(n))break}
+ if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
+ usati.add(n);
+ return{n,k:["fiocco",c?c[2]:"r","-"],q:g[0]}};
+
+// Carica solo i Toys, senza rifare il resto dell'Armadio
+async function caricaToys(){
+ if(inCorso)return;
+ inCorso=true;problema="";
+ const nuovo={},usati={},conto={};ORDINE.forEach(s=>{nuovo[s]=[];usati[s]=new Set()});
+ for(const z of NEGOZI.filter(x=>x.s==="Toys")){
+  faccio=z.n;stato();
+  try{conto[z.n]=smista(await leggiNegozio(z),nuovo,usati,"")}catch(e){conto[z.n]=-1}}
+ inCorso=false;faccio="";
+ if(nuovo.Toys.length)cat.Toys=nuovo.Toys;
+ esiti={...esiti,...conto};
+ try{localStorage.setItem("rosahub-esiti",JSON.stringify(esiti))}catch(e){}
+ applica();await salvaCat();aggiornaPagina()}
+
+const armadio2=pagine.armadio;
+pagine.armadio=function(){
+ armadio2();
+ if(sala!=="lib"||reparto!=="Toys")return;
+ const riga=app.querySelector(".scorri");if(!riga)return;
+ const box=el("div");riga.after(box);
+ scelte(box,[["","Tutti"],["Chastity cage","Chastity cage"],["Dildo","Dildo"],["Butt plug","Butt plug"],["Vibratore","Vibratori"],["Masturbatore","Masturbatori"]],x=>x===cerca,x=>{
+  const r=document.querySelector(".scorri"),pos=r?r.scrollLeft:0;
+  cerca=x;mostra(true);
+  const nuova=document.querySelector(".scorri");if(nuova)nuova.scrollLeft=pos})};
+const scheda2=scheda;
+scheda=function(n,c){
+ scheda2(n,c);
+ if(c!=="Toys")return;
+ const testo=/^Chastity/.test(n)?"Inizia con poche ore, tieni una chiave di riserva a portata di mano e toglila subito in caso di dolore, intorpidimento, freddo o cambio di colore."
+  :/^Butt plug|^Dildo/.test(n)?"Per l'uso anale scegli solo modelli con base larga, tanto lubrificante e misure graduali. Fermati se senti dolore."
+  :"Pulisci dopo ogni uso e segui le istruzioni del produttore.";
+ const nota=el("p",testo,"fonte");app.insertBefore(nota,app.querySelector(".card")||null)};
+
+const primiToys=setInterval(()=>{
+ if(!caricato||inCorso)return;
+ clearInterval(primiToys);
+ try{
+  if(localStorage.getItem("rosahub-cat-toys")==="1")return;
+  localStorage.setItem("rosahub-cat-toys","1")}catch(e){return}
+ if(!(cat.Toys||[]).length)caricaToys()},500);
 })();
