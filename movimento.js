@@ -154,6 +154,7 @@ function panno(T,R,m){
  const gi=(j,a)=>j*(nt+1)+a,lv=new Float32Array(n),lo=new Float32Array(n),h0=R.rest[R.lati[0].ga.a].y,k0=new Float32Array(ny+1),D=(a,b)=>Math.hypot(O[a*3]-O[b*3],O[a*3+1]-O[b*3+1],O[a*3+2]-O[b*3+2]);
  for(let j=0;j<=ny;j++){const h=h0-O[gi(j,0)*3+1];k0[j]=h<.015?1:Math.max(tiene,.5*(1-lis(.015,.16,h)));for(let a=0;a<nt;a++){const i=j*nt+a;if(j)lv[i]=D(gi(j,a),gi(j-1,a));lo[i]=D(gi(j,a),gi(j,(a+1)%nt))}}
  const M=[],tm=new T.Matrix4();let nuovo=true;m.frustumCulled=false;
+ const davanti=new Uint8Array(n),cos0=R.capsule[0];if(cos0)for(let j=1;j<=ny;j++)for(let q=0;q<nt;q++){const g=gi(j,q)*3;davanti[j*nt+q]=O[g+2]>cos0.A.z+.02&&cos0.A.y-O[g+1]<cos0.L*1.02?1:0}
  const tubi=R.capsule.map(c=>({c,I:new T.Matrix4()}));let presa=null,tempo=Math.random()*9;
  // Si prende il lembo più vicino al puntatore; i punti attorno lo seguono sempre meno
  function prendi(o,d){let b=-1,m=1e9;for(let i=nt;i<n;i++){if(k0[Math.floor(i/nt)]>=.9)continue;const x=X[i*3]-o.x,y=X[i*3+1]-o.y,z=X[i*3+2]-o.z,t=x*d.x+y*d.y+z*d.z,q=Math.hypot(x-t*d.x,y-t*d.y,z-t*d.z);if(t>0&&q<.03){const v=t+q*2;if(v<m){m=v;b=i}}}
@@ -193,7 +194,8 @@ function panno(T,R,m){
       const tt=t*NTB-.5,t0=Math.max(0,Math.floor(tt)),t1=Math.min(NTB-1,t0+1),q0=cl(tt-t0,0,1),g=Math.floor((Math.atan2(f,e)/(2*Math.PI)+1)*NAB)%NAB,ra=c.r[t0*NAB+g]*(1-q0)+c.r[t1*NAB+g]*q0;if(!ra)continue;
       const m=ra+(.012+(R.g.userData.gambale||0))*lis(.03,.12,t);if(h<m){const k=(m-h)/h,px=(c.u.x*e+c.w.x*f)*k,py=(c.u.y*e+c.w.y*f)*k,pz=(c.u.z*e+c.w.z*f)*k;X[i]+=F[0]*px+F[4]*py+F[8]*pz;X[i+1]+=F[1]*px+F[5]*py+F[9]*pz;X[i+2]+=F[2]*px+F[6]*py+F[10]*pz}}
      if(posto){const x=X[i],z=X[i+2]-posto.z;if(X[i+1]<posto.y&&x*x+z*z<posto.r*posto.r)X[i+1]=posto.y}
-     if(gr3){const x=X[i]-gr3.o.x,y=X[i+1]-gr3.o.y,z=X[i+2]-gr3.o.z,t=x*gr3.d.x+y*gr3.d.y+z*gr3.d.z,u=x*gr3.u.x+y*gr3.u.y+z*gr3.u.z,h=x*gr3.s.x+y*gr3.s.y+z*gr3.s.z,q=.052-.018*(t/gr3.L);if(t>.05&&t<gr3.L+.03&&Math.abs(u)<gr3.w&&h<q&&h>-.12){const f=(q-h)*.8;X[i]+=gr3.s.x*f;X[i+1]+=gr3.s.y*f;X[i+2]+=gr3.s.z*f}}
+     // Solo il davanti della gonna, e solo fin dove arriva la coscia: il resto pende libero
+     if(gr3&&davanti[i/3]){const x=X[i]-gr3.o.x,y=X[i+1]-gr3.o.y,z=X[i+2]-gr3.o.z,t=x*gr3.d.x+y*gr3.d.y+z*gr3.d.z,u=x*gr3.u.x+y*gr3.u.y+z*gr3.u.z,h=x*gr3.s.x+y*gr3.s.y+z*gr3.s.z,q=.05-.012*(t/gr3.L);if(t>.03&&t<gr3.L+.02&&Math.abs(u)<gr3.w*.95&&h<q){const f=Math.min((q-h)*.45,.012);X[i]+=gr3.s.x*f;X[i+1]+=gr3.s.y*f;X[i+2]+=gr3.s.z*f}}
      // Le mani che muovi spingono la stoffa
      if(it>1)for(const s of mani){const x=X[i]-s.x,y=X[i+1]-s.y,z=X[i+2]-s.z,d=Math.hypot(x,y,z)||1e-5;if(d<s.r){const f=(s.r-d)/d*.7;X[i]+=x*f;X[i+1]+=y*f;X[i+2]+=z*f}}
      if(X[i+1]<.006)X[i+1]=.006}
