@@ -371,17 +371,10 @@ function costruisci(gruppo,te,capelli){
  const bustoFn=(giu,su)=>(i,x,y,z)=>Math.min((z>cz?su+.028*cam(x-xB,.05):su-.03)-y,y-giu,fuoriB(i));
 
  // Intimo base, sempre presente quando non c'è altro intimo
- const base=()=>{const m=stoffa({n:"",c:"",k:["","s","-"]},null,true);m.color.set(P.pelle).multiplyScalar(.86);m.roughness=.8;return m};
- const I=V.intimo;
- const haSopra=I&&!/Slip|Perizoma/.test(I.n),haSotto=I&&!/Reggiseno|Bralette/.test(I.n);
- // L'intimo è d'obbligo: se manca un pezzo, arriva coordinato
- const DI=c=>({n:"Coordinato in microfibra raso",c:"Lingerie",k:["set",I?I.k[1]:"r",c||"-"]});
- if(haSotto)veste(slip(yA+.014,1.45),.0009,null,base());
- else{veste(slip(yA+.03,1.1),.0018,DI());}
- if(haSopra)veste((i,x,y,z)=>Math.min(coppe(i,x,y,z)-.012,1),.0009,null,base());
- else if(!V.abito&&!V.top){veste(coppe,.0022,DI());spalline(DI(),yB+.055,.0022)}
- // Sotto a un abito o a un top, anche velati, il seno ha sempre la sua fodera
- else veste((i,x,y,z)=>Math.min(coppe(i,x,y,z)-.012,1),.0009,null,base());
+// Intimo facoltativo
+const I=V.intimo;
+const haSopra=I&&!/Slip|Perizoma/.test(I.n),
+      haSotto=I&&!/Reggiseno|Bralette/.test(I.n);
  if(I){
   const m=I.n,f=I.k[0];
   if(/Babydoll|Sottoveste/.test(m)){veste(slip(yA+.03,1.1),.002,I);veste(bustoFn(yA+.06,yB+.05),.005,I);const g=gonna(I,yVita,orloMini,{flare:1.1,pieghe:.03,off:.01});g.material.transparent=true;g.material.opacity=.66;spalline(I,yB+.05,.005)}
