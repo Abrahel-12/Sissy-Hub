@@ -797,7 +797,7 @@ function vocePelleSkyrim(c,poi){
  f.onchange=async()=>{const q=[...f.files];if(!q.length)return;f.disabled=true;
   try{const x=window.SKYRIM.scegli(q),r=await window.SKYRIM.converti(x.colore,x.lucido,fine()?8192:2048,m=>{st.textContent=m}),D=stato3();D.tx=D.tx||{};
    await usaM(true,s=>{s.put(r.pelle,"tx:pelle");return s.put(r.lucido,"tx:pelle-lucido")});const v=Date.now();D.tx.pelle={cm:20,modo:"mappa",v,tinta:true,luce:.6,nome:"Skyrim, "+x.colore.name.replace(/\.\w+$/,"").replace(/[_-]+/g," ")};D.tx["pelle-lucido"]={v};
-   salva();poi();if(vivo)vivo.aggiorna();st.textContent=r.conLucido?"Pelle e lucido pronti. Ora li indossa.":"Pelle pronta. Per i riflessi scegli insieme anche il file che finisce in _s."}
+   salva();poi();if(vivo)vivo.aggiorna();st.textContent=r.conLucido?"Pelle "+r.versione+" e lucido pronti. Ora li indossa.":"Pelle "+r.versione+" pronta. Per i riflessi scegli insieme anche il file che finisce in _s."}
   catch(e){st.textContent="Non riesco a usarla: "+(e&&e.message||"errore sconosciuto")+"."}f.disabled=false;f.value=""}}
 
 // ---------- Look automatici e sfilata ----------

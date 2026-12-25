@@ -3,7 +3,9 @@
 (()=>{
 const U=900,M=1024,GLB="https://raw.githubusercontent.com/kblood/CharacterCreator/master/output/base_body.glb";
 // Zone rese uniformi, in novecentesimi del foglio
-const ZONE=[["r",0,536,72,28],["r",828,536,72,28],["r",242,4,24,50],["r",634,4,24,50],["c",384,611,28],["c",515,611,28],["p",391,842,509,842,484,900,416,900],["p",411,0,489,0,504,87,464,169,436,169,396,87]];
+// Il foglio esiste in due versioni, UNP e CBBE: stessi contorni, ma seno, ombelico, caviglie e un ritaglio in basso cambiano posto
+const SENO=[[[384,611,28],[515,611,28]],[[382,631,34],[517,631,34]]],OMB=[738,753];
+const ZONE=t=>[...SENO[t].map(z=>["c",...z]),["r",0,536,72,28],["r",828,536,72,28],["r",242,4,24,50],["r",634,4,24,50],["p",391,842,509,842,484,900,416,900],["p",411,0,489,0,504,87,464,169,436,169,396,87]];
 const GR=[400,655,74],GT=[362.5,285.6,175.8,142.8];
 
 // ---------- Lettura dei file ----------
@@ -44,21 +46,31 @@ function sfoca(a,W,H,s){ // tre medie mobili valgono una sfocatura gaussiana
   for(let x=0;x<W;x++){let t=0;for(let i=-r;i<=r;i++)t+=B[Math.min(H-1,Math.max(0,i))*W+x];for(let y=0;y<H;y++){C[y*W+x]=t*q;t+=B[Math.min(H-1,y+r+1)*W+x]-B[Math.max(0,y-r)*W+x]}}
   A=C}
  return A}
-function maschera(){const c=document.createElement("canvas");c.width=c.height=U;const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";
- for(const z of ZONE){g.beginPath();if(z[0]==="r")g.rect(z[1],z[2],z[3],z[4]);else if(z[0]==="c")g.arc(z[1],z[2],z[3],0,7);else for(let i=1;i<z.length;i+=2)g.lineTo(z[i],z[i+1]);g.fill()}
+function maschera(tipo){const c=document.createElement("canvas");c.width=c.height=U;const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";
+ for(const z of ZONE(tipo)){g.beginPath();if(z[0]==="r")g.rect(z[1],z[2],z[3],z[4]);else if(z[0]==="c")g.arc(z[1],z[2],z[3],0,7);else for(let i=1;i<z.length;i+=2)g.lineTo(z[i],z[i+1]);g.fill()}
  const d=g.getImageData(0,0,U,U).data,m=new Uint8Array(U*U);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>0?1:0;return m}
 function riempi(p,m){ // la pelle attorno si distende dentro le zone coperte
  const idx=[];for(let i=0;i<m.length;i++)if(m[i])idx.push(i);
  for(let c=0;c<3;c++){const a=p[c];let s=0,n=0;for(const i of idx)for(const j of[i-1,i+1,i-U,i+U])if(j>=0&&j<m.length&&!m[j]){s+=a[j];n++}s/=n||1;for(const i of idx)a[i]=s;
   for(let g=0;g<500;g++)for(const i of idx){const x=i%U,y=i/U|0,t=(x?a[i-1]:a[i+1])+(x<U-1?a[i+1]:a[i-1])+(y?a[i-U]:a[i+U])+(y<U-1?a[i+U]:a[i-U]);a[i]+=1.85*(t/4-a[i])}}}
+// Riconosce la versione: cerca il punto più scuro della pelle attorno nelle due posizioni possibili
+function versione(p){const L=(x,y)=>{const i=Math.round(y)*U+Math.round(x);return .3*p[0][i]+.4*p[1][i]+.3*p[2][i]+.5*(p[1][i]-p[0][i])},disco=(x,y,a,b)=>{let s=0,n=0;for(let j=-b;j<=b;j++)for(let i=-b;i<=b;i++){const d=Math.hypot(i,j);if(d>=a&&d<=b){s+=L(x+i,y+j);n++}}return s/n};
+ const v=[0,1].map(t=>SENO[t].reduce((s,z)=>s+disco(z[0],z[1],44,48)-disco(z[0],z[1],0,6),0)+.5*(disco(450,OMB[t],12,15)-disco(450,OMB[t],0,3)));return v[0]>v[1]+.01?0:1}
 const quantile=(v,q)=>v[Math.min(v.length-1,Math.floor(v.length*q))];
 
 // ---------- Scheda grafica ----------
 const TESTA=`#version 300 es
 precision highp float;precision highp sampler2D;precision highp sampler2DArray;out vec4 O;
-uniform vec2 uOff;uniform float uS,uFlip,uLod,uH;uniform sampler2D uSrc,uBas,uPic,uK,uAl,uRap,uLo,uMh,uA,uB;uniform sampler2DArray uXY,uW;uniform vec3 uMean;uniform vec4 uSt;uniform int uBGR;
+uniform vec2 uOff;uniform float uS,uFlip,uLod,uH;uniform sampler2D uSrc,uBas,uPic,uK,uAl,uRap,uLo,uMh,uA,uB;uniform sampler2DArray uXY,uW;uniform vec3 uMean;uniform vec4 uSt;uniform int uBGR,uTipo;
 vec2 pos(){return vec2(gl_FragCoord.x,uFlip>.5?uH-gl_FragCoord.y:gl_FragCoord.y)+uOff;}
-vec3 src(vec2 p,float l){vec3 c=textureLod(uSrc,p/900.,l).rgb;return uBGR==1?c.bgr:c;}
+vec3 src(vec2 p,float l){vec3 c=textureLod(uSrc,p/900.,l).rgb;
+ if(uTipo==1){float m=smoothstep(58.,49.,distance(p,vec2(348.,864.)));if(m>0.)c=mix(c,textureLod(uSrc,vec2(900.-p.x,p.y)/900.,l).rgb,m);}
+ return uBGR==1?c.bgr:c;}
+float tratto(float a,float b,float x){return clamp((x-a)/(b-a),0.,1.);}
+vec2 sposta(vec2 p,int k){if(uTipo==0)return p;
+ if(k==1){float v=p.y,h=v<740.?mix(163.,113.,smoothstep(600.,740.,v)):mix(113.,140.,smoothstep(740.,830.,v)),s=mix(0.,6.,tratto(500.,560.,v));s=mix(s,20.,tratto(560.,611.,v));s=mix(s,19.,tratto(611.,665.,v));s=mix(s,14.5,tratto(665.,738.,v));s=mix(s,8.,tratto(738.,800.,v));s=mix(s,0.,tratto(800.,870.,v));p.y+=s*(1.-smoothstep(.6,1.,abs(p.x-450.)/h));}
+ else if(k==3)p.y=540.+(p.y-540.)*.984;else if(k==4)p.y=18.+(p.y-8.)*.91;
+ return p;}
 vec2 spec(vec2 p,vec2 w){p=mod(p,2.*w);return mix(p,2.*w-p,step(w,p));}
 // il foglio di Skyrim con le zone intime già uniformi
 vec3 pulita(vec2 p,float l){vec3 c=src(p,l);float k=clamp(texture(uK,p/900.).r*1.6,0.,1.);if(k<=0.)return c;vec2 g=vec2(400.,655.)+spec(p,vec2(74.));return mix(c,texture(uBas,p/900.).rgb+src(g,l)-texture(uPic,g/900.).rgb,k);}
@@ -68,7 +80,7 @@ vec3 comp(vec2 q,float l){
  for(int k=0;k<5;k++){float w=texture(uW,vec3(q,float(k))).r;if(w<.004)continue;
   vec2 p0=texelFetch(uXY,ivec3(a0,k),0).rg,p1=texelFetch(uXY,ivec3(a1,k),0).rg,p2=texelFetch(uXY,ivec3(a2,k),0).rg,p3=texelFetch(uXY,ivec3(a3,k),0).rg,mi=min(min(p0,p1),min(p2,p3)),ma=max(max(p0,p1),max(p2,p3)),p;
   if(max(ma.x-mi.x,ma.y-mi.y)>40.){float m=max(max(b.x,b.y),max(b.z,b.w));p=m==b.x?p0:m==b.y?p1:m==b.z?p2:p3;}else p=p0*b.x+p1*b.y+p2*b.z+p3*b.w;
-  s+=pulita(p,l)*w;n+=w;}
+  s+=pulita(sposta(p,k),l)*w;n+=w;}
  return n>0.?s/n:vec3(-1.);}
 vec3 lin(vec3 c){return mix(c/12.92,pow((max(c,0.)+.055)/1.055,vec3(2.4)),step(.04045,c));}
 vec3 srgb(vec3 c){c=clamp(c,0.,1.);return clamp(1.055*pow(c,vec3(1./2.4))-.055,0.,1.);}
@@ -117,24 +129,24 @@ async function converti(file,lucidoF,S,dico){
  const tXY=T(gl.TEXTURE_2D_ARRAY);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RG32F,M,M,5,0,gl.RG,gl.FLOAT,ma.xy);par(gl.TEXTURE_2D_ARRAY,gl.NEAREST,gl.NEAREST);
  const tW=T(gl.TEXTURE_2D_ARRAY);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,M,M,5,0,gl.RGBA,gl.UNSIGNED_BYTE,ma.w);par(gl.TEXTURE_2D_ARRAY,gl.LINEAR);
  const tAl=T();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,M,M,0,gl.RGBA,gl.UNSIGNED_BYTE,ma.al);par(gl.TEXTURE_2D,gl.LINEAR);
- const fissi={uXY:{t:tXY,a:1},uW:{t:tW,a:1},uAl:{t:tAl}};
+ let tipo=0;const fissi={uXY:{t:tXY,a:1},uW:{t:tW,a:1},uAl:{t:tAl}};
  // Un passaggio: tutti i campi non dati restano neri
  const vuota=T();gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));par(gl.TEXTURE_2D,gl.NEAREST,gl.NEAREST);
  const disegna=(n,w,h,tex,un)=>{const p=pr(n);gl.useProgram(p);gl.viewport(0,0,w,h);let i=0;tex={...fissi,...tex};
   for(const k of["uSrc","uBas","uPic","uK","uAl","uRap","uLo","uMh","uA","uB","uXY","uW"]){const l=gl.getUniformLocation(p,k);if(!l)continue;gl.activeTexture(gl.TEXTURE0+i);const x=tex[k];gl.bindTexture(x&&x.a?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_2D,x?x.t:vuota);gl.uniform1i(l,i++)}
-  const v={uOff:[0,0],uS:1,uFlip:0,uLod:0,uH:h,uN:1,...un};for(const k in v){const l=gl.getUniformLocation(p,k);if(!l)continue;const a=v[k];if(k==="uBGR")gl.uniform1i(l,a);else if(Array.isArray(a))gl["uniform"+a.length+"fv"](l,a);else gl.uniform1f(l,a)}
+  const v={uTipo:tipo,uOff:[0,0],uS:1,uFlip:0,uLod:0,uH:h,uN:1,...un};for(const k in v){const l=gl.getUniformLocation(p,k);if(!l)continue;const a=v[k];if(k==="uBGR"||k==="uTipo")gl.uniform1i(l,a);else if(Array.isArray(a))gl["uniform"+a.length+"fv"](l,a);else gl.uniform1f(l,a)}
   gl.drawArrays(gl.TRIANGLES,0,3)};
  const leggiP=(n,w,tex,un)=>{cv.width=cv.height=w;disegna(n,w,w,tex,un);const b=new Uint8Array(w*w*4);gl.readPixels(0,0,w,w,gl.RGBA,gl.UNSIGNED_BYTE,b);return b};
- const zona=maschera();let kz=Float32Array.from(zona);{const a=sfoca(kz,U,U,1.2);for(let i=0;i<a.length;i++)a[i]=a[i]>.08?1:0;kz=sfoca(a,U,U,4)}const tK=num(kz,U,U,1);
+ let zona,tK;const fissaZone=()=>{zona=maschera(tipo);let kz=Float32Array.from(zona);const a=sfoca(kz,U,U,1.2);for(let i=0;i<a.length;i++)a[i]=a[i]>.08?1:0;kz=sfoca(a,U,U,4);tK=num(kz,U,U,1)};
  // Prepara un foglio: copia piccola, zone uniformi e sfondo morbido
- const prepara=s=>{const l=s.mip?Math.max(0,Math.log2(s.w/U)-2):0,b=leggiP("media",U,{uSrc:s},{uLod:l,uN:s.mip?4:Math.min(12,Math.ceil(s.w/U)),uBGR:s.bgr}),p=[0,1,2].map(c=>{const a=new Float32Array(U*U);for(let i=0;i<a.length;i++)a[i]=b[i*4+c]/255;return a});
-  riempi(p,zona);return{uSrc:s,uK:tK,uPic:num(uniti(p.map(a=>sfoca(a,U,U,2))),U,U,4),uBas:num(uniti(p.map(a=>sfoca(a,U,U,4))),U,U,4)}};
+ const piccola=s=>{const l=s.mip?Math.max(0,Math.log2(s.w/U)-2):0,b=leggiP("media",U,{uSrc:s},{uLod:l,uN:s.mip?4:Math.min(12,Math.ceil(s.w/U)),uBGR:s.bgr}),p=[0,1,2].map(c=>{const a=new Float32Array(U*U);for(let i=0;i<a.length;i++)a[i]=b[i*4+c]/255;return a});return p};
+ const prepara=s=>{const p=piccola(s);riempi(p,zona);return{uSrc:s,uK:tK,uPic:num(uniti(p.map(a=>sfoca(a,U,U,2))),U,U,4),uBas:num(uniti(p.map(a=>sfoca(a,U,U,4))),U,U,4)}};
  const Q=512,kk=new Float32Array(Q*Q),gw=new Float32Array(Q*Q);for(let y=0;y<Q;y++)for(let x=0;x<Q;x++){const i=(y*2*M+x*2)*4;kk[y*Q+x]=ma.al[i+3]>250&&ma.al[i]<5?1:0;gw[y*Q+x]=ma.al[i+1]/255}
  const su=(a,k,s,def)=>{const n=a.length,t=new Float32Array(n);for(let i=0;i<n;i++)t[i]=a[i]*k[i];const A=sfoca(t,Q,Q,s),B=sfoca(k,Q,Q,s);for(let i=0;i<n;i++){const f=Math.min(1,B[i]/.02);t[i]=B[i]>1e-5?A[i]/B[i]*f+def*(1-f):def}return t};
  const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),LOD=(s,w)=>s.mip?Math.max(0,Math.log2(s.w/w)):0;
 
  const col=await apri(file);await respira();dico("Preparo la pelle…");await respira();
- const C=prepara(col),b=leggiP("piccolo",Q,C,{uS:Q,uLod:LOD(col,Q),uBGR:col.bgr}),pl=[0,1,2].map(c=>{const a=new Float32Array(Q*Q);for(let i=0;i<a.length;i++)a[i]=lin(b[i*4+c]/255);return a});
+ tipo=versione(piccola(col));fissaZone();const C=prepara(col),b=leggiP("piccolo",Q,C,{uS:Q,uLod:LOD(col,Q),uBGR:col.bgr}),pl=[0,1,2].map(c=>{const a=new Float32Array(Q*Q);for(let i=0;i<a.length;i++)a[i]=lin(b[i*4+c]/255);return a});
  let n=0;const mean=[0,0,0];for(let i=0;i<kk.length;i++)if(kk[i]){n++;for(let c=0;c<3;c++)mean[c]+=pl[c][i]}for(let c=0;c<3;c++)mean[c]=Math.max(mean[c]/n,.004);
  const lm=.2126*mean[0]+.7152*mean[1]+.0722*mean[2],lum=pl[0].map((v,i)=>.2126*v+.7152*pl[1][i]+.0722*pl[2][i]),rap=su(lum,kk,2.75,lm).map(v=>Math.pow(Math.min(2.4,Math.max(.6,lm/Math.max(v,.02))),.88));
  const buo=kk.map((k,i)=>k*(1-gw[i])**2+1e-4*k);Object.assign(C,{uRap:num(rap,Q,Q,1),uLo:num(uniti(pl.map((a,c)=>su(a,buo,4,mean[c]))),Q,Q,4),uMh:daImg(mh)});
@@ -154,7 +166,7 @@ async function converti(file,lucidoF,S,dico){
   disegna("piccolo",G,G,D,{uS:G,uLod:LOD(s,G),uBGR:s.bgr});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D);X.uB={t};X.uRap=num(off,Q,Q,1);gl.deleteTexture(s.t)}
  const g4=o4.getContext("2d");cv.width=cv.height=B;for(let y=0;y<G;y+=B)for(let x=0;x<G;x+=B){disegna("lucido",B,B,X,{uS:G,uOff:[x,y],uFlip:1,uSt:st});g4.drawImage(cv,x,y);await respira()}
  if(gl.isContextLost()||gl.getError())throw new Error("la scheda grafica non ha abbastanza memoria: prova con un'immagine più piccola");
- const lucido=await blob(o4,.93);o4.width=o4.height=1;return{pelle,lucido,conLucido:!!lucidoF}
+ const lucido=await blob(o4,.93);o4.width=o4.height=1;return{pelle,lucido,conLucido:!!lucidoF,versione:tipo?"CBBE":"UNP"}
  }finally{const e=gl.getExtension("WEBGL_lose_context");if(e)e.loseContext()}}
 
 // Quale file è il colore e quale il lucido, dai nomi usati nel gioco
