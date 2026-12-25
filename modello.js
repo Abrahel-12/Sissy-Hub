@@ -296,8 +296,8 @@ function costruisci(gruppo,te,capelli){
  const base=()=>{const m=stoffa({n:"",c:"",k:["","s","-"]},null,true);m.color.set(P.pelle).multiplyScalar(.86);m.roughness=.8;return m};
  const I=V.intimo;
  const haSopra=I&&!/Slip|Perizoma/.test(I.n),haSotto=I&&!/Reggiseno|Bralette/.test(I.n);
- if(!haSotto)veste(slip(yA+.035,.95),.0016,null,base());
- if(!haSopra)veste(coppe,.0016,null,base());
+// if(!haSotto)veste(slip(yA+.035,.95),.0016,null,base());
+// if(!haSopra)veste(coppe,.0016,null,base());
  if(I){
   const m=I.n,f=I.k[0];
   if(/Babydoll|Sottoveste/.test(m)){veste(slip(yA+.03,1.1),.002,I);veste(bustoFn(yA+.06,yB+.05),.005,I);const g=gonna(I,yVita,orloMini,{flare:1.1,pieghe:.03,off:.01});g.material.transparent=true;g.material.opacity=.66;spalline(I,yB+.05,.005)}
