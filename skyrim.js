@@ -84,11 +84,12 @@ const PASSI={
   vec3 m=lin(texture(uMh,q).rgb),h=mix(vec3(.8,.735,.7)*.58+m*.94*.42,vec3(.81,.755,.725)*.58+m*.8*.42,al.b)*(1.+(tg-1.)*.7);
   O=vec4(srgb(mix(d,h,al.r)),1.);}`,
  // rilievo nel rosso, lucido nel verde. uA: colore finito, uB: lucido copiato, uSt: mediana, scala, presenza
- lucido:`float gr(vec3 c){return dot(c,vec3(.299,.587,.114));}
+ lucido:`float m3(vec4 c){return dot(c.rgb,vec3(1./3.));}
+ float gr(vec3 c){return dot(c,vec3(.299,.587,.114));}
  void main(){vec2 q=pos()/uS;vec4 al=texture(uAl,q);float e=1./uS,s=0.,n=0.;
   for(float y=-3.;y<=3.;y++)for(float x=-3.;x<=3.;x++){float w=exp(-(x*x+y*y)*9./50.);s+=w*gr(textureLod(uA,q+vec2(x,y)*3.*e,1.5).rgb);n+=w;}
   float R=128.+(gr(textureLod(uA,q,0.).rgb)-s/n)*255.*3.2,G=90.;
-  vec4 l0=texture(uB,q);if(uSt.z>.5&&l0.a>.9){float g=l0.r*255.,b=0.;for(int i=0;i<8;i++){float t=float(i)*.7854;vec2 v=vec2(cos(t),sin(t));b+=textureLod(uB,q+v*5.*e,1.).r+textureLod(uB,q+v*11.*e,2.).r;}
+  vec4 l0=texture(uB,q);if(uSt.z>.5&&l0.a>.9){float g=m3(l0)*255.,b=0.;for(int i=0;i<8;i++){float t=float(i)*.7854;vec2 v=vec2(cos(t),sin(t));b+=m3(textureLod(uB,q+v*5.*e,1.))+m3(textureLod(uB,q+v*11.*e,2.));}
    g-=texture(uRap,q).r*.85;b=b/16.*255.-texture(uRap,q).r*.85;float w=(1.-al.r)*(1.-al.g);R+=clamp(g-b,-40.,120.)*w*.9;G+=clamp((g-uSt.x)/uSt.y,-.35,1.)*w*165.;}
   O=vec4(R/255.,G/255.,0.,1.);}`};
 const respira=()=>new Promise(r=>setTimeout(r,0));
@@ -148,7 +149,7 @@ async function converti(file,lucidoF,S,dico){
  const G=Math.min(4096,S),o4=document.createElement("canvas");o4.width=o4.height=G;{const g=o4.getContext("2d",{alpha:false});g.imageSmoothingQuality="high";g.drawImage(O,0,0,G,G)}O.width=O.height=1;
  const X={uA:daImg(o4)},st=[0,1,0,0];
  if(lucidoF){const s=await apri(lucidoF),D=prepara(s),w=leggiP("piccolo",Q,D,{uS:Q,uLod:LOD(s,G),uBGR:s.bgr}),v=new Float32Array(Q*Q);for(let i=0;i<v.length;i++)v[i]=(w[i*4]+w[i*4+1]+w[i*4+2])/3;
-  const ord=a=>{const l=[];for(let i=0;i<a.length;i++)if(kk[i])l.push(a[i]);return Float32Array.from(l).sort()},md=quantile(ord(v),.5),off=su(v,kk,4.5,md).map(z=>z-md),r=ord(v.map((z,i)=>z-off[i]*.85));st[0]=quantile(r,.5);st[1]=Math.max(quantile(r,.995)-st[0],1);st[2]=1;
+  const ord=a=>{const l=[];for(let i=0;i<a.length;i++)if(kk[i])l.push(a[i]);return Float32Array.from(l).sort()},md=quantile(ord(v),.5),off=su(v,kk,4.5,md).map(z=>z-md),r=ord(v.map((z,i)=>z-off[i]*.85));st[0]=quantile(r,.5);st[1]=Math.max(quantile(r,.995)-st[0],8);st[2]=1;
   const t=T();gl.texStorage2D(gl.TEXTURE_2D,Math.log2(G)+1,gl.RGBA8,G,G);par(gl.TEXTURE_2D,gl.LINEAR_MIPMAP_LINEAR);const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   disegna("piccolo",G,G,D,{uS:G,uLod:LOD(s,G),uBGR:s.bgr});gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D);X.uB={t};X.uRap=num(off,Q,Q,1);gl.deleteTexture(s.t)}
  const g4=o4.getContext("2d");cv.width=cv.height=B;for(let y=0;y<G;y+=B)for(let x=0;x<G;x+=B){disegna("lucido",B,B,X,{uS:G,uOff:[x,y],uFlip:1,uSt:st});g4.drawImage(cv,x,y);await respira()}
