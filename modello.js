@@ -27,7 +27,7 @@ const MT=window.MATERIA;
 let T=null,Carica=null,corpoG=null;
 const capelliG={};
 function stato3(){
- const d=dati.modello=dati.modello||{},b={seno:1,vita:1,fianchi:1,sedere:1,spalle:1,pelle:PELLI[0],chioma:CAPELLI[1],posa:"eleganza",...Object.fromEntries(VISO.map(x=>[x[1],x[4]])),vsorriso:.55,scena:"atelier",guarda:true,qualita:"auto",corpo:"donna",rilievo:.6,trucco:1,iride:IRIDI[0],v:{}};
+ const d=dati.modello=dati.modello||{},b={seno:1,vita:1,fianchi:1,sedere:1,spalle:1,pelle:PELLI[0],chioma:CAPELLI[1],posa:"eleganza",...Object.fromEntries(VISO.map(x=>[x[1],x[4]])),vsorriso:.55,scena:"atelier",guarda:true,qualita:"auto",corpo:"donna",rilievo:.8,trucco:1,iride:IRIDI[0],v:{}};
  Object.keys(b).forEach(k=>{if(!(k in d))d[k]=b[k]});
  if(!PELLI.includes(d.pelle))d.pelle=PELLI[0];
  return d}
