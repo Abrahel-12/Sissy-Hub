@@ -1,196 +1,149 @@
 (()=>{
 const st=document.createElement("style");
 st.textContent=`
-.foto.vera{padding:12px}
-.foto img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain}
-.foto.mia{padding:0}.foto.mia img{object-fit:cover}
+.foto.mia{padding:0;overflow:hidden}
+.foto.mia img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
 .fonte{font-size:12px;opacity:.75;text-align:center}
 .originale{font:italic 17px/1.45 Didot,Georgia,serif;text-align:center}`;
 document.head.append(st);
 
-const PER_SEZIONE=140,PER_RICERCA=9,VERSIONE="5";
-// ricerca | nome | forma dell'illustrazione | parole che identificano il prodotto
-const SPEC={
-Abiti:`evening gown|Abito da sera|gala|dress|gown
-cocktail dress|Abito da cocktail|skater|dress
-lace dress|Abito in pizzo|slip|dress
-satin slip dress|Slip dress|slip|dress
-pink dress|Abito|skater|dress
-bodycon dress|Abito aderente|tubino|dress
-skater dress|Abito svasato|skater|dress
-maxi dress|Abito lungo|gala|dress
-wedding dress bridal|Abito da sposa|gala|dress|gown
-sequin dress|Abito gioiello|sirena|dress
-prom dress ball gown|Abito da ballo|gala|dress|gown
-vintage 1950s dress|Abito rétro|skater|dress
-off shoulder dress|Abito a spalle scoperte|manica|dress
-velvet dress|Abito in velluto|tubino|dress
-floral dress|Abito a fiori|manica|dress
-polka dot dress|Abito a pois|skater|dress`,
-Top:`silk blouse|Blusa in seta|camicia|blouse|shirt|\\btops?\\b
-pussy bow blouse|Blusa con fiocco|camicia|blouse|shirt|\\btops?\\b
-lace top|Top in pizzo|cami|\\btops?\\b|blouse|cami
-crop top|Crop top|bardot|crop
-camisole|Canotta|cami|cami|tank
-corset top|Corsetto|corset|corset|bustier
-bustier|Bustier|corset|corset|bustier
-off shoulder top|Top a spalle scoperte|bardot|shoulder|bardot
-pink sweater|Maglia|maglia|sweater|pullover|jumper|cardigan
-cardigan|Cardigan|maglia|cardigan
-sequin top|Top con paillettes|cami|\\btops?\\b|cami|blouse
-chiffon blouse|Blusa in chiffon|camicia|blouse|shirt|\\btops?\\b
-halter top|Top all'americana|cami|halter
-white shirt blouse|Camicia|camicia|shirt|blouse
-graphic tee pink|T-shirt|tee|\\btee\\b|t-?shirt
-ruffle top|Top con volant|bardot|\\btops?\\b|blouse`,
-Gonne:`mini skirt|Minigonna|mini|skirt
-pleated skirt|Gonna a pieghe|pieghe|skirt
-tulle skirt|Gonna in tulle|tutu|skirt|tutu
-tutu|Tutù|tutu|tutu
-pencil skirt|Gonna a matita|matita|skirt
-maxi skirt|Gonna lunga|lunga|skirt
-midi skirt|Gonna midi|ruota|skirt
-leather skirt|Gonna in pelle|mini|skirt
-pink skirt|Gonna|ruota|skirt
-floral skirt|Gonna a fiori|ruota|skirt
-lace skirt|Gonna in pizzo|matita|skirt
-plaid skirt|Gonna scozzese|pieghe|skirt
-sequin skirt|Gonna con paillettes|mini|skirt
-denim skirt|Gonna in denim|mini|skirt
-satin skirt|Gonna in raso|lunga|skirt
-skater skirt|Gonna a ruota|ruota|skirt`,
-Lingerie:`lace bra|Reggiseno in pizzo|regg|\\bbras?\\b|bralette
-push up bra|Push-up|regg|\\bbras?\\b
-bralette|Bralette|regg|bralette|\\bbras?\\b
-lace panties|Culotte in pizzo|culotte|pant(?:y|ies)|brief|thong|knicker
-thong|Perizoma|culotte|thong|g-?string
-high waist briefs panties|Culotte a vita alta|culotte|brief|pant(?:y|ies)|knicker
-babydoll|Babydoll|baby|babydoll
-chemise lingerie|Sottoveste|slip|chemise|slip
-silk robe|Vestaglia|vestaglia|robe|kimono
-lingerie bodysuit teddy|Body|body|bodysuit|teddy|\\bbody\\b
-garter belt|Reggicalze|giarretta|garter|suspender
-corset lingerie|Corsetto intimo|corset|corset|bustier|basque
-lingerie set|Completo intimo|completo|lingerie|\\bbras?\\b
-nightgown|Camicia da notte|baby|nightgown|nightie|nightdress
-satin pajamas|Pigiama in raso|vestaglia|pajama|pyjama
-pink lingerie|Intimo|completo|lingerie|intimate|\\bbras?\\b|pant(?:y|ies)`,
-Calze:`lace stockings|Calze in pizzo|alte|stocking|thigh.?high|hold.?up
-thigh high stockings|Autoreggenti|alte|stocking|thigh.?high|hold.?up
-fishnet tights|Calze a rete|collant|fishnet
-sheer tights|Collant velati|collant|tights?\\b|pantyhose|hosiery
-black tights|Collant|collant|tights?\\b|pantyhose
-patterned tights|Collant fantasia|collant|tights?\\b|pantyhose
-polka dot tights|Collant a pois|collant|tights?\\b|pantyhose|stocking
-seamed stockings|Calze con riga|alte|stocking|tights?\\b|seam
-ankle socks|Calzini|corte|socks?\\b
-ruffle lace socks|Calzini con pizzo|corte|socks?\\b
-knee high socks|Calzettoni|parigine|socks?\\b
-over the knee socks|Parigine|parigine|socks?\\b|over.?the.?knee
-striped socks|Calze a righe|parigine|socks?\\b|stocking|tights?\\b
-leg warmers|Scaldamuscoli|scalda|leg.?warmer
-pink socks|Calzini|corte|socks?\\b
-hosiery|Calze|collant|hosiery|stocking|tights?\\b`,
-Scarpe:`stiletto pumps|Décolleté a spillo|deco|pumps?\\b|heel|stiletto
-pink pumps|Décolleté|deco|pumps?\\b|heel
-patent leather pumps|Décolleté in vernice|deco|pumps?\\b|heel
-platform heels|Scarpe con plateau|plateau|platform
-mary jane shoes|Mary Jane|jane|mary.?jane
-ballet flats|Ballerine|balle|ballet|flats?\\b|ballerina
-strappy sandals heels|Sandali con listini|sandalo|sandal
-ankle strap heels|Scarpe con cinturino|sandalo|heel|sandal|pumps?\\b
-glitter heels|Scarpe glitter|deco|heel|pumps?\\b|sandal
-over the knee boots|Cuissardes|stivale|boots?\\b
-ankle boots heel|Tronchetti|stivale|boots?\\b|bootie
-knee high boots|Stivali|stivale|boots?\\b
-satin heels bridal shoes|Scarpe da sposa|deco|heel|pumps?\\b|shoe
-marabou slippers mules|Mules|mule|mules?\\b|slipper
-red heels|Scarpe col tacco|deco|heel|pumps?\\b
-pink sneakers|Sneakers|sneaker|sneaker|trainer`,
-Accessori:`pearl necklace|Collana di perle|perle|necklace
-choker|Choker|choker|choker
-pendant necklace|Collana con pendente|collana|necklace|pendant
-crystal earrings|Orecchini con cristalli|orecchini|earring
-drop earrings|Orecchini pendenti|orecchini|earring
-pink handbag|Borsa|borsa|bag|purse|satchel|tote
-quilted shoulder bag|Borsa a spalla|borsa|bag|purse
-clutch evening bag|Pochette|clutch|clutch|evening bag
-lace gloves|Guanti|guanti|glove
-hair bow|Fiocco per capelli|fiocco|\\bbow\\b
-headband|Cerchietto|cerchietto|headband
-floral crown tiara|Tiara|cerchietto|tiara|crown
-fascinator hat|Cappello|cappello|\\bhats?\\b|fascinator
-silk scarf|Foulard|foulard|scar(?:f|ves)
-cat eye sunglasses|Occhiali da sole|occhiali|sunglass
-waist belt|Cintura|cintura|\\bbelts?\\b`,
-Beauty:`red lipstick|Rossetto|rossetto|lipstick
-pink lipstick|Rossetto|rossetto|lipstick
-matte lipstick|Rossetto opaco|rossetto|lipstick
-lip gloss|Lip gloss|tubo|gloss
-nail polish|Smalto|smalto|nail (?:polish|lacquer|colou?r|varnish)
-glitter nail polish|Smalto glitter|smalto|nail (?:polish|lacquer|colou?r|varnish)
-perfume eau de parfum|Profumo|profumo|parfum|perfume|fragrance|eau de
-eyeshadow palette|Palette occhi|palette|palette|eye.?shadow
-blush|Blush|palette|blush
-mascara|Mascara|tubo|mascara
-eyeliner|Eyeliner|tubo|eye.?liner
-false eyelashes|Ciglia finte|tubo|lashes?\\b|eyelash
-makeup brushes|Pennelli trucco|pennello|brush
-highlighter powder|Illuminante|vasetto|highlight|powder|illuminat
-body lotion cream|Crema corpo|crema|cream|lotion|butter
-foundation makeup|Fondotinta|crema|foundation`
+const URL_CAT="https://raw.githubusercontent.com/arturayupov/womens-fashion-catalog-open-data/main/data/products.json";
+const MASSIMO=220,VERSIONE=1,CHIAVE="livo";
+// Per ogni sezione: parole nel titolo | nome italiano | forma del disegno di riserva
+const TIPI={
+Abiti:`sweater dress|Abito in maglia|tubino
+slip dress|Slip dress|slip
+bodycon|Abito aderente|tubino
+maxi|Abito lungo|gala
+midi|Abito midi|manica
+mini|Miniabito|skater
+gown|Abito da sera|gala
+.|Abito|skater`,
+Top:`corset|Corsetto|corset
+bustier|Bustier|corset
+bodysuit|Body|body
+cami|Canotta|cami
+tank|Canotta|cami
+crop|Crop top|bardot
+blouse|Blusa|camicia
+cardigan|Cardigan|maglia
+sweater|Maglia|maglia
+t-?shirt|T-shirt|tee
+\\btee\\b|T-shirt|tee
+shirt|Camicia|camicia
+.|Top|bardot`,
+Gonne:`tulle|Gonna in tulle|tutu
+mini|Minigonna|mini
+maxi|Gonna lunga|lunga
+midi|Gonna midi|ruota
+pencil|Gonna a matita|matita
+pleat|Gonna a pieghe|pieghe
+.|Gonna|ruota`,
+Lingerie:`bralette|Bralette|regg
+\\bbras?\\b|Reggiseno|regg
+robe|Vestaglia|vestaglia
+babydoll|Babydoll|baby
+chemise|Sottoveste|slip
+night ?(gown|dress)|Camicia da notte|baby
+sleep ?(dress|shirt)|Camicia da notte|baby
+pajama|Pigiama|vestaglia
+corset|Corsetto|corset
+bodysuit|Body|body
+teddy|Body|body
+shap(e|ing)|Intimo modellante|body
+pant(y|ies)|Slip|culotte
+.|Intimo|completo`,
+Calze:`tights|Collant|collant
+pantyhose|Collant|collant
+stocking|Calze|alte
+leg ?warmer|Scaldamuscoli|scalda
+knee|Calzettoni|parigine
+.|Calzini|corte`,
+Scarpe:`over.the.knee|Cuissardes|stivale
+ankle boot|Stivaletti|stivale
+bootie|Stivaletti|stivale
+boot|Stivali|stivale
+sneaker|Sneakers|sneaker
+wedge|Zeppe|plateau
+sandal|Sandali|sandalo
+stiletto|Scarpe a spillo|deco
+pump|Décolleté|deco
+ballet|Ballerine|balle
+\\bflats?\\b|Ballerine|balle
+loafer|Mocassini|balle
+mule|Mules|mule
+slide|Ciabattine|mule
+slipper|Pantofole|mule
+heel|Scarpe col tacco|deco
+.|Scarpe|deco`,
+Accessori:`earring|Orecchini|orecchini
+choker|Choker|choker
+necklace|Collana|collana
+bracelet|Bracciale|anello
+\\brings?\\b|Anello|anello
+clutch|Pochette|clutch
+tote|Borsa shopper|borsa
+crossbody|Borsa a tracolla|borsa
+\\bbag|Borsa|borsa
+purse|Borsetta|borsa
+handbag|Borsa|borsa
+belt|Cintura|cintura
+sunglass|Occhiali da sole|occhiali
+scar(f|ves)|Foulard|foulard
+glove|Guanti|guanti
+headband|Cerchietto|cerchietto
+hair|Accessorio per capelli|fiocco
+\\b(hat|beanie|beret|cap)\\b|Cappello|cappello
+.|Accessorio|fiocco`
 };
-const RICETTE={};
-Object.entries(SPEC).forEach(([s,t])=>RICETTE[s]=t.split("\n").map(r=>{
- const [q,nome,forma,...re]=r.trim().split("|");
- return{q,nome,forma,re:new RegExp(re.join("|"))}}));
+const REGOLE={};
+Object.entries(TIPI).forEach(([s,t])=>REGOLE[s]=t.split("\n").map(r=>{
+ const p=r.split("|"),forma=p.pop(),nome=p.pop();return{re:new RegExp(p.join("|"),"i"),nome,forma}}));
 
-const TINTE=[["hot pink|fuchsia|magenta","Fucsia","f"],["pink|blush|\\brose\\b","Rosa","r"],["black|noir","Nero","n"],["ivory|cream|off.?white","Avorio","a"],["white","Bianco","b"],["burgundy|bordeaux|\\bwine\\b|maroon|oxblood","Bordeaux","h"],["\\bred\\b|scarlet|crimson|rouge","Rosso","o"],["lilac|lavender","Lilla","l"],["purple|violet|plum","Viola","v"],["navy","Blu notte","u"],["turquoise|aqua|teal","Turchese","z"],["blue","Blu","u"],["mint","Menta","m"],["green|emerald|olive","Verde","e"],["yellow|mustard","Giallo","y"],["coral|peach|orange|apricot","Corallo","p"],["\\bgold(?:en)?\\b","Oro","d"],["silver","Argento","g"],["gr[ae]y","Grigio","g"],["brown|camel|cognac|chocolate","Marrone","k"],["nude|beige|\\btan\\b|champagne|taupe","Nude","s"]].map(x=>[new RegExp(x[0]),x[1],x[2]]);
-const DETTAGLI=[["lace(?!.?up)","in pizzo","z"],["satin","in raso"],["silk","in seta"],["velvet","in velluto"],["sequin","con paillettes","l"],["polka","a pois","p"],["strip","a righe","s"],["floral|flower","a fiori","f"],["gingham|check","a quadretti","q"],["plaid|tartan","scozzese","q"],["leopard","leopardato","a"],["leather","in pelle"],["suede","in camoscio"],["patent","in vernice"],["crystal|rhinestone","con cristalli","l"],["glitter|sparkl","con glitter","l"],["tulle","in tulle"],["chiffon","in chiffon"],["crochet","all'uncinetto","z"],["\\bknit","in maglia"],["cotton","in cotone"],["denim","in denim"],["fishnet","a rete","r"],["sheer|mesh","trasparente"],["feather|marabou","con piume"],["embroid","con ricami","f"],["pearl","con perle"],["\\bbow\\b","con fiocco"],["ruffle|frill","con volant"],["pleat","a pieghe"],["strapless","senza spalline"],["backless","schiena scoperta"],["halter","all'americana"],["long.?sleeve","a maniche lunghe"],["off.?the.?shoulder|off.?shoulder","a spalle scoperte"],["ankle strap","con cinturino"],["lace.?up","con lacci"],["platform","con plateau"],["peep.?toe|open.?toe","open toe"],["pointed","a punta"],["heart","con cuori"],["vintage|retro","vintage"],["matte","opaco"],["ribbed","a costine"],["padded","imbottito"],["wool|cashmere","in lana"]].map(x=>[new RegExp(x[0]),x[1],x[2]]);
+const COLORI=[["hot pink|fuchsia|magenta|raspberry","Fucsia","f"],["pink|blush|\\brose\\b|dusty rose|mauve","Rosa","r"],["black","Nero","n"],["ivory|cream|off.?white|ecru|eggshell","Avorio","a"],["white","Bianco","b"],["burgundy|bordeaux|wine|maroon|oxblood","Bordeaux","h"],["\\bred\\b|scarlet|crimson|cherry","Rosso","o"],["lilac|lavender","Lilla","l"],["purple|violet|plum|grape","Viola","v"],["navy","Blu notte","u"],["turquoise|aqua|teal","Turchese","z"],["sky|light blue|baby blue","Celeste","z"],["blue|denim|cobalt","Blu","u"],["mint|sage","Menta","m"],["green|emerald|olive|moss","Verde","e"],["yellow|mustard","Giallo","y"],["coral|peach|orange|apricot|rust","Corallo","p"],["\\bgold","Oro","d"],["silver","Argento","g"],["gr[ae]y|charcoal","Grigio","g"],["brown|camel|cognac|chocolate|whisky|mocha|coffee","Marrone","k"],["nude|beige|\\btan\\b|champagne|taupe|khaki|sand|apricot","Nude","s"],["multi|rainbow","Multicolore","r"]].map(x=>[new RegExp(x[0],"i"),x[1],x[2]]);
+const DETTAGLI=[["lace(?!.?up)","in pizzo","z"],["satin","in raso"],["\\bsilk","effetto seta"],["velvet","in velluto"],["sequin","con paillettes","l"],["polka","a pois","p"],["strip(e|ed)\\b","a righe","s"],["floral|flower","a fiori","f"],["gingham|plaid|check|tartan","a quadri","q"],["leopard|animal print|cheetah","animalier","a"],["leather","effetto pelle"],["suede","scamosciato"],["rhinestone|crystal|diamond","con strass","l"],["glitter|shimmer|metallic|sparkl","luccicante","l"],["tulle","in tulle"],["chiffon","in chiffon"],["crochet|openwork","traforato","z"],["\\bknit","in maglia"],["denim","in denim"],["fishnet","a rete","r"],["sheer|mesh","velato"],["feather|\\bfur\\b|fuzzy","con pelliccia sintetica"],["embroid","con ricami","f"],["pearl","con perle"],["\\bbow\\b|bowknot","con fiocco"],["ruffle|frill|flounce","con volant"],["pleat","a pieghe"],["strapless|tube","senza spalline"],["backless|open back","con schiena scoperta"],["halter","all'americana"],["off.?(the.?)?shoulder","a spalle scoperte"],["one.?shoulder","monospalla"],["long sleeve","a maniche lunghe"],["puff sleeve","con maniche a sbuffo"],["sleeveless","senza maniche"],["v.?neck","con scollo a V"],["square neck","con scollo quadrato"],["mock neck|turtleneck","a collo alto"],["cut.?out","con cut-out"],["\\bslit","con spacco"],["wrap","a portafoglio"],["smocked|ruched","arricciato"],["ankle strap","con cinturino"],["lace.?up","con lacci"],["block heel","con tacco largo"],["platform","con plateau"],["pointed","a punta"],["strappy","con listini"],["woven|braided","intrecciato"],["ribbed","a costine"],["heart","con cuori"],["tiered","a balze"]].map(x=>[new RegExp(x[0],"i"),x[1],x[2]]);
+const FEMMINILE=/lace(?!.?up)|satin|\bbow|ruffle|floral|pink|sequin|heel|mini|corset|tulle|velvet|pearl|rhinestone|feather|strapless|stiletto|bodycon|pleat|ballet|sheer|mesh|slip dress|rose|glitter|heart|cami|crop/gi;
+const ESCLUDI=/\bset\b|\bpants?\b|shorts|jumpsuit|romper|legging|jogger|\bjeans?\b|swim|bikini|cover.?up|overall|men's|\bkids?\b|\bgirls?\b|\bbaby\b(?!.?doll)|toddler/i;
 
-// Controllo sul testo: categoria del prodotto e parole da evitare
-const ABB="dress|gown|skirt|\\btops?\\b|blouse|sweater|pants\\b|jean|coat|jacket|jumpsuit|swim|bikini",SCA="shoe|pump|sandal|boot|heel|flats|sneaker|slipper|loafer|clog|oxford|bootie|mule|wedge",ACC="bag|clutch|wallet|jewel|earring|necklace|bracelet|\\brings?\\b|\\bhats?\\b|belt|scar[fv]|sunglass|watch|glove",BEA="makeup|polish|fragrance|lipstick|skincare|cosmetic|mascara",CASA="decor|furnitur|\\bhome\\b|lighting|\\bart\\b|pillow|\\brugs?\\b|backgrounds?|dresser";
-const FUORI={Abiti:[SCA,ACC,BEA,CASA,"skirt|pants\\b|jean|\\btops?\\b|swim"],Top:[SCA,ACC,BEA,CASA,"dress|skirt|pants\\b|jean|swim|bikini"],Gonne:[SCA,ACC,BEA,CASA,"dress|\\btops?\\b|jean|swim"],Lingerie:[SCA,ACC,BEA,CASA,"swim|bikini|jean|coat"],Calze:[SCA,ACC,BEA,CASA,"dress|skirt|swim"],Scarpe:[ABB,ACC,BEA,CASA,"sock|hosiery"],Accessori:[SCA,ABB,BEA,CASA],Beauty:[SCA,ABB,ACC,"candle"]};
-Object.keys(FUORI).forEach(k=>FUORI[k]=new RegExp(FUORI[k].join("|")));
-const REPARTI={Abiti:/dress|gown/,Top:/\btops?\b|blouse|shirt|\btees?\b|sweater|cardigan|tank|cami|corset|bustier|knit|tunic/,Gonne:/skirt/,Lingerie:/intimate|lingerie|\bbras?\b|pant(y|ies)|underwear|robe|sleep|night|pajama|chemise|shapewear|corset|garter|bodysuit/,Calze:/sock|hosiery|tights?\b|stocking|leg.?warmer/,Scarpe:new RegExp(SCA),Accessori:new RegExp(ACC+"|accessor|headband|choker|pendant|tiara|hair"),Beauty:new RegExp(BEA+"|beauty|eye|lip|nail|face|brush|blush|foundation|perfume|bath|body|lash")};
-const VIETATE=/child|\bkids?\b|\bbab(y|ies)\b(?!.?doll)|toddler|infant|teen|\bgirls?'?\b|\bboys?'?\b|\bmen'?s?\b|\bdolls?\b/;
-const buono=(x,s,r)=>x.u&&x.t.length>3&&!VIETATE.test(x.c+" "+x.t)&&!FUORI[s].test(x.c)&&REPARTI[s].test(x.c)&&(r.re.test(x.c)||r.re.test(x.t));
-
-// Collegamento al catalogo
-const API="https://datasets-server.huggingface.co/",DS="dataset=Marqo%2Fpolyvore&config=default&split=data",BLOCCO=30;
-const pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
-const corsie=Array.from({length:3},()=>Promise.resolve());let giro=0,nota="";
-function prendi(url){
- const i=giro++%corsie.length;
- const p=corsie[i].then(async()=>{
-  let ultimo="nessuna risposta";
-  for(let n=0;n<4;n++){
-   let r=null;
-   try{r=await fetch(API+url)}catch(e){ultimo="connessione"}
-   if(r&&r.ok){nota="";return r.json()}
-   if(r){
-    ultimo="codice "+r.status;
-    if(r.status<500&&r.status!==429)break}
-   if(n<3){
-    const troppe=r&&r.status===429;
-    nota=troppe?" · il catalogo chiede una pausa, attendo":" · il catalogo è lento, riprovo";stato();
-    await pausa((troppe?12000:3500)*(n+1))}}
-  nota="";
-  throw new Error("Il catalogo non risponde ("+ultimo+"). Riprovo da solo tra un minuto.")});
- corsie[i]=p.catch(()=>{}).then(()=>pausa(200));
- return p}
-const leggiRiga=r=>({i:r.row_idx,id:r.row.item_ID,u:(r.row.image||{}).src,c:String(r.row.category||"").toLowerCase(),t:String(r.row.text||"").toLowerCase(),o:Date.now()});
-const ricerche=new Map();
-function ricerca(q,pagina){
- const k=q+"@"+pagina,v=ricerche.get(k);
- if(v&&Date.now()-v.o<12e5)return v.p;
- const p=prendi("search?"+DS+"&query="+encodeURIComponent(q)+"&offset="+pagina*BLOCCO+"&length="+BLOCCO).then(j=>(j.rows||[]).map(leggiRiga));
- p.catch(()=>ricerche.delete(k));ricerche.set(k,{p,o:Date.now()});
- return p}
-function fresca(x){
- if(!x.u)return false;
- const m=/[?&]Expires=(\d+)/.exec(x.u);
- return m?m[1]*1000>Date.now()+6e4:Date.now()-(x.o||0)<18e5}
+function sezione(p){
+ const t=p.title||"",tipo=p.product_type||"",via=(p.category&&p.category.full_path)||"",tutto=t+" "+tipo;
+ if(/\bkids?\b|\bgirls?\b|toddler|\bmen's\b/i.test(tutto))return null;
+ if(/\bsocks?\b|tights|stocking|hosiery|pantyhose|leg ?warmer/i.test(t))return"Calze";
+ if(/> Shoes/.test(via)||/sandal|sneaker|\bboots?\b|\bheels\b|\bpumps?\b|loafer|slipper/i.test(tipo))return"Scarpe";
+ if(!/sport|active|yoga/i.test(tutto)&&/lingerie|bralette|\bbras?\b|\brobe\b|pajama|night ?(gown|dress)|sleep(wear| ?dress| ?shirt)|chemise|babydoll|teddy|shapewear|pant(y|ies)\b|underwear|lace bodysuit/i.test(tutto+" "+via.split(">").pop()))return"Lingerie";
+ if(via&&!/> Clothing(?! Accessories)/.test(via)&&/Apparel/.test(via)||/earring|necklace|bracelet|handbag|\bbags?\b|\bbelts?\b|\bhats?\b|scarf|sunglasses|jewelry|headband/i.test(tipo))return"Accessori";
+ if(ESCLUDI.test(t))return null;
+ if(/\bskirt\b/i.test(t)&&!/\bdress\b/i.test(t))return"Gonne";
+ if(/\bdress\b|\bgown\b/i.test(t)||/Dresses/.test(via))return"Abiti";
+ if(/\btops?\b|blouse|shirt|\btee\b|cami|tank|sweater|cardigan|bodysuit|corset|bustier/i.test(t)&&!/hoodie|sweatshirt|sport/i.test(t))return"Top";
+ return null}
+function coloreDi(p){
+ const f=p.featured_image_url,i=(p.images||[]).find(x=>x.url===f)||(p.images||[])[0],m=i&&/ in ([^–-]+)$/.exec(i.alt||"");
+ const v=(p.variants||[])[0],testo=(m&&m[1])||(v&&v.options&&v.options.Color)||"";
+ let c=null,dove=1e9;
+ COLORI.forEach(x=>{const d=testo.search(x[0]);if(d>=0&&d<dove){dove=d;c=x}});
+ return c}
+function battezza(p,s,usati){
+ const t=p.title,r=REGOLE[s].find(x=>x.re.test(t)),c=coloreDi(p),coda=c?" · "+c[1]:"";
+ const det=DETTAGLI.filter(d=>d[0].test(t)&&!r.nome.includes(d[1].split(" ").pop()));
+ let n="";
+ for(let q=Math.min(2,det.length);q<=Math.min(4,det.length);q++){
+  n=[r.nome,...det.slice(0,q).map(d=>d[1])].join(" ")+coda;if(!usati.has(n))break}
+ if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
+ usati.add(n);
+ return{n,k:[r.forma,c?c[2]:"r",(det.find(d=>d[2])||[])[2]||"-"],q:r.nome}}
+function prepara(prodotti){
+ const gruppi={};Object.keys(TIPI).forEach(s=>gruppi[s]=[]);
+ prodotti.forEach(p=>{
+  const u=p.featured_image_url||((p.images||[])[0]||{}).url;
+  if(!u||!p.title)return;
+  const s=sezione(p);if(!s)return;
+  gruppi[s].push({p,u,v:(p.title.match(FEMMINILE)||[]).length*2+(Number(p.id)%97)/60})});
+ const fuori={};
+ Object.entries(gruppi).forEach(([s,l])=>{
+  const usati=new Set();
+  fuori[s]=l.sort((a,b)=>b.v-a.v).slice(0,MASSIMO).map(({p,u})=>({...battezza(p,s,usati),id:"lv"+p.id,t:p.title,w:p.url,u:u+(u.includes("?")?"&":"?")+"width=700"}))});
+ return fuori}
 
 // Archivi sul dispositivo
 function apri(nome,store){
@@ -199,284 +152,125 @@ function apri(nome,store){
   r.onupgradeneeded=()=>r.result.createObjectStore(store);
   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
  p.catch(()=>{});return p}
-async function scriviIn(db,store,k,v){
+async function opera(db,store,modo,fai){
  const d=await db;
- await new Promise((ok,no)=>{
-  const t=d.transaction(store,"readwrite"),s=t.objectStore(store);
-  if(v)s.put(v,k);else s.delete(k);
-  t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)})}
-async function leggiDa(db,store,fatto){
- const d=await db;
- await new Promise((ok,no)=>{
-  const r=d.transaction(store).objectStore(store).openCursor();
-  r.onsuccess=()=>{const c=r.result;if(c){fatto(c.key,c.value);c.continue()}else ok()};
-  r.onerror=()=>no(r.error)})}
+ return new Promise((ok,no)=>{
+  const t=d.transaction(store,modo),r=fai(t.objectStore(store));
+  t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}
 const dbFoto=apri("rosahub-foto","f"),dbCat=apri("rosahub-cat","s");
+const ORIGINALI={...LIB};
+let cat={},via=new Set(),problema="",inCorso=false,caricato=false,quando=0;
+function applica(){
+ Object.keys(ORIGINALI).forEach(s=>{
+  const l=cat[s]=(cat[s]||[]).filter(x=>!via.has(x.id));
+  // Se una sezione ha pochi prodotti, la completo con i capi illustrati
+  LIB[s]=l.length>=12?l:[...l,...ORIGINALI[s]]})}
+const salvaCat=()=>opera(dbCat,"s","readwrite",s=>s.put({v:VERSIONE,t:quando,cat,via:[...via]},CHIAVE)).catch(()=>{});
+const totale=()=>Object.values(cat).reduce((n,l)=>n+l.length,0);
+async function scarica(){
+ if(inCorso)return;
+ inCorso=true;problema="";stato();
+ try{
+  let r;
+  try{r=await fetch(URL_CAT)}catch(e){throw new Error("Catalogo non raggiungibile: controlla la connessione.")}
+  if(!r.ok)throw new Error("Il catalogo ha risposto con il codice "+r.status+".");
+  const nuovo=prepara(await r.json());
+  if(Object.values(nuovo).reduce((n,l)=>n+l.length,0)<50)throw new Error("Il catalogo è cambiato e non riesco a leggerlo.");
+  cat=nuovo;quando=Date.now();applica();
+  await opera(dbCat,"s","readwrite",s=>s.clear()).catch(()=>{});
+  await salvaCat()
+ }catch(e){problema=e.message||"Errore nel caricamento."}
+ inCorso=false;aggiornaPagina()}
+function aggiornaPagina(){
+ stato();
+ if(document.getElementById("avviso-foto")||(tab==="home"&&document.querySelector(".copertina")))mostra(true)}
+function avvisa(t){const a=document.getElementById("avviso-foto");if(a)a.textContent=t}
+function stato(){
+ avvisa(problema||(inCorso?"Scarico il catalogo, solo la prima volta…":caricato?totale()+" capi con foto":"Apro l'Armadio…"));
+ const b=document.getElementById("riprova-foto");if(b)b.hidden=!problema}
 
-// Immagini del catalogo salvate sul telefono
-const CASSA="rosahub-img",archivio=new Set(),filaImg=[];let attivi=0;
+// Foto salvate sul telefono
+const CASSA="rosahub-img",archivio=new Set(),fila=[];let attivi=0;
 const indirizzo=id=>new URL("foto-cat/"+encodeURIComponent(id),location.href).href;
 const pronta=id=>archivio.has(id)&&!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 async function salvaImg(y){
- if(archivio.has(y.id)||!fresca(y))return;
+ if(archivio.has(y.id)||!y.u)return;
  let r;
  try{r=await fetch(y.u)}catch(e){r=await fetch(y.u,{mode:"no-cors"})}
  if(!r.ok&&r.type!=="opaque")return;
- await(await caches.open(CASSA)).put(indirizzo(y.id),r);
- archivio.add(y.id)}
-function pompa(){
- while(attivi<3&&filaImg.length){
-  attivi++;
-  salvaImg(filaImg.shift()).catch(()=>{}).then(()=>{attivi--;pompa()})}}
-function archivia(y){if(window.caches&&!archivio.has(y.id)){filaImg.push(y);pompa()}}
+ await(await caches.open(CASSA)).put(indirizzo(y.id),r);archivio.add(y.id)}
+function pompa(){while(attivi<3&&fila.length){attivi++;salvaImg(fila.shift()).catch(()=>{}).then(()=>{attivi--;pompa()})}}
+function archivia(y){if(window.caches&&!archivio.has(y.id)){fila.push(y);pompa()}}
 
-// Collezione: per ogni sezione i capi (l) e le ricerche già fatte (f)
-const ORIGINALI={...LIB};
-let cat={},vecchi={},caricato=false;
-const nuovaSez=()=>({l:[],f:[]});
-Object.keys(RICETTE).forEach(s=>cat[s]=nuovaSez());
-const totale=()=>Object.values(cat).reduce((n,x)=>n+x.l.length,0);
-const completa=s=>cat[s].l.length>=PER_SEZIONE||RICETTE[s].every(r=>cat[s].f.includes(r.q));
-function salvaSez(s){return scriviIn(dbCat,"s",s,cat[s]).catch(()=>{avvisa("Non riesco a salvare la collezione su questo dispositivo.")})}
-
-function battezza(x,r,usati){
- let tinta=null,dove=1e9;
- TINTE.forEach(y=>{const m=x.t.search(y[0]);if(m>=0&&m<dove){dove=m;tinta=y}});
- const det=DETTAGLI.filter(d=>d[0].test(x.t)&&!r.nome.toLowerCase().includes(d[1].split(" ").pop()));
- const coda=tinta?" · "+tinta[1]:"";
- let n="";
- for(let q=Math.min(2,det.length);q<=Math.min(4,det.length);q++){
-  n=[r.nome,...det.slice(0,q).map(d=>d[1])].join(" ")+coda;
-  if(!usati.has(n))break}
- if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
- usati.add(n);
- return{n,k:[r.forma,tinta?tinta[2]:"r",(det.find(d=>d[2])||[])[2]||"-"]}}
-// I capi si vedono subito; il controllo della foto arriva dopo
-async function completaRicerca(s,r){
- const sez=cat[s],nuovi=[],visti=new Set(),usati=new Set();
- const segna=()=>{visti.clear();usati.clear();sez.l.forEach(y=>{visti.add(y.id);visti.add(y.t);usati.add(y.n)})};
- for(let pag=0;pag<3&&nuovi.length<PER_RICERCA&&sez.l.length<PER_SEZIONE;pag++){
-  const pagina=await ricerca(r.q,pag);
-  if(cat[s]!==sez)return;
-  segna();
-  for(const x of pagina){
-   if(nuovi.length>=PER_RICERCA||sez.l.length>=PER_SEZIONE)break;
-   if(visti.has(x.id)||visti.has(x.t)||!buono(x,s,r))continue;
-   visti.add(x.id);visti.add(x.t);
-   const y={...battezza(x,r,usati),i:x.i,id:x.id,t:x.t,q:r.q,u:x.u,o:x.o};
-   sez.l.push(y);nuovi.push(y)}
-  if(pagina.length<BLOCCO)break}
- sez.f.push(r.q);LIB[s]=sez.l.length?sez.l:ORIGINALI[s];
- salvaSez(s);mostraNuovi(s,nuovi);revisiona()}
-const inVista=s=>tab==="armadio"&&s===reparto&&sala==="lib"&&!!document.getElementById("avviso-foto");
-function mostraNuovi(s,nuovi){
- if(!nuovi.length||cerca||!inVista(s))return;
- const g=app.querySelector(".vetrina");if(!g)return;
- const zona=g.parentNode;
- if(cat[s].l.length===nuovi.length)zona.replaceChildren();
- vetrina(zona,nuovi.map(y=>({n:y.n,c:s})))}
-
-// Analisi della foto, in secondo piano
-const MINIMI={Abiti:.33,Top:.35,Gonne:.36,Lingerie:.2,Calze:.14,Scarpe:.2,Accessori:.05,Beauty:.1};
-const COLORE_EN={n:"black",b:"white",g:"grey",r:"pink",f:"fuchsia",o:"red",h:"burgundy",p:"coral",k:"brown",s:"nude",y:"yellow",d:"gold",e:"green",z:"turquoise",u:"blue",v:"purple",l:"lilac"};
-function secchio(r,g,b){
- r/=255;g/=255;b/=255;
- const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,s=d?d/(1-Math.abs(2*l-1)):0;
- if(l<.16)return"n";
- if(s<.13||d<.06)return l>.84?"b":l<.27?"n":"g";
- let h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;
- if(h<14||h>=345)return l<.27?"h":l>.66?"r":"o";
- if(h<42)return l<.42?"k":l>.7?"s":"p";
- if(h<68)return l<.5?"d":"y";
- if(h<160)return"e";
- if(h<196)return"z";
- if(h<252)return"u";
- if(h<292)return l>.64?"l":"v";
- return l>.68?"r":l<.27?"h":"f"}
-async function scaricaFoto(y){
- if(archivio.has(y.id)){
-  const r=await(await caches.open(CASSA)).match(indirizzo(y.id));
-  return r&&r.type!=="opaque"?r.blob():null}
- if(!fresca(y))return null;
- let r;
- try{r=await fetch(y.u)}catch(e){archivia(y);return null}
- if(!r.ok)return null;
- const b=await r.blob();
- try{
-  await(await caches.open(CASSA)).put(indirizzo(y.id),new Response(b,{headers:{"Content-Type":b.type||"image/jpeg"}}));
-  archivio.add(y.id)}catch(e){}
- return b}
-function carica(blob){
- return new Promise((ok,no)=>{
-  const u=URL.createObjectURL(blob),i=new Image();
-  i.onload=()=>{URL.revokeObjectURL(u);ok(i)};
-  i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("foto illeggibile"))};
-  i.src=u})}
-// Restituisce i dubbi sulla foto e il colore principale; se non può leggerla, non giudica
-async function verifica(y,s){
- const b=await scaricaFoto(y);if(!b||!b.size)return{};
- const i=await carica(b),L=80,sc=L/Math.max(i.naturalWidth,i.naturalHeight),w=Math.max(8,Math.round(i.naturalWidth*sc)),h=Math.max(8,Math.round(i.naturalHeight*sc));
- const c=document.createElement("canvas");c.width=w;c.height=h;
- const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);
- const d=g.getImageData(0,0,w,h).data,a=[0,1,2].map(k=>(d[k]+d[(w-1)*4+k]+d[(h-1)*w*4+k]+d[(h*w-1)*4+k])/4);
- let x0=w,x1=-1,y0=h,y1=-1,n=0,tratti=0;const conta={};
- for(let r=0;r<h;r++){
-  let dentro=false;
-  for(let q=0;q<w;q++){
-   const p=(r*w+q)*4,colpito=Math.abs(d[p]-a[0])+Math.abs(d[p+1]-a[1])+Math.abs(d[p+2]-a[2])>34;
-   if(colpito){
-    n++;x0=Math.min(x0,q);x1=Math.max(x1,q);y0=Math.min(y0,r);y1=Math.max(y1,r);
-    if(!dentro)tratti++;
-    const z=secchio(d[p],d[p+1],d[p+2]);conta[z]=(conta[z]||0)+1}
-   dentro=colpito}}
- if(n<w*h*.03)return{};
- const bw=x1-x0+1,bh=y1-y0+1,densita=n/(bw*bh),forma=bh/bw,righeMedie=tratti/bh;
- const scritta=!["Accessori","Calze","Lingerie"].includes(s)&&righeMedie>3.3;
- return{m:scritta||densita<MINIMI[s]||(s==="Abiti"&&forma<1.05),w:scritta||(s==="Abiti"&&forma<.9),col:Object.entries(conta).sort((p,q)=>q[1]-p[1])[0][0]}}
-let revisori=0;const inEsame=new Set();
-function daRivedere(){
- for(const s of [reparto,...Object.keys(RICETTE)]){
-  const y=cat[s].l.find(z=>!z.v&&!inEsame.has(z.id));
-  if(y)return[s,y]}
- return null}
-function revisiona(){
- while(revisori<3){
-  const x=daRivedere();if(!x)return;
-  const [s,y]=x;revisori++;inEsame.add(y.id);
-  verifica(y,s).catch(()=>({})).then(e=>{
-   y.v=1;if(e.m)y.m=1;if(e.w)y.w=1;if(e.col)y.col=e.col;
-   inEsame.delete(y.id);revisori--;chiudiSezione(s);revisiona()})}}
-// A sezione finita toglie gli intrusi e completa i nomi con il colore della foto
-function chiudiSezione(s){
- const sez=cat[s];
- if(sez.ok||!completa(s)||sez.l.some(y=>!y.v))return;
- let via=sez.l.filter(y=>y.m);
- if(via.length>sez.l.length*.4)via=sez.l.filter(y=>y.w);
- if(via.length>sez.l.length*.4)via=[];
- const restano=sez.l.filter(y=>!via.includes(y)||mio(y.n,s)),usati=new Set();
- restano.forEach(y=>{
-  const r=RICETTE[s].find(z=>z.q===y.q);
-  if(!r||mio(y.n,s)){usati.add(y.n);return}
-  const noto=TINTE.some(t=>t[0].test(y.t));
-  Object.assign(y,battezza({t:noto||!y.col?y.t:y.t+" "+COLORE_EN[y.col]},r,usati))});
- sez.l.splice(0,sez.l.length,...restano);sez.ok=1;
- salvaSez(s);if(inVista(s))mostra(true)}
-
-// Tre ricerche alla volta, prima la sezione aperta
-const presi=new Set();let operai=0,problema="";
-function prossimo(){
- for(const s of [reparto,...Object.keys(RICETTE)]){
-  if(cat[s].ok||cat[s].l.length>=PER_SEZIONE)continue;
-  const r=RICETTE[s].find(x=>!cat[s].f.includes(x.q)&&!presi.has(s+"|"+x.q));
-  if(r)return[s,r]}
- return null}
-async function operaio(){
- operai++;
- for(let x;!problema&&(x=prossimo());){
-  const [s,r]=x,k=s+"|"+r.q;presi.add(k);
-  try{await completaRicerca(s,r)}catch(e){problema=e.message}
-  presi.delete(k);stato()}
- operai--;stato()}
-function prepara(){
- if(!caricato)return;
- problema="";
- for(let n=operai;n<3&&prossimo();n++)operaio();
- revisiona();stato()}
-setInterval(()=>{if(problema)prepara()},60000);
-function avvisa(t){const a=document.getElementById("avviso-foto");if(a)a.textContent=t}
-function stato(){
- const tot=totale(),manca=Object.keys(RICETTE).some(s=>!cat[s].ok&&!completa(s));
- avvisa(problema||(!caricato?"Apro la collezione…":manca?"Collezione in arrivo: "+tot+" capi"+nota:tot+" capi nella collezione"));
- const b=document.getElementById("riprova-foto");if(b)b.hidden=!problema}
-
-const righe=new Map();
-async function riga(f){
- if(pronta(f.id))return f;
- const v=righe.get(f.id);
- if(v&&fresca(v))return v;
- const x=((await prendi("rows?"+DS+"&offset="+f.i+"&length=1")).rows||[]).map(leggiRiga)[0];
- if(!x||x.id!==f.id)return null;
- righe.set(f.id,x);return x}
-const elenco=c=>cat[c]?cat[c].l:[];
-const voce=(n,c)=>elenco(c).find(x=>x.n===n);
+const voce=(n,c)=>(cat[c]||[]).find(x=>x.n===n);
 function vicino(n,c){
  const parole=n.toLowerCase().split(/[^a-zà-ÿ]+/).filter(p=>p.length>3).map(p=>p.slice(0,-1));
  let m=null,max=1;
- elenco(c).forEach(x=>{const t=x.n.toLowerCase(),v=parole.filter(p=>t.includes(p)).length;if(v>max){max=v;m=x}});
+ (cat[c]||[]).forEach(x=>{const t=x.n.toLowerCase(),v=parole.filter(p=>t.includes(p)).length;if(v>max){max=v;m=x}});
  return m}
-async function aggiorna(y,c){
- if(pronta(y.id)||fresca(y))return y;
- const nuove=new Map((await ricerca(y.q,0)).map(x=>[x.id,x]));
- elenco(c).forEach(z=>{const x=nuove.get(z.id);if(x){z.u=x.u;z.o=x.o}});
- if(!fresca(y)){const x=await riga(y);if(x){y.u=x.u;y.o=x.o}}
- return y}
-async function trova(n,c){
- const y=voce(n,c);if(y)return aggiorna(y,c);
- const x=mio(n,c),f=(x&&x.f)||vecchi[c+"|"+n];
- if(f){const r=await riga(f);if(r)return r}
- const v=vicino(n,c);return v?aggiorna(v,c):null}
-
-// Un capo scelto conserva la sua foto anche se rinnovi la collezione
+function trova(n,c){
+ const y=voce(n,c);if(y)return y;
+ const x=mio(n,c);if(!x)return null;
+ if(x.f&&(pronta(x.f.id)||x.f.u))return x.f;
+ return vicino(n,c)}
+// Un capo scelto conserva la sua foto anche se il catalogo cambia
 const metti0=metti;
 metti=function(n,c,w){
  metti0(n,c,w);
  const x=mio(n,c),y=voce(n,c);
- if(x&&y&&!x.f){x.f={i:y.i,id:y.id,t:y.t};salva()}};
+ if(x&&y&&!x.f){x.f={id:y.id,u:y.u,t:y.t};salva()}};
 const figura0=figura;
 figura=function(n,c){const v=(ORIGINALI[c]||[]).find(x=>x.n===n);return v?v.k:figura0(n,c)};
 
 // Foto personali
 const mie=new Map(),nomeFoto=(n,c)=>c+"|"+n;
-async function scrivi(k,v){await scriviIn(dbFoto,"f",k,v);if(v)mie.set(k,v);else mie.delete(k)}
-async function riduci(file){
- const i=await carica(file),s=Math.min(1,900/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement("canvas");
- c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);
- c.getContext("2d").drawImage(i,0,0,c.width,c.height);
- return c.toDataURL("image/jpeg",.84)}
+async function scrivi(k,v){
+ await opera(dbFoto,"f","readwrite",s=>v?s.put(v,k):s.delete(k));
+ if(v)mie.set(k,v);else mie.delete(k)}
+function riduci(file){
+ return new Promise((ok,no)=>{
+  const u=URL.createObjectURL(file),i=new Image();
+  i.onload=()=>{
+   const s=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");
+   c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);
+   c.getContext("2d").drawImage(i,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.84))};
+  i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Immagine non leggibile"))};
+  i.src=u})}
 
-function mettiImmagine(box,src,n,mia,errore){
+function mettiImmagine(box,src,n,errore){
  const i=new Image();i.alt=n;i.onerror=errore||null;
- i.onload=()=>{box.replaceChildren(i);box.classList.add("vera");box.classList.toggle("mia",!!mia)};i.src=src}
-async function mostraFoto(box,n,c){
- const h=await trova(n,c);
- if(!h||!box.isConnected)return h;
- if(pronta(h.id))mettiImmagine(box,indirizzo(h.id),n,false,async()=>{
-  // Copia salvata illeggibile: la scarico di nuovo
-  archivio.delete(h.id);
-  try{
-   await(await caches.open(CASSA)).delete(indirizzo(h.id));
-   const x=await trova(n,c);if(x&&x.u&&box.isConnected){mettiImmagine(box,x.u,n);archivia(x)}
-  }catch(e){avvisa(e.message)}});
+ i.onload=()=>{box.replaceChildren(i);box.classList.add("vera","mia")};i.src=src}
+function mostraFoto(box,n,c){
+ const h=trova(n,c);if(!h)return null;
+ if(pronta(h.id))mettiImmagine(box,indirizzo(h.id),n,()=>{archivio.delete(h.id);if(h.u)mettiImmagine(box,h.u,n)});
  else if(h.u){mettiImmagine(box,h.u,n);archivia(h)}
  return h}
 const attesa=new WeakMap();
 const occhio=new IntersectionObserver(v=>v.forEach(e=>{
  if(!e.isIntersecting)return;
  occhio.unobserve(e.target);
- const x=attesa.get(e.target);
- if(x)mostraFoto(e.target,x.n,x.c).catch(err=>avvisa(err.message))}),{rootMargin:"500px"});
+ const x=attesa.get(e.target);if(x)mostraFoto(e.target,x.n,x.c)}),{rootMargin:"500px"});
 const vetrina0=vetrina;
 vetrina=function(padre,lista){
  vetrina0(padre,lista);
  const g=[...padre.querySelectorAll(".vetrina")].pop();
  [...g.children].forEach((a,i)=>{
   const b=a.querySelector(".foto"),x=lista[i],m=mie.get(nomeFoto(x.n,x.c));
-  if(m)mettiImmagine(b,m,x.n,true);
-  else if(voce(x.n,x.c)||mio(x.n,x.c)){attesa.set(b,x);occhio.observe(b)}})};
+  if(m)mettiImmagine(b,m,x.n);else{attesa.set(b,x);occhio.observe(b)}})};
 
 const scheda0=scheda;
 scheda=function(n,c){
  scheda0(n,c);
  const k=nomeFoto(n,c),box=app.querySelector(".grande"),info=el("div"),y=voce(n,c);box.after(info);
- if(mie.has(k))mettiImmagine(box,mie.get(k),n,true);
- else mostraFoto(box,n,c).then(h=>{
-  if(!h||!h.t)return;
-  el("p","«"+h.t+"»","originale",info);
-  el("p","Descrizione originale · Catalogo Polyvore","fonte",info)
- }).catch(e=>el("p",e.message,"fonte",info));
+ if(mie.has(k))mettiImmagine(box,mie.get(k),n);
+ else{
+  const h=mostraFoto(box,n,c);
+  if(h&&h.t){el("p","«"+h.t+"»","originale",info);el("p","Nome originale · Catalogo Livostyle","fonte",info)}}
  if(y){
-  const simili=elenco(c).filter(z=>z.q===y.q&&z!==y).slice(0,6).map(z=>({n:z.n,c}));
-  if(simili.length){el("h2","Potrebbero piacerti");vetrina(app,simili)}}
+  const simili=cat[c].filter(z=>z.q===y.q&&z!==y),da=Math.max(0,simili.findIndex(z=>z.k[1]===y.k[1]));
+  const l=[...simili.slice(da),...simili.slice(0,da)].slice(0,6).map(z=>({n:z.n,c}));
+  if(l.length){el("h2","Potrebbero piacerti");vetrina(app,l)}}
  const p=card("La tua foto","Se lo possiedi, puoi usare una foto tua. Resta solo sul telefono.");
  const f=el("input","","",p);f.type="file";f.accept="image/*";f.setAttribute("aria-label","Scegli una tua foto");
  f.onchange=async()=>{
@@ -484,41 +278,130 @@ scheda=function(n,c){
   try{await scrivi(k,await riduci(f.files[0]));scheda(n,c)}catch(e){alert("Non riesco a usare questa foto.")}};
  if(mie.has(k))el("button","Rimuovi la mia foto","link",p,async()=>{
   try{await scrivi(k,null);scheda(n,c)}catch(e){alert("Rimozione non riuscita")}});
- if(y)el("button","Non c'entra: togli dalla collezione","link",app,()=>{
-  const l=cat[c].l,i=l.indexOf(y);if(i>=0)l.splice(i,1);
-  salvaSez(c);mostra()})};
+ if(y)el("button","Non c'entra: togli dalla collezione","link",app,()=>{via.add(y.id);applica();salvaCat();mostra()})};
 
 const armadio0=pagine.armadio;
 pagine.armadio=function(){
  armadio0();
  const a=el("p","","fonte");a.id="avviso-foto";a.setAttribute("role","status");app.insertBefore(a,app.children[1]);
- const r=el("button","Riprova","vuoto",app,prepara);r.id="riprova-foto";r.hidden=true;a.after(r);
- el("p","Foto: catalogo Polyvore, tramite Hugging Face","fonte");
- el("button","Rinnova la collezione","link",app,()=>{
-  if(operai)return alert("Aspetta che la collezione sia pronta.");
-  if(!confirm("Ricreare tutta la collezione? I tuoi capi e desideri restano."))return;
-  Object.keys(RICETTE).forEach(s=>{cat[s]=nuovaSez();LIB[s]=ORIGINALI[s];salvaSez(s)});
-  ricerche.clear();mostra()});
- stato();
- if(!problema)prepara()};
+ const r=el("button","Riprova","vuoto",app,scarica);r.id="riprova-foto";r.hidden=true;a.after(r);
+ el("p","Foto: catalogo aperto Livostyle, licenza MIT","fonte");
+ el("button","Aggiorna il catalogo","link",app,scarica);
+ stato()};
 
 async function avvio(){
  if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
  try{
-  if(dati.ok)await leggiDa(dbFoto,"f",(k,v)=>mie.set(k,v));
-  else (await dbFoto).transaction("f","readwrite").objectStore("f").clear()}catch(e){}
- try{await leggiDa(dbCat,"s",(k,v)=>{if(cat[k]&&v&&Array.isArray(v.l)&&Array.isArray(v.f))cat[k]=v})}catch(e){}
- try{
-  vecchi=JSON.parse(localStorage.getItem("rosahub-catalogo")||"{}");
-  localStorage.removeItem("rosahub-collezione");
-  // Le collezioni create dalle versioni precedenti si rifanno una volta sola
-  if(localStorage.getItem("rosahub-versione")!==VERSIONE){
-   for(const s of Object.keys(cat)){cat[s]=nuovaSez();await salvaSez(s)}
-   localStorage.setItem("rosahub-versione",VERSIONE)}}catch(e){}
- Object.keys(cat).forEach(s=>{if(cat[s].l.length)LIB[s]=cat[s].l});
+  if(dati.ok){
+   const chiavi=await opera(dbFoto,"f","readonly",s=>s.getAllKeys()),valori=await opera(dbFoto,"f","readonly",s=>s.getAll());
+   chiavi.forEach((k,i)=>mie.set(k,valori[i]))
+  }else await opera(dbFoto,"f","readwrite",s=>s.clear())}catch(e){}
  try{(await(await caches.open(CASSA)).keys()).forEach(r=>archivio.add(decodeURIComponent(r.url.split("/").pop())))}catch(e){}
+ let x=null;
+ try{x=await opera(dbCat,"s","readonly",s=>s.get(CHIAVE))}catch(e){}
+ if(x){via=new Set(x.via||[]);if(x.v===VERSIONE){cat=x.cat;quando=x.t;applica()}}
  caricato=true;
- if(tab==="armadio"&&document.getElementById("avviso-foto"))mostra(true)}
+ if(totale())aggiornaPagina();else scarica()}
 avvio();
+ // Tutti i capi da donna del catalogo, con nuove sezioni e senza limite
+const NUOVE={
+Pantaloni:`legging|Leggings|collant
+jogger|Jogger|collant
+jeans?|Jeans|collant
+shorts?|Shorts|mini
+palazzo|Pantaloni palazzo|collant
+wide leg|Pantaloni ampi|collant
+.|Pantaloni|collant`,
+Completi:`jumpsuit|Tuta intera|manica
+catsuit|Tuta aderente|body
+romper|Tutina|skater
+overall|Salopette|skater
+skirt|Completo con gonna|skater
+shorts?|Completo con shorts|skater
+pants?|Completo con pantaloni|manica
+.|Completo|manica`,
+Giacche:`blazer|Blazer|camicia
+trench|Trench|vestaglia
+coat|Cappotto|vestaglia
+puffer|Piumino|maglia
+denim|Giacca di jeans|camicia
+kimono|Kimono|vestaglia
+vest\\b|Gilet|corset
+poncho|Poncho|maglia
+.|Giacca|camicia`,
+Costumi:`bikini|Bikini|completo
+two.?piece|Bikini|completo
+cover.?up|Copricostume|baby
+one.?piece|Costume intero|body
+.|Costume|body`,
+Sport:`\\bbras?\\b|Top sportivo|cami
+legging|Leggings sportivi|collant
+shorts?|Shorts sportivi|mini
+\\bset\\b|Completo sportivo|completo
+.|Capo sportivo|tee`,
+"Altri capi":`.|Capo|skater`};
+Object.entries(NUOVE).forEach(([s,t])=>{
+ TIPI[s]=t;
+ REGOLE[s]=t.split("\n").map(r=>{const p=r.split("|"),forma=p.pop(),nome=p.pop();return{re:new RegExp(p.join("|"),"i"),nome,forma}})});
+REGOLE.Top.unshift({re:/hoodie/i,nome:"Felpa con cappuccio",forma:"maglia"},{re:/sweatshirt/i,nome:"Felpa",forma:"maglia"});
+
+// Queste versioni sostituiscono quelle scritte più in alto
+function sezione(p){
+ const t=p.title||"",tipo=p.product_type||"",strada=(p.category&&p.category.full_path)||"",ultima=strada.split(">").pop(),tutto=t+" "+tipo+" "+ultima;
+ if(/\bkids?\b|\bgirls?\b|toddler|\bmen's\b|\bboys?\b/i.test(tutto))return null;
+ if(/\bsocks?\b|\btights\b|stocking|hosiery|pantyhose|leg ?warmer/i.test(t))return"Calze";
+ if(/> Shoes/.test(strada)||/sandal|sneaker|\bboots?\b|\bheels\b|\bpumps?\b|loafer|slipper/i.test(tipo))return"Scarpe";
+ if(/swim|bikini|cover.?up/i.test(tutto))return"Costumi";
+ if(/sports? bra|activewear|\byoga\b|workout|athletic|\bgym\b/i.test(tutto))return"Sport";
+ if(/lingerie|bralette|\bbras?\b|\brobe\b|pajama|night ?(gown|dress)|sleep(wear| ?dress| ?shirt)|chemise|babydoll|teddy|shapewear|pant(y|ies)\b|underwear|lace bodysuit/i.test(tutto))return"Lingerie";
+ if(/earring|necklace|bracelet|handbag|\bbags?\b|\bbelts?\b|\bhats?\b|scar(f|ves)|sunglasses|jewelry|headband/i.test(tipo+" "+ultima)||(/Apparel/.test(strada)&&!/> Clothing(?! Accessories)/.test(strada)))return"Accessori";
+ if(/\bset\b|two.?piece|jumpsuit|romper|overalls?\b|catsuit/i.test(t+" "+ultima))return"Completi";
+ if(/jacket|\bcoat|blazer|shacket|trench|puffer|kimono|poncho|\bvest\b/i.test(t)&&!/sweater vest|\bdress\b/i.test(t))return"Giacche";
+ if(/\bdress\b|\bgown\b/i.test(t))return"Abiti";
+ if(/\bskirt\b|\bskorts?\b/i.test(t))return"Gonne";
+ if(/\bpants?\b|trousers?|\bjeans?\b|leggings?|joggers?|\bshorts?\b(?! sleeve)|palazzo|capris?/i.test(t))return"Pantaloni";
+ if(/Dresses/.test(strada))return"Abiti";
+ if(/\btops?\b|blouse|shirt|\btee\b|cami|tank|sweater|cardigan|pullover|hoodie|bodysuit|corset|bustier|\btunic/i.test(t)||/Tops|Shirts/.test(strada))return"Top";
+ return"Altri capi"}
+function prepara(prodotti){
+ const gruppi={};Object.keys(TIPI).forEach(s=>gruppi[s]=[]);
+ prodotti.forEach(p=>{
+  const u=p.featured_image_url||((p.images||[])[0]||{}).url;
+  if(!u||!p.title)return;
+  const s=sezione(p);if(!s)return;
+  gruppi[s].push({p,u,v:(p.title.match(FEMMINILE)||[]).length*2+(Number(p.id)%97)/60})});
+ const fuori={};
+ Object.entries(gruppi).forEach(([s,l])=>{
+  const usati=new Set();
+  fuori[s]=l.sort((a,b)=>b.v-a.v).map(({p,u})=>({...battezza(p,s,usati),id:"lv"+p.id,t:p.title,w:p.url,u:u+(u.includes("?")?"&":"?")+"width=700"}))});
+ return fuori}
+function applica(){
+ [...new Set([...Object.keys(ORIGINALI),...Object.keys(TIPI)])].forEach(s=>{
+  const l=cat[s]=(cat[s]||[]).filter(x=>!via.has(x.id)),disegni=ORIGINALI[s]||[];
+  if(l.length>=12||(l.length&&!disegni.length))LIB[s]=l;
+  else if(disegni.length)LIB[s]=[...l,...disegni];
+  else{delete LIB[s];if(reparto===s)reparto="Abiti"}})}
+
+// Le sezioni grandi si caricano a gruppi di 60 mentre scorri
+const vetrina1=vetrina;
+vetrina=function(padre,lista){
+ if(lista.length<=60)return vetrina1(padre,lista);
+ const box=el("div","","",padre);let i=0;
+ const ancora=()=>{
+  vetrina1(box,lista.slice(i,i+60));i+=60;
+  if(i>=lista.length)return;
+  const fine=el("div","","",box);fine.style.height="1px";
+  const o=new IntersectionObserver(v=>{if(v.some(e=>e.isIntersecting)){o.disconnect();fine.remove();ancora()}},{rootMargin:"900px"});
+  o.observe(fine)};
+ ancora()};
+
+// Chi aveva già scaricato il catalogo ridotto lo riceve completo una volta
+const amplia=setInterval(()=>{
+ if(!caricato||inCorso)return;
+ clearInterval(amplia);
+ try{
+  if(localStorage.getItem("rosahub-cat-ampio")==="1")return;
+  localStorage.setItem("rosahub-cat-ampio","1")}catch(e){return}
+ if(!NUOVE||!Object.keys(NUOVE).some(s=>(cat[s]||[]).length))scarica()},300);
 })();
