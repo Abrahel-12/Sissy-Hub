@@ -169,6 +169,8 @@ function panno(T,R,m){
   if(nuovo||Math.abs(G[0]-X[0])+Math.abs(G[2]-X[2])>.6){X.set(G);V.set(G);nuovo=false}
   tubi.forEach(t=>{t.F=M[t.c.a].elements;t.E=t.I.copy(M[t.c.a]).invert().elements});
   const q=Math.min(3,Math.max(1,Math.round(dt/.017))),h=dt/q,ve=R.vento||0,mani=R.mani||[];tempo+=dt;
+  // Il grembo: con le cosce in orizzontale la stoffa si appoggia anche fra una gamba e l'altra
+  let gr3=null;if(tubi.length===4){const [a,b]=[0,2].map(k=>{const c=tubi[k].c;return[R.bones[c.a].getWorldPosition(new T.Vector3()),new T.Vector3().copy(c.d).transformDirection(M[c.a]),c.L]});if(a[1].y>-.55&&b[1].y>-.55){const o=a[0].clone().lerp(b[0],.5),e=a[0].clone().addScaledVector(a[1],a[2]).lerp(b[0].clone().addScaledVector(b[1],b[2]),.5),d=e.clone().sub(o),L=d.length();d.divideScalar(L);const u=b[0].clone().addScaledVector(b[1],b[2]*.6).sub(a[0].clone().addScaledVector(a[1],a[2]*.6)),w=u.length()/2;u.divideScalar(w*2||1);const s=new T.Vector3().crossVectors(u,d).normalize();if(s.y<0)s.negate();if(w<.2)gr3={o,d,L,u,w,s}}}
   if(presa){const d=Math.hypot(presa.p.x-G[presa.i],presa.p.y-G[presa.i+1],presa.p.z-G[presa.i+2]);if(d>.42)presa.p.set(G[presa.i]+(presa.p.x-G[presa.i])*.42/d,G[presa.i+1]+(presa.p.y-G[presa.i+1])*.42/d,G[presa.i+2]+(presa.p.z-G[presa.i+2])*.42/d)}
   for(let s=0;s<q;s++){
    const sm=Math.exp(-h*2.6),gr=-7.2*h*h;
@@ -191,6 +193,7 @@ function panno(T,R,m){
       const tt=t*NTB-.5,t0=Math.max(0,Math.floor(tt)),t1=Math.min(NTB-1,t0+1),q0=cl(tt-t0,0,1),g=Math.floor((Math.atan2(f,e)/(2*Math.PI)+1)*NAB)%NAB,ra=c.r[t0*NAB+g]*(1-q0)+c.r[t1*NAB+g]*q0;if(!ra)continue;
       const m=ra+(.012+(R.g.userData.gambale||0))*lis(.03,.12,t);if(h<m){const k=(m-h)/h,px=(c.u.x*e+c.w.x*f)*k,py=(c.u.y*e+c.w.y*f)*k,pz=(c.u.z*e+c.w.z*f)*k;X[i]+=F[0]*px+F[4]*py+F[8]*pz;X[i+1]+=F[1]*px+F[5]*py+F[9]*pz;X[i+2]+=F[2]*px+F[6]*py+F[10]*pz}}
      if(posto){const x=X[i],z=X[i+2]-posto.z;if(X[i+1]<posto.y&&x*x+z*z<posto.r*posto.r)X[i+1]=posto.y}
+     if(gr3){const x=X[i]-gr3.o.x,y=X[i+1]-gr3.o.y,z=X[i+2]-gr3.o.z,t=x*gr3.d.x+y*gr3.d.y+z*gr3.d.z,u=x*gr3.u.x+y*gr3.u.y+z*gr3.u.z,h=x*gr3.s.x+y*gr3.s.y+z*gr3.s.z,q=.052-.018*(t/gr3.L);if(t>.05&&t<gr3.L+.03&&Math.abs(u)<gr3.w&&h<q&&h>-.12){const f=(q-h)*.8;X[i]+=gr3.s.x*f;X[i+1]+=gr3.s.y*f;X[i+2]+=gr3.s.z*f}}
      // Le mani che muovi spingono la stoffa
      if(it>1)for(const s of mani){const x=X[i]-s.x,y=X[i+1]-s.y,z=X[i+2]-s.z,d=Math.hypot(x,y,z)||1e-5;if(d<s.r){const f=(s.r-d)/d*.7;X[i]+=x*f;X[i+1]+=y*f;X[i+2]+=z*f}}
      if(X[i+1]<.006)X[i+1]=.006}
@@ -486,7 +489,7 @@ atelier:["Atelier",{cielo:["#fff4f5","#f7d3df","#e6a9bf"],amb:["#fff6f4","#d9a0b
  [[.62,.07,0],[.8,.07,-.07]].forEach(([r,h,y])=>{const p=new T.Mesh(new T.CylinderGeometry(r,r+.015,h,72),bi);p.position.y=y-h/2;p.receiveShadow=true;s.add(p)});pav.position.y=-.14;
  return{}}],
 boudoir:["Boudoir",{cielo:["#3a0f22","#5b1733","#2a0a18"],amb:["#ffe9e0","#6b2440",.85],luce:["#ffe9d6",3],contro:["#ff6f9f",1.9],env:["#ffcf9f","#5b1733"],nebbia:["#2c0b19",5,13]},(T,s)=>{
- const pav=new T.Mesh(new T.PlaneGeometry(14,14),new T.MeshStandardMaterial({map:legno(T),roughness:.32,metalness:.05}));pav.rotation.x=-Math.PI/2;pav.receiveShadow=true;s.add(pav);
+ const pav=new T.Mesh(new T.PlaneGeometry(14,14),new T.MeshStandardMaterial({map:legno(T),roughness:.6,metalness:0,envMapIntensity:.55}));pav.rotation.x=-Math.PI/2;pav.receiveShadow=true;s.add(pav);
  const t=new T.Mesh(new T.CircleGeometry(1.25,72),new T.MeshPhysicalMaterial({color:"#d98aa4",roughness:1,sheen:1,sheenColor:new T.Color("#ffd2df")}));t.rotation.x=-Math.PI/2;t.position.y=.004;t.receiveShadow=true;s.add(t);
  const si=sipario(T,11,5,"#7d1238",24);si.position.set(0,2.3,-2.5);si.receiveShadow=true;s.add(si);
  const oro=new T.MeshStandardMaterial({color:"#d5a65c",metalness:1,roughness:.24});
