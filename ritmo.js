@@ -29,7 +29,7 @@ const FRASI_ON=["Segui il ritmo.","Schiena dritta, principessa.","Non correre av
 const FRASI_OFF=["Fermati.","Mani ferme.","Aspetta il permesso.","Resisti."];
 const VERDETTI=["Non oggi. Madame ti vuole in attesa.","Permesso concesso, con gratitudine.","Aspetta fino a domani.","Prima un inchino, poi chiedi di nuovo.","Hai resistito bene. Resta così."];
 const base=()=>({b:70,m:130,modo:"cost",suono:"legno",vol:70,min:10,ogni:5,acc:4,fasi:[{b:60,s:30},{b:90,s:30},{b:0,s:15}],mie:true,cat:true,ver:true});
-function conf(){dati.ritmo=Object.assign(base(),dati.ritmo||{});return dati.ritmo}
+function conf(){const d=dati.ritmo=dati.ritmo||{},b=base();Object.keys(b).forEach(k=>{if(!(k in d))d[k]=b[k]});return d}
 
 // Foto personali, solo su questo dispositivo
 const db=new Promise((ok,no)=>{
