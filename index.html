@@ -5,144 +5,317 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rosa Hub">
-<meta name="theme-color" content="#ffedf3">
+<meta name="theme-color" content="#d63f83">
 <meta name="robots" content="noindex">
 <title>Rosa Hub</title>
 <style>
-:root{--rosa:#c93678;--prugna:#54214d}
+:root{--ink:#4a1738;--acc:#b8286a;--a:#fff3f7;--b:#fbd9e7;--carta:#fffffff0;--campo:#fff;--h1:#e0558f;--h2:#a81f60;--filo:#e3b7a0}
+[data-tema=lavanda]{--ink:#33204f;--acc:#7440ad;--a:#f8f4ff;--b:#e2d5fb;--h1:#9a6bd3;--h2:#5d3294}
+[data-tema=pesca]{--ink:#552721;--acc:#b03f3c;--a:#fff7f0;--b:#ffd9cf;--h1:#e07560;--h2:#a93350}
+[data-tema=notte]{--ink:#ffe6f1;--acc:#ff9cc7;--a:#25101f;--b:#12070f;--carta:#3a1a30f0;--campo:#4a2440;--h1:#a92a68;--h2:#5a1240;--filo:#9b6a6a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;color:var(--prugna);font:17px/1.5 -apple-system,sans-serif;
- background:linear-gradient(#ffedf3,#e9dcfd) fixed}
-main{max-width:600px;margin:auto;
- padding:calc(24px + env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom))}
-h1,h2{font-family:Didot,Georgia,serif;line-height:1.2;margin:0 0 14px}
-h1{font-size:34px}h2{font-size:22px}
-.card{background:#ffffffdd;border-radius:24px;padding:18px;margin-bottom:16px;
- box-shadow:0 6px 20px #c9367820}
+body{margin:0;min-height:100vh;color:var(--ink);background:var(--a);font:16px/1.55 "Avenir Next",-apple-system,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 90% 30%,var(--b),transparent 55%),radial-gradient(circle at 0 90%,var(--b),transparent 50%),var(--a)}
+main{max-width:600px;margin:auto;padding:0 18px calc(125px + env(safe-area-inset-bottom))}
+main>*{animation:sale .55s cubic-bezier(.2,.8,.2,1) both}
+main>:nth-child(2){animation-delay:.06s}main>:nth-child(3){animation-delay:.12s}main>:nth-child(n+4){animation-delay:.18s}
+main.fermo>*{animation:none}
+@keyframes sale{from{opacity:0;transform:translateY(16px)}}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,p{margin:0 0 12px}
+h1{font:400 46px/1.1 "Snell Roundhand","Apple Chancery",cursive}
+h2{font:400 24px/1.2 Didot,Georgia,serif}
+.testa{position:relative;margin:0 -18px 38px;padding:calc(26px + env(safe-area-inset-top)) 24px 22px;color:#fff;background:radial-gradient(ellipse at 15% 0,#ffffff59,transparent 50%),linear-gradient(115deg,transparent 40%,#ffffff24 50%,transparent 62%),linear-gradient(180deg,var(--h1),var(--h2))}
+.testa:after{content:"";position:absolute;left:0;right:0;top:100%;height:11px;background:radial-gradient(circle 10px at 50% 0,var(--h2) 96%,transparent) 0 0/20px 11px repeat-x}
+.testa p{font:italic 18px/1.45 Didot,Georgia,serif;margin:0}
+.testa>svg{width:44px;height:44px;stroke-width:1;margin-bottom:4px}
+.tondo{position:absolute;right:18px;top:calc(18px + env(safe-area-inset-top));width:46px;height:46px;border:1px solid #ffffff66;border-radius:50%;background:#ffffff26;color:#fff;display:grid;place-items:center}
+.stato{display:flex;gap:16px;align-items:center;margin-top:20px}
+.stato small{display:block}
+.anello{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;flex:none;background:radial-gradient(circle,var(--h2) 58%,transparent 60%),conic-gradient(#fff calc(var(--p)*1%),#ffffff40 0)}
+.card{background:var(--carta);border-radius:22px;padding:22px 20px;margin-bottom:18px;box-shadow:0 1px 0 #ffffff80 inset,0 14px 34px #4a173817;outline:1px solid var(--filo);outline-offset:-7px}
+.linea{height:4px;border-radius:9px;background:#8883;overflow:hidden;margin:8px 0 14px}
+.linea i{display:block;height:100%;background:linear-gradient(90deg,var(--h1),var(--h2))}
 button,input,textarea,select{font:inherit;color:inherit}
-input,textarea,select{width:100%;padding:12px;border:1px solid #e6b9d0;border-radius:14px;
- background:#fff;margin-bottom:12px}
-.btn{width:100%;padding:14px;border:0;border-radius:99px;background:var(--rosa);color:#fff;font-weight:600}
-.riga{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 0}
+button{transition:transform .15s}button:active{transform:scale(.97)}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid var(--filo);border-radius:12px;background:var(--campo);margin-bottom:12px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{width:100%;padding:15px;border:0;border-radius:99px;color:#fff;font-weight:600;background:linear-gradient(115deg,transparent 35%,#ffffff40 50%,transparent 65%),linear-gradient(180deg,var(--h1),var(--h2));box-shadow:0 8px 20px #a81f6040;margin-bottom:10px}
+.vuoto{width:100%;padding:13px;border:1px solid var(--acc);border-radius:99px;background:none;color:var(--acc);margin-bottom:10px}
+.link{border:0;background:none;color:var(--acc);padding:9px 16px 9px 0}
+.testa .link{color:#fff}
+.riga{display:flex;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid #b8286a1f;background:none;padding:13px 0;align-items:center}
+.riga:last-child{border:0}.riga svg{color:var(--acc)}
+.riga.ok svg{fill:var(--acc)}.riga.ok span{opacity:.55}
+.chip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip button{border:1px solid var(--acc);border-radius:99px;padding:9px 15px;background:none}
+.chip .on{background:var(--h2);border-color:var(--h2);color:#fff}
 .griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.griglia button{border:0;text-align:left;margin:0;font-family:Didot,Georgia,serif;font-size:19px}
-.griglia span{display:block;font-size:32px}
-progress{width:100%;accent-color:var(--rosa)}
+.griglia .card{border:0;margin:0;text-align:left;font:19px/1.25 Didot,Georgia,serif;min-height:122px}
+.griglia .card span{display:block;font-size:28px;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.cal svg{width:100%;height:auto;color:var(--acc);opacity:.25}
+.cal .si{fill:currentColor}
+.ordine{text-align:center}
+.ordine blockquote{font:italic 25px/1.4 Didot,Georgia,serif;margin:16px 0 22px}
 .nota{white-space:pre-wrap;overflow-wrap:anywhere}
-.link{border:0;background:none;color:var(--rosa);padding:8px 0}
-nav{position:fixed;inset:auto 0 0;display:flex;background:#fffffff2;
- padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;background:none;font-size:13px;opacity:.65}
-nav button.on{opacity:1;color:var(--rosa);font-weight:700}
-nav span{display:block;font-size:23px}
+li{margin-bottom:12px;padding-left:6px}li::marker{color:var(--acc);font-family:Didot,Georgia,serif}
+.cerchio{width:200px;height:200px;margin:28px auto;border-radius:50%;display:grid;place-items:center;color:#fff;font:42px Didot,Georgia,serif;background:radial-gradient(circle at 30% 25%,#ffffff80,transparent 45%),linear-gradient(180deg,var(--h1),var(--h2))}
+.cerchio.va{animation:respiro 8s ease-in-out infinite}
+@keyframes respiro{0%,100%{transform:scale(.8)}50%{transform:scale(1.08)}}
+.petalo{position:fixed;top:-30px;width:14px;height:18px;border-radius:90% 10% 90% 10%;background:linear-gradient(135deg,#ffd0e2,#e0558f);pointer-events:none;z-index:9;animation:cade 4s ease-in forwards}
+@keyframes cade{to{transform:translate(60px,112vh) rotate(540deg);opacity:.5}}
+nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:560px;margin:auto;display:flex;background:var(--carta);border:1px solid var(--filo);border-radius:26px;padding:9px 6px;box-shadow:0 12px 34px #4a173833}
+nav button{flex:1;border:0;background:none;font-size:11px;padding:3px 0;opacity:.7}
+nav svg{display:block;margin:0 auto 2px}
+nav .on{opacity:1;color:var(--acc);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.petalo{display:none}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <nav id="nav"></nav>
 <script>
-const FRASI=["La tua femminilità è tua: vivila come vuoi.","Un passo alla volta, con grazia.",
-"Oggi concediti di essere delicata.","Non devi essere perfetta per sentirti bella.",
-"Il tuo ritmo è quello giusto."];
-const MISSIONI=["Skincare con calma","Indossa un dettaglio femminile",
-"10 minuti di pratica della voce","Cura postura e camminata","Scrivi una riga nel diario"];
+const IC={home:"M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6",scuola:"M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14",madame:"M3 8l4 4 5-8 5 8 4-4-2 11H5z",armadio:"M12 8V7a2 2 0 1 1 2-2M12 8l9 8c1 1 0 2-1 2H4c-1 0-2-1-1-2z",diario:"M5 3h13v18H5zM8 3v18M11 8h4M11 12h4",cuore:"M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z",opz:"M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4",fiocco:"M12 12C8 6 3 6 3 8v8c0 2 5 2 9-4zM12 12c4-6 9-6 9-4v8c0 2-5 2-9-4zM11 14l-3 7M13 14l3 7"};
+const FRASI=["La tua femminilità è tua: vivila come vuoi.","Una brava sissy non ha fretta.","Oggi concediti di essere delicata.","Arrossire ti dona.","Il tuo ritmo è quello giusto.","Un po' di gloss e la giornata cambia.","La dolcezza è una forma di coraggio.","Schiena dritta, principessa.","Ogni fiocco racconta chi sei.","Sii gentile con la ragazza allo specchio."];
+const MISSIONI=[
+["Skincare con calma","Crema profumata sulle mani","Cura delle unghie","Maschera viso rilassante","Balsamo labbra e sorriso"],
+["Indossa un dettaglio femminile","Crea un outfit completo","Scegli un accessorio nuovo","Abbina due colori insoliti","Riordina i tuoi capi preferiti"],
+["10 minuti di voce","Leggi una pagina con tono dolce","Registra una frase e riascoltala","Canticchia piano una melodia","Esercitati a salutare con grazia"],
+["Cammina con passo morbido","Cura la postura per un'ora","Prova tre pose allo specchio","Siediti con eleganza","Balla una canzone"],
+["Scrivi nel diario","Fatti un complimento sincero","Salva un look che ti ispira","Dedicati un rituale","Scrivi un desiderio per te"]];
+const PERCORSO=["Scegli il nome che senti tuo","Descrivi la tua lei in tre aggettivi","Crea una palette di colori","Impara una skincare di base","Prendi le tue misure","Scegli il primo capo speciale","Prova uno smalto","Trova il tuo profumo","Impara una base trucco","Prova il blush","Esercita la risonanza della voce","Registra la tua voce di oggi","Cura camminata e postura","Prova acconciatura o parrucca","Crea il tuo look da casa","Crea il tuo look elegante","Prova il trucco occhi","Scrivi i tuoi limiti e desideri","Scatta una foto solo per te","Prepara una serata tutta tua","Scrivi una lettera alla te di domani"];
 const GUIDE=[
-["💄","Trucco",["Detergi e idrata il viso","Uniforma con poco correttore","Sfuma il blush verso l'alto","Mascara e lip gloss"]],
-["👗","Guardaroba",["Prendi le misure prima di comprare","Parti da tre capi facili da abbinare","Scegli una palette di colori","Aggiungi un accessorio alla volta"]],
-["🎀","Voce",["Riscaldati canticchiando piano","Varia l'intonazione di una frase","Registrati e riascoltati","Fermati se senti dolore o raucedine"]],
-["👠","Portamento",["Rilassa le spalle","Accorcia leggermente il passo","Inizia con tacchi bassi e per poco tempo","Allenati allo specchio"]],
-["✨","Persona e nome",["Scegli un nome che ti emoziona","Descrivila in tre aggettivi","Crea un piccolo rituale per entrare nel ruolo"]],
+["💄","Trucco base",["Detergi e idrata il viso","Uniforma con poco correttore","Sfuma il blush verso l'alto","Mascara e lip gloss"]],
+["👁️","Trucco occhi",["Stendi un colore neutro sulla palpebra","Scurisci leggermente la piega","Traccia una linea sottile vicino alle ciglia","Correggi i bordi con un cotton fioc"]],
+["🧴","Skincare",["Detergi mattina e sera","Idrata sulla pelle ancora umida","Usa la protezione solare di giorno","Prova un prodotto nuovo alla volta"]],
+["👗","Guardaroba",["Prendi le misure prima di comprare","Parti da tre capi facili da abbinare","Definisci la vita con una cintura","Aggiungi un accessorio alla volta"]],
+["🩰","Lingerie",["Misura torace e fianchi","Per iniziare scegli tessuti elastici","Infila le calze arrotolandole prima","Lava a mano i capi delicati"]],
+["💇‍♀️","Parrucche",["Scegli un colore vicino alle sopracciglia","Usa una retina sotto","Pettina dalle punte verso l'alto","Conservala su un supporto"]],
+["🎀","Voce",["Riscaldati canticchiando piano","Lavora sulla risonanza, non solo sul tono","Varia l'intonazione","Fermati se senti dolore o raucedine"]],
+["👠","Portamento",["Rilassa le spalle","Accorcia leggermente il passo","Inizia con tacchi bassi e per poco tempo","Appoggia prima il tallone, poi la punta"]],
+["🫖","Etichetta sissy",["Saluta con un piccolo inchino","Ringrazia dopo ogni ordine","Siedi con le ginocchia unite","Chiedi permesso con voce gentile"]],
 ["💗","Consenso e limiti",["Decidi i limiti prima di iniziare","Concorda una safeword","Non inviare foto riconoscibili o denaro sotto pressione","Dedica tempo alle coccole dopo"]]];
-const TAB=[["home","🏠","Home"],["guide","📖","Guide"],["diario","💌","Diario"],["profilo","👑","Profilo"]];
+const CAT={obb:"Obbedienza",umi:"Umiliazione giocosa",lin:"Lingerie",att:"Attesa",ser:"Servizio",foto:"Foto private"};
+const ORDINI={
+obb:[[1,"Fai un inchino allo specchio e di': «Sì, Madame»."],[1,"Resta seduta composta, ginocchia unite, per cinque minuti."],[1,"Per un'ora, ringrazia Madame a bassa voce ogni volta che ti siedi."],[2,"Inginocchiati su un cuscino e ripeti cinque volte la tua promessa di obbedienza."],[2,"Scrivi tre regole che seguirai fino a domani."],[2,"Chiedi permesso ad alta voce prima di ogni pausa, per un'ora."],[3,"Per tutta la sera segui solo le tue regole scritte, e annota ogni disobbedienza."],[3,"In ginocchio su un cuscino, leggi il tuo contratto lentamente e con voce dolce."]],
+umi:[[1,"Scrivi dieci volte, in bella grafia: «Sono una brava sissy»."],[1,"Metti il fiocco più vistoso che hai e tienilo per un'ora."],[1,"Di' allo specchio il tuo nome da sissy finché non arrossisci."],[2,"Registra «Sono una sissy obbediente», riascoltala e poi cancellala."],[2,"Cammina per casa sui tacchi annunciando con voce dolce tutto ciò che fai."],[2,"Confessa nel diario la tua fantasia più imbarazzante."],[3,"Rileggi ad alta voce, in ginocchio su un cuscino, la tua confessione più imbarazzante."],[3,"Vestiti nel modo più frivolo che puoi e presentati a Madame allo specchio, con inchino e scuse."]],
+lin:[[1,"Indossa oggi un capo di lingerie sotto i vestiti."],[1,"Scegli il completo più rosa che hai e ammirati per cinque minuti."],[2,"Trascorri la serata in casa con calze e lingerie."],[2,"Prova tre completi e scegli quello che Madame approverebbe."],[3,"Resta solo in lingerie e tacchi e fai una piccola sfilata privata."],[3,"Prepara il look completo: lingerie, trucco, profumo. Poi resta in posa finché dura una canzone."]],
+att:[[1,"Niente piacere fino a stasera. Pensaci e sorridi."],[1,"Scrivi cosa desideri, poi chiudi il diario senza fare altro."],[2,"Oggi il piacere è vietato. Domani potrai chiedere permesso."],[2,"Indossa la tua lingerie preferita e resisti alla tentazione per un'ora."],[3,"Tre giorni di attesa. Ogni sera scrivi una riga a Madame."],[3,"Chiedi il permesso per iscritto, con tre motivi. Poi aspetta comunque fino a domani."]],
+ser:[[1,"Riordina una stanza con grembiule o fiocco."],[1,"Prepara il tè e servilo con grazia, anche se sei sola."],[2,"Fai le pulizie in completo da cameriera o nel look più vicino che hai."],[2,"Stira o piega i tuoi capi con cura perfetta."],[3,"Un'ora di servizio in tacchi bassi e grembiule, con inchino a ogni compito finito."],[3,"Prepara una cena elegante, apparecchia per Madame e servi in silenzio."]],
+foto:[[1,"Scatta una foto delle tue gambe con le calze."],[1,"Fotografa le tue unghie curate accanto a un oggetto rosa."],[2,"Scatta una foto allo specchio in lingerie, senza volto."],[2,"Scatta tre pose: timida, elegante, obbediente."],[3,"Indossa solo la lingerie e scatta la foto più audace che ti senti di fare."],[3,"Solo se hai un partner adulto e fidato che la desidera: mandagli una foto in lingerie, senza volto."]]};
+const PENITENZE=["Scrivi venti volte: «Obbedirò a Madame».","Cinque minuti in piedi, in silenzio, faccia al muro.","Fai dieci inchini lenti allo specchio, chiedendo scusa.","Scrivi una lettera di scuse a Madame, in bella grafia.","Stasera niente dolci chiacchiere: riordina il tuo armadio."];
+const LODI=["Brava. Sapevo che avresti obbedito.","Che sissy deliziosa.","Così mi piaci: ubbidiente e in rosa.","Puoi arrossire. Te lo sei meritato.","Madame è soddisfatta di te."];
+const LIVELLI=[[0,"Bocciolo"],[100,"Petalo"],[300,"Rosa"],[700,"Principessa"],[1300,"Regina"],[2200,"Diva"]];
+const TAB=[["home","Home"],["scuola","Scuola"],["madame","Madame"],["armadio","Armadio"],["diario","Diario"]];
+const TEMI=[["cipria","Cipria"],["lavanda","Lavanda"],["pesca","Pesca"],["notte","Notte"]];
 
-let dati={ok:false,nome:"",fatte:{},note:[]},tab="home";
+const vuoto=()=>({ok:false,nome:"",tema:"cipria",fatte:{},note:[],perc:[],capi:[],mad:false,safe:"Rosso",int:1,cat:["obb","umi","lin","att","ser"],ord:null,obb:0,firma:0});
+let dati=vuoto(),tab="home",vista="percorso",lode="",timer=null;
 try{Object.assign(dati,JSON.parse(localStorage.getItem("rosahub")||"{}"))}catch(e){}
-function salva(){try{localStorage.setItem("rosahub",JSON.stringify(dati))}
- catch(e){alert("Salvataggio non riuscito")}}
-
+function salva(){try{localStorage.setItem("rosahub",JSON.stringify(dati))}catch(e){alert("Salvataggio non riuscito")}}
 const app=document.getElementById("app"),nav=document.getElementById("nav");
+const caso=a=>a[Math.floor(Math.random()*a.length)];
 function el(tag,testo,classe,padre,click){
  const e=document.createElement(tag);
  if(testo)e.textContent=testo;
  if(classe)e.className=classe;
  if(click)e.onclick=click;
  (padre||app).append(e);return e}
+function icona(n,padre){
+ const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");
+ s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");p.setAttribute("d",IC[n]);
+ s.append(p);padre.append(s);return s}
+function card(titolo,testo){
+ const c=el("section","","card");
+ if(titolo)el("h2",titolo,"",c);
+ if(testo)el("p",testo,"",c);
+ return c}
+function testa(titolo,sotto,ic,ritorno){
+ const t=el("header","","testa");
+ if(ritorno){el("button","‹ Indietro","link",t,mostra);el("br","","",t)}
+ icona(ic||"fiocco",t);el("h1",titolo,"",t);
+ if(sotto)el("p",sotto,"",t);
+ return t}
 const giorno=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 const oggi=()=>dati.fatte[giorno(new Date())]||[];
+function numGiorno(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
 function serie(){
  const d=new Date();let n=0;
  if(!oggi().length)d.setDate(d.getDate()-1);
  while((dati.fatte[giorno(d)]||[]).length){n++;d.setDate(d.getDate()-1)}
  return n}
+const punti=()=>Object.values(dati.fatte).reduce((s,x)=>s+x.length*10,0)+dati.perc.length*25+dati.note.length*5+dati.obb*15;
+function linea(padre,v){el("i","","",el("div","","linea",padre)).style.width=Math.min(100,v*100)+"%"}
+function riga(padre,fatta,testo,click){
+ const b=el("button","","riga"+(fatta?" ok":""),padre,click);
+ b.setAttribute("aria-pressed",fatta);icona("cuore",b);el("span",testo,"",b)}
+function scelte(padre,voci,attiva,click){
+ const s=el("div","","chip",padre);
+ voci.forEach(([id,t])=>{const b=el("button",t,attiva(id)?"on":"",s,()=>click(id));b.setAttribute("aria-pressed",attiva(id))})}
+function petali(){
+ for(let i=0;i<26;i++){
+  const p=el("div","","petalo",document.body);
+  p.style.left=Math.random()*95+"%";p.style.animationDelay=Math.random()*1.2+"s";
+  setTimeout(()=>p.remove(),5600)}}
+function pulisci(){clearInterval(timer);app.replaceChildren();app.className="";scrollTo(0,0)}
 
 const pagine={
  home(){
-  el("h1","Ciao, "+(dati.nome||"cara"));
-  let c=el("section","","card");
-  el("small","Frase del giorno","",c);
-  el("h2",FRASI[new Date().getDate()%FRASI.length],"",c);
-  c=el("section","","card");
-  el("h2","Missioni di oggi · 🔥 "+serie(),"",c);
-  const p=el("progress","","",c);p.max=MISSIONI.length;p.value=oggi().length;
-  MISSIONI.forEach((m,i)=>{
-   const fatta=oggi().includes(i);
-   el("button",(fatta?"💖 ":"🤍 ")+m,"riga",c,()=>{
-    dati.fatte[giorno(new Date())]=fatta?oggi().filter(x=>x!==i):[...oggi(),i];
-    salva();mostra()})})},
- guide(){
-  el("h1","Guide");
-  const g=el("div","","griglia");
-  GUIDE.forEach(x=>{
-   const b=el("button","","card",g,()=>dettaglio(x));
-   el("span",x[0],"",b);b.append(x[1])})},
+  const p=punti();let i=0;LIVELLI.forEach((l,k)=>{if(p>=l[0])i=k});
+  const dopo=LIVELLI[i+1],t=testa("Ciao, "+(dati.nome||"cara"),FRASI[numGiorno()%FRASI.length]);
+  const r=el("button","","tondo",t,profilo);r.setAttribute("aria-label","Profilo e impostazioni");icona("opz",r);
+  const s=el("div","","stato",t),a=el("div",oggi().length+"/5","anello",s);a.style.setProperty("--p",oggi().length*20);
+  const d=el("div","","",s);el("strong",LIVELLI[i][1]+" · "+p+" punti","",d);
+  el("small",dopo?"Ancora "+(dopo[0]-p)+" punti per diventare "+dopo[1]:"Hai raggiunto il livello più alto","",d);
+  el("small",serie()+(serie()===1?" giorno":" giorni")+" di fila","",d);
+  let c=card("I doveri di oggi");
+  MISSIONI.map((x,k)=>x[(numGiorno()+k)%x.length]).forEach((m,k)=>{
+   const f=oggi().includes(k);
+   riga(c,f,m,()=>{
+    dati.fatte[giorno(new Date())]=f?oggi().filter(x=>x!==k):[...oggi(),k];
+    salva();if(!f&&oggi().length===5)petali();mostra(true)})});
+  c=card("Madame ti aspetta",dati.ord?"Hai un ordine da eseguire.":"Nessun ordine in corso. Vuoi riceverne uno?");
+  el("button","Vai da Madame","btn",c,()=>{tab="madame";mostra()});
+  c=card("Il tuo rituale","Qualche minuto di respiro per entrare nel ruolo.");
+  el("button","Inizia il rituale","vuoto",c,rituale);
+  c=card("Ultimi 28 giorni");const g=el("div","","cal",c);
+  for(let k=27;k>=0;k--){
+   const x=new Date();x.setDate(x.getDate()-k);
+   const q=(dati.fatte[giorno(x)]||[]).length,h=icona("cuore",g);
+   if(q){h.classList.add("si");h.style.opacity=.35+q*.13}}},
+ scuola(){
+  testa("La Scuola","Grazia, stile e buone maniere.","scuola");
+  scelte(app,[["percorso","Percorso"],["guide","Guide"]],x=>x===vista,x=>{vista=x;mostra(true)});
+  if(vista==="percorso"){
+   const c=card("21 tappe","Senza fretta, nell'ordine che preferisci.");
+   linea(c,dati.perc.length/PERCORSO.length);
+   PERCORSO.forEach((t,i)=>{
+    const f=dati.perc.includes(i);
+    riga(c,f,t,()=>{dati.perc=f?dati.perc.filter(x=>x!==i):[...dati.perc,i];salva();if(!f)petali();mostra(true)})})
+  }else{
+   const g=el("div","","griglia");
+   GUIDE.forEach(x=>{const b=el("button","","card",g,()=>dettaglio(x));el("span",x[0],"",b);b.append(x[1])})}},
+ madame(){
+  testa("Madame",dati.mad?"Schiena dritta, "+(dati.nome||"cara")+". Ti ascolto.":"Entra solo se lo desideri.","madame");
+  if(!dati.mad){
+   const c=card("Prima di inginocchiarti","È un gioco tra te e te, o con un partner adulto e consenziente. Puoi fermarti in ogni momento, senza spiegazioni.");
+   el("p","Scegli la tua safeword:","",c);
+   const s=el("input","","",c);s.value=dati.safe;s.setAttribute("aria-label","Safeword");
+   el("button","Accetto e mi inchino","btn",c,()=>{dati.safe=s.value.trim()||"Rosso";dati.mad=true;salva();petali();mostra()});return}
+  let c=el("section","","card ordine");
+  if(dati.ord){
+   el("small",dati.ord.p?"Penitenza":CAT[dati.ord.c]||"Ordine","",c);
+   el("blockquote",dati.ord.t,"",c);
+   if(dati.ord.c==="foto")el("p","Tienila per te e senza volto. Non inviarla a chi ti fa pressione.","",c);
+   el("button","Ho obbedito, Madame","btn",c,()=>{dati.obb++;dati.ord=null;lode=caso(LODI);salva();petali();mostra(true)});
+   if(!dati.ord.p)el("button","Ho disobbedito","vuoto",c,()=>{dati.ord={t:caso(PENITENZE),p:true};salva();mostra(true)});
+   el("button","Chiedo grazia","link",c,()=>{dati.ord=null;lode="Concessa. Conoscere i propri limiti è da brave.";salva();mostra(true)})
+  }else{
+   el("blockquote",lode||"Sei pronta a ricevere un ordine?","",c);
+   el("button","Ricevi un ordine","btn",c,()=>{
+    const v=dati.cat.flatMap(k=>(ORDINI[k]||[]).filter(o=>o[0]<=dati.int).map(o=>({c:k,t:o[1]})));
+    if(!v.length)return alert("Scegli almeno una categoria.");
+    dati.ord=caso(v);lode="";salva();mostra(true)});
+   el("small","Ordini eseguiti: "+dati.obb,"",c)}
+  el("button","Safeword «"+dati.safe+"»: fermo tutto","vuoto",app,()=>{dati.ord=null;lode="";salva();coccole()});
+  c=card("Intensità");
+  scelte(c,[[1,"Dolce"],[2,"Decisa"],[3,"Severa"]],x=>x===dati.int,x=>{dati.int=x;salva();mostra(true)});
+  el("h2","Cosa permetti","",c);
+  scelte(c,Object.entries(CAT),x=>dati.cat.includes(x),x=>{
+   dati.cat=dati.cat.includes(x)?dati.cat.filter(y=>y!==x):[...dati.cat,x];salva();mostra(true)});
+  c=card("Il contratto","Io, "+(dati.nome||"sissy")+", scelgo liberamente di obbedire a Madame, con grazia e sincerità, entro i limiti che ho indicato. La mia safeword è «"+dati.safe+"». Posso sciogliere questo contratto quando voglio.");
+  if(dati.firma){
+   el("p","Firmato il "+new Date(dati.firma).toLocaleDateString("it-IT"),"",c);
+   el("button","Sciogli il contratto","link",c,()=>{dati.firma=0;salva();mostra(true)})
+  }else el("button","Firma","btn",c,()=>{dati.firma=Date.now();salva();petali();mostra(true)})},
+ armadio(){
+  testa("L'Armadio","Seta, pizzo e desideri.","armadio");
+  let c=card("Aggiungi un capo");
+  const n=el("input","","",c);n.placeholder="Es. gonna plissettata rosa";n.setAttribute("aria-label","Nome del capo");
+  const s=el("select","","",c);s.setAttribute("aria-label","Categoria");
+  ["Abiti","Top","Gonne","Lingerie","Calze","Scarpe","Accessori","Beauty"].forEach(x=>el("option",x,"",s));
+  const w=el("select","","",c);w.setAttribute("aria-label","Lista");
+  ["Ce l'ho","Lo desidero"].forEach(x=>el("option",x,"",w));
+  el("button","Aggiungi","btn",c,()=>{
+   if(!n.value.trim())return;
+   dati.capi.unshift({n:n.value.trim(),c:s.value,w:w.selectedIndex===1});salva();mostra(true)});
+  [["Nel mio armadio",false],["Lista dei desideri",true]].forEach(([t,des])=>{
+   const lista=dati.capi.filter(x=>!!x.w===des);
+   c=card(t,lista.length?"":"Ancora vuoto.");
+   lista.forEach(x=>{
+    const r=el("div","","",c);el("div",x.n,"nota",r);el("small",x.c+" ","",r);
+    if(des)el("button","Preso","link",r,()=>{x.w=false;salva();petali();mostra(true)});
+    el("button","Elimina","link",r,()=>{dati.capi=dati.capi.filter(y=>y!==x);salva();mostra(true)})})})},
  diario(){
-  el("h1","Diario");
-  let c=el("section","","card");
+  testa("Caro diario","Qui puoi confessare tutto.","diario");
+  let c=card("Nuova pagina");
   const u=el("select","","",c);u.setAttribute("aria-label","Umore");
-  ["🌸 Dolce","💖 Felice","✨ Sicura","🌙 Tranquilla","🌧️ Giù"].forEach(x=>el("option",x,"",u));
-  const t=el("textarea","","",c);t.rows=4;t.placeholder="Come ti senti oggi?";
-  el("button","Salva","btn",c,()=>{
+  ["🌸 Dolce","💖 Felice","✨ Sicura","😳 Imbarazzata","🎀 Sottomessa","🌙 Tranquilla","🌧️ Giù"].forEach(x=>el("option",x,"",u));
+  const t=el("textarea","","",c);t.rows=5;t.placeholder="Come ti senti oggi?";
+  el("button","Salva la pagina","btn",c,()=>{
    if(!t.value.trim())return;
-   dati.note.unshift({d:Date.now(),u:u.value,t:t.value.trim()});salva();mostra()});
-  dati.note.forEach((n,i)=>{
-   c=el("section","","card");
-   el("small",n.u+" · "+new Date(n.d).toLocaleString("it-IT"),"",c);
+   dati.note.unshift({d:Date.now(),u:u.value,t:t.value.trim()});salva();mostra(true)});
+  dati.note.forEach(n=>{
+   c=card();el("small",n.u+" · "+new Date(n.d).toLocaleString("it-IT"),"",c);
    el("div",n.t,"nota",c);
    el("button","Elimina","link",c,()=>{
-    if(confirm("Eliminare questa pagina?")){dati.note.splice(i,1);salva();mostra()}})})},
- profilo(){
-  el("h1","Profilo");
-  const c=el("section","","card");
-  el("h2","Il tuo nome","",c);
-  const n=el("input","","",c);n.value=dati.nome;n.placeholder="Nome";
-  el("button","Salva","btn",c,()=>{dati.nome=n.value.trim();salva();tab="home";mostra()});
-  el("p","Diario e missioni restano su questo dispositivo.","",c);
-  el("button","Cancella tutti i dati","link",c,()=>{
-   if(confirm("Cancellare tutto?")){dati={ok:false,nome:"",fatte:{},note:[]};salva();tab="home";mostra()}})}
+    if(confirm("Eliminare questa pagina?")){dati.note=dati.note.filter(x=>x!==n);salva();mostra(true)}})})}
 };
 function dettaglio(g){
- app.replaceChildren();
- el("button","‹ Guide","link",app,mostra);
- el("h1",g[0]+" "+g[1]);
- const o=el("ol","",'',el("section","","card"));
- g[2].forEach(p=>el("li",p,"",o));scrollTo(0,0)}
+ pulisci();testa(g[1],"","scuola",true);
+ const o=el("ol","","",card());g[2].forEach(p=>el("li",p,"",o))}
+function coccole(){
+ pulisci();testa("Va tutto bene","Il gioco è finito. Sei stata brava a fermarti.","cuore",true);
+ const o=el("ul","","",card("Adesso pensa a te"));
+ ["Bevi un bicchiere d'acqua","Mettiti comoda e al caldo","Respira lentamente per qualche minuto","Se sei con qualcuno, parlatene con calma"].forEach(x=>el("li",x,"",o))}
+function rituale(){
+ pulisci();testa("Il tuo rituale","Inspira quando il cerchio cresce, espira quando si stringe.","fiocco",true);
+ const c=card(),o=el("div","♡","cerchio",c);
+ scelte(c,[[3,"3 min"],[5,"5 min"],[10,"10 min"]],()=>false,m=>{
+  clearInterval(timer);const fine=Date.now()+m*6e4;o.classList.add("va");
+  const passo=()=>{
+   const r=Math.max(0,Math.ceil((fine-Date.now())/1000));
+   o.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
+   if(!r){clearInterval(timer);o.classList.remove("va");o.textContent="♡";petali()}};
+  passo();timer=setInterval(passo,500)})}
+function profilo(){
+ pulisci();testa("Il tuo profilo","","opz",true);
+ let c=card("Il tuo nome");
+ const n=el("input","","",c);n.value=dati.nome;n.setAttribute("aria-label","Nome");
+ el("button","Salva il nome","btn",c,()=>{dati.nome=n.value.trim();salva();mostra()});
+ c=card("Tema");scelte(c,TEMI,x=>x===dati.tema,x=>{dati.tema=x;salva();tema();profilo()});
+ c=card("Backup","Copia il testo e conservalo in un posto privato: contiene anche il diario.");
+ const b=el("textarea","","",c);b.rows=4;b.value=JSON.stringify(dati);b.setAttribute("aria-label","Dati di backup");
+ el("button","Seleziona tutto","link",c,()=>{b.focus();b.setSelectionRange(0,b.value.length)});
+ el("button","Ripristina dal testo","link",c,()=>{
+  try{
+   const x=Object.assign(vuoto(),JSON.parse(b.value));
+   if(![x.note,x.perc,x.capi,x.cat].every(Array.isArray)||!x.fatte||!Object.values(x.fatte).every(Array.isArray))throw 0;
+   if(confirm("Sostituire i dati attuali?")){dati=x;salva();tema();mostra()}
+  }catch(e){alert("Backup non valido")}});
+ c=card("Privacy","I tuoi dati restano su questo dispositivo. L'app non carica e non invia foto.");
+ el("button","Cancella tutti i dati","link",c,()=>{
+  if(confirm("Cancellare tutto?")){dati=vuoto();salva();tema();tab="home";mostra()}})}
 function benvenuto(){
- el("h1","🎀 Rosa Hub");
- const c=el("section","","card");
- el("p","Uno spazio privato per esplorare la tua femminilità. Riservato a persone adulte.","",c);
- const n=el("input","","",c);n.placeholder="Come vuoi essere chiamata?";
- el("button","Ho almeno 18 anni, entra","btn",c,()=>{
-  dati.ok=true;dati.nome=n.value.trim();salva();mostra()})}
-function mostra(){
- app.replaceChildren();nav.replaceChildren();nav.hidden=!dati.ok;
- nav.style.display=dati.ok?"flex":"none";
+ testa("Rosa Hub","Un salotto privato di seta, fiocchi e obbedienza.");
+ const c=card("Solo per persone adulte","Contiene temi di dominazione e sottomissione consensuale.");
+ const n=el("input","","",c);n.placeholder="Come vuoi essere chiamata?";n.setAttribute("aria-label","Nome");
+ el("button","Ho almeno 18 anni, entra","btn",c,()=>{dati.ok=true;dati.nome=n.value.trim();salva();petali();mostra()})}
+function tema(){
+ document.documentElement.dataset.tema=dati.tema;
+ document.querySelector("meta[name=theme-color]").content=getComputedStyle(document.documentElement).getPropertyValue("--h1").trim()}
+function mostra(resta){
+ const y=scrollY;pulisci();nav.replaceChildren();nav.style.display=dati.ok?"flex":"none";
  if(!dati.ok)return benvenuto();
- TAB.forEach(([id,icona,nome])=>{
-  const b=el("button","",id===tab?"on":"",nav,()=>{tab=id;mostra();scrollTo(0,0)});
-  el("span",icona,"",b);b.append(nome)});
- pagine[tab]()}
-mostra();
+ TAB.forEach(([id,t])=>{
+  const b=el("button","",id===tab?"on":"",nav,()=>{tab=id;lode="";mostra()});icona(id,b);b.append(t)});
+ pagine[tab]();
+ if(resta===true){app.className="fermo";scrollTo(0,y)}}
+tema();mostra();
 </script>
+ <script src="task.js"></script>
 </body>
 </html>
