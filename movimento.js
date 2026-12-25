@@ -536,7 +536,7 @@ function scenario(T,scena,r,nome,liv){
  const he=new T.HemisphereLight(o.amb[0],o.amb[1],o.amb[2]*1.25);s.add(he);
  // Riflessi e luce di uno studio vero: arrivano dopo, senza fermare la scena
  if(window.REALI)REALI.ambiente(T,r,scena,nome,liv,()=>vivo).then(e=>{if(!e)return;if(!vivo){e.dispose();return}vera=e;he.intensity=o.amb[2]*.42});
- const k=new T.SpotLight(o.luce[0],o.luce[1]*13,0,.46,.7,2);k.position.set(1.7,4.3,3.9);k.target.position.set(0,.85,0);k.castShadow=true;k.shadow.mapSize.set(ombre,ombre);k.shadow.bias=-.0006;k.shadow.normalBias=.018;k.shadow.radius=5;k.shadow.camera.near=1;k.shadow.camera.far=12;s.add(k,k.target);
+ const k=new T.SpotLight(o.luce[0],o.luce[1]*11.5,0,.46,.7,2);k.position.set(1.7,4.3,3.9);k.target.position.set(0,.85,0);k.castShadow=true;k.shadow.mapSize.set(ombre,ombre);k.shadow.bias=-.0006;k.shadow.normalBias=.018;k.shadow.radius=5;k.shadow.camera.near=1;k.shadow.camera.far=12;s.add(k,k.target);
  const c1=new T.DirectionalLight(o.contro[0],o.contro[1]);c1.position.set(-2.4,2.8,-3);s.add(c1);
  const c2=new T.DirectionalLight(o.luce[0],o.luce[1]*.34);c2.position.set(-3,1.6,2.4);s.add(c2);
  const x=fa(T,s)||{};let parti=null;

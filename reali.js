@@ -6,7 +6,7 @@ const FONTE="https://dl.polyhaven.org/file/ph-assets/",cl=(x,a,b)=>Math.max(a,Ma
 const tela=(w,h=w)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d",{willReadFrequently:false})]};
 const MIS={leggera:{c:"1k",n:"1k",r:"1k"},alta:{c:"2k",n:"2k",r:"2k"},massima:{c:"8k",n:"8k",r:"4k"}};
 // nome del file, lato in cm, forza del rilievo, forza del disegno, pieghe
-const STOFFE={raso:["crepe_satin",26.3,.75,.75,.42],microfibra:["bi_stretch",26.4,.6,.7,.12],tela:["stretch_poplin",29,.9,.85,.34],sartoria:["terlenka",26.6,.9,.9,.3],crepe:["crepe_georgette",26.2,.9,.8,.4],maglia:["knitted_fleece",26.8,1.15,.85,.16],velluto:["velour_velvet",28,1,.9,.3],saia:["denim_fabric_06",25.4,1,.75,.26],pelle:["leather_white",30,.75,.55,.2],vernice:["leather_white",30,.12,.0,.22],camoscio:["scuba_suede",28,1,.9,.16],lana:["caban",27.4,1,.9,.24],broccato:["floral_jacquard",25.3,1,.85,.3]};
+const STOFFE={raso:["crepe_satin",26.3,.75,.75,.3],microfibra:["bi_stretch",26.4,.6,.7,.12],tela:["stretch_poplin",29,.9,.85,.24],sartoria:["terlenka",26.6,.9,.9,.2],crepe:["crepe_georgette",26.2,.9,.8,.26],maglia:["knitted_fleece",26.8,1.15,.85,.16],velluto:["velour_velvet",28,1,.9,.3],saia:["denim_fabric_06",25.4,1,.75,.26],pelle:["leather_white",30,.75,.55,.2],vernice:["leather_white",30,.12,.0,.22],camoscio:["scuba_suede",28,1,.9,.16],lana:["caban",27.4,1,.9,.24],broccato:["floral_jacquard",25.3,1,.85,.3]};
 const NOMI={auto:"Automatica",raso:"Raso",microfibra:"Microfibra",tela:"Cotone",sartoria:"Tessuto sartoriale",crepe:"Crêpe",maglia:"Maglia",velluto:"Velluto",saia:"Denim",pelle:"Pelle",vernice:"Vernice",camoscio:"Camoscio",lana:"Lana",broccato:"Broccato",pizzo:"Pizzo",tulle:"Tulle",paillettes:"Paillettes"};
 const stato={attive:0,dopo:null,errori:0};
 const segnala=()=>{if(stato.dopo)stato.dopo(stato.attive,stato.errori)};
@@ -53,22 +53,23 @@ function scegli(it,tp){
  return null}
 function tessi(T,m,it,tp,liv){
  const s=STOFFE[tp];if(!s)return m;
- const g=prendi(T,tp,liv),rep=13/s[1],R=m.roughness,U={uDet:{value:g.det},uPie:{value:pieghe(T)},uMed:{value:.5},uDf:{value:0},uPk:{value:s[4]},uPs:{value:.4}};
+ const g=prendi(T,tp,liv),rep=13/s[1],R=m.roughness,U={uDet:{value:g.det},uPie:{value:pieghe(T)},uMed:{value:.5},uDf:{value:0},uPk:{value:s[4]}};
  // I colori delle stoffe vere non arrivano mai al massimo
  if(!m.map){const h={};m.color.getHSL(h);m.color.setHSL(h.h,h.s*.9,Math.min(h.l,.84))}
  if(!m.normalMap){m.normalMap=vuota(T,"rgb(128,128,255)");m.normalScale.set(s[2],s[2])}
- const r0=m.normalMap.repeat?m.normalMap.repeat.x:1;U.uPs.value=13/36/r0;m.roughnessMap=g.rug;
- const metti=()=>{[g.nor,g.rug,g.det].forEach(t=>t.repeat.setScalar(rep));m.normalMap=g.nor;m.normalScale.set(s[2],s[2]);m.roughness=cl(R/Math.max(.2,g.medR),.05,2.4);U.uMed.value=g.med;U.uDf.value=s[3];U.uPs.value=13/36/rep};
+ m.roughnessMap=g.rug;
+ const metti=()=>{[g.nor,g.rug,g.det].forEach(t=>t.repeat.setScalar(rep));m.normalMap=g.nor;m.normalScale.set(s[2],s[2]);m.roughness=cl(R/Math.max(.2,g.medR),.05,2.4);U.uMed.value=g.med;U.uDf.value=s[3];};
  if(g.pronto)metti();else g.chi.push(metti);
  const o=m.onBeforeCompile,k=m.customProgramCacheKey.bind(m);
  m.onBeforeCompile=(sh,r)=>{o.call(m,sh,r);Object.assign(sh.uniforms,U);
-  sh.fragmentShader="uniform sampler2D uDet,uPie;uniform float uMed,uDf,uPk,uPs;\n"+sh.fragmentShader
+  sh.vertexShader="attribute vec3 aPie;varying vec3 vPie;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvPie=aPie;");
+  sh.fragmentShader="varying vec3 vPie;uniform sampler2D uDet,uPie;uniform float uMed,uDf,uPk;\n"+sh.fragmentShader
    .replace("#include <roughnessmap_fragment>","{float dl=dot(texture2D(uDet,vNormalMapUv).rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb*=mix(1.,clamp(dl/uMed,.3,1.8),uDf);}\n#include <roughnessmap_fragment>")
-   .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP_TANGENTSPACE\n{vec3 pw=texture2D(uPie,vNormalMapUv*uPs).xyz*2.-1.;normal=normalize(normal+tbn*vec3(pw.xy*uPk*2.,0.));}\n#endif")};
- m.customProgramCacheKey=()=>k()+"ph";return m}
+   .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP_TANGENTSPACE\nif(vPie.z>.01){vec3 pw=texture2D(uPie,vPie.xy).xyz*2.-1.;normal=normalize(normal+tbn*vec3(pw.xy*uPk*vPie.z,0.));diffuseColor.rgb*=1.-.35*uPk*vPie.z*(1.-pw.z)*4.;}\n#endif")};
+ m.customProgramCacheKey=()=>k()+"ph2";return m}
 
 // ---------- Luce vera ----------
-const LUCI={atelier:["studio_small_09",.62,.4],boudoir:["brown_photostudio_02",.5,1.9],passerella:["studio_small_08",.34,.6],teatro:["theater_01",.55,0],notte:["brown_photostudio_02",.26,2.6]};
+const LUCI={atelier:["studio_small_09",.42,.4],boudoir:["brown_photostudio_02",.4,1.9],passerella:["studio_small_08",.26,.6],teatro:["theater_01",.42,0],notte:["brown_photostudio_02",.22,2.6]};
 let HDR=null;const luci=new Map();
 async function ambiente(T,r,scena,nome,liv,vivo){
  const [n,forza,rot]=LUCI[nome]||LUCI.atelier,q=liv==="massima"?"4k":liv==="alta"?"2k":"1k";
@@ -89,7 +90,7 @@ function capelli(T,col,liv){
  for(let x=0;x<W;x++){const f=R(),v=(f<.16?.5:f<.8?.72+R()*.36:1.12+R()*.4*(1-lu*.5)),ca=(R()-.45)*.16,gr=.86+R()*.1;const m=(b[0]+b[1]+b[2])/3;[0,1,2].forEach(i=>{const s=m+(b[i]-m)*gr;d[x*4+i]=cl(s*v*(1+(i===0?ca:i===2?-ca:0)),2,250)});d[x*4+3]=255}
  g.putImageData(im,0,0);g.drawImage(c,0,0,W,1,0,0,W,H);
  // Radici più scure, lunghezze che schiariscono, punte consumate
- const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,"rgba(12,5,3,.62)");s.addColorStop(.1,"rgba(12,5,3,.34)");s.addColorStop(.38,"rgba(12,5,3,.06)");s.addColorStop(.75,"rgba(255,226,190,"+(.05+.05*lu)+")");s.addColorStop(1,"rgba(255,226,190,"+(.1+.08*lu)+")");g.fillStyle=s;g.fillRect(0,0,W,H);
+ const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,"rgba(12,5,3,.4)");s.addColorStop(.1,"rgba(12,5,3,.24)");s.addColorStop(.38,"rgba(12,5,3,.06)");s.addColorStop(.75,"rgba(255,226,190,"+(.05+.05*lu)+")");s.addColorStop(1,"rgba(255,226,190,"+(.1+.08*lu)+")");g.fillStyle=s;g.fillRect(0,0,W,H);
  for(let i=0;i<W*.8;i++){g.fillStyle=R()<.5?"rgba(0,0,0,.1)":"rgba(255,240,220,.07)";g.fillRect(R()*W,R()*H,1,20+R()*120)}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.userData={tieni:true};capT.set(k,t);if(capT.size>4){const p=capT.keys().next().value;capT.get(p).dispose();capT.delete(p)}return t}
 

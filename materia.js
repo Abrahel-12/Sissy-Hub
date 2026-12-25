@@ -47,7 +47,7 @@ function viso(T,S,opz){
  t.clearRect(-.1,-.1,.2,.21);
  const tr=opz.trucco===undefined?1:opz.trucco;
  due(s=>{
-  al(t,.15*tr,()=>{sf(t,s*.045,-.007,.024,.015,"#d8506a",s*.5);sf(t,s*.052,-.002,.018,.01,"#d8506a",s*.5)});
+  al(t,.095*tr,()=>{sf(t,s*.045,-.007,.024,.015,"#d8506a",s*.5);sf(t,s*.052,-.002,.018,.01,"#d8506a",s*.5)});
   // Ombretto sfumato
   al(t,.42*tr,()=>{sf(t,s*.034,.0282,.0175,.0068,"#7a3f3c",s*-.05);sf(t,s*.0435,.0258,.0085,.006,"#4d2224",s*.35)});
   al(t,.3*tr,()=>sf(t,s*.026,.0262,.008,.0032,"#f3c9b4"));al(t,.22*tr,()=>sf(t,s*.036,.0143,.013,.0026,"#5b2b2c",s*.05));
@@ -220,6 +220,12 @@ function capelliBase(T,m0,col,mia){
  m.onBeforeCompile=s=>{if(mia)s.uniforms.uMia={value:mia};s.vertexShader="varying float vLun,vCas;varying vec3 vTan;\nattribute vec3 aFilo;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=uv.y;vCas=fract(sin(floor(uv.x*170.)*12.9)*43758.5)-.5;{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f+vec3(0.,1e-5,0.));}");
   s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=.34+.3*smoothstep(0.,.35,vLun);");luceCapelli(T,s,.18)};
  m.customProgramCacheKey=()=>"cap3"+(mia?1:0);return m}
+// La calotta dei capelli segue la testa: niente spigoli sul profilo
+function tonda(T,geo){
+ const P=geo.attributes.position,n=P.count;let su=-9;for(let i=0;i<n;i++)su=Math.max(su,P.getY(i));const cy=su-.098,l=[];let cz=0,m=0;for(let i=0;i<n;i++)if(P.getY(i)>su-.06){cz+=P.getZ(i);m++}cz/=m||1;
+ for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i)-cy,z=P.getZ(i)-cz,r=Math.hypot(x,y,z);if(y>-.03)l.push([i,x/r,y/r,z/r,r])}if(l.length>6000)return;
+ const nuovi=l.map(a=>{const p=lis(-.005,.05,a[2]*a[4]);if(p<.01)return a[4];let s=0,t=0;for(const b of l){const c=a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(c<.8)continue;const w=Math.exp((c-1)*42);s+=w*b[4];t+=w}return a[4]+(s/t+.0008-a[4])*p*.85});
+ l.forEach((a,k)=>P.setXYZ(a[0],a[1]*nuovi[k],cy+a[2]*nuovi[k],cz+a[3]*nuovi[k]));P.needsUpdate=true;geo.computeVertexNormals()}
 // Direzione delle ciocche sulla rete: verso le punte, dalla mappa
 function direzione(T,geo){
  const P=geo.attributes.position,U=geo.attributes.uv,n=P.count,a=new Float32Array(n*3),I=geo.index.array;
@@ -241,7 +247,7 @@ function fili(T,geo,mat,col,quanti,seme=3){
  for(let k=0;k<G;k++){const l=[...vi[k]].map(e=>{const x=p[e*3]-p[k*3],y=p[e*3+1]-p[k*3+1],z=p[e*3+2]-p[k*3+2];return[(x*d[k*3]+y*d[k*3+1]+z*d[k*3+2])/(Math.hypot(x,y,z)||1),e]}).sort((a,b)=>b[0]-a[0]);l.slice(0,2).forEach((x,c)=>{if(x[0]>.62)giu[k*2+c]=x[1]});l.slice(-2).reverse().forEach((x,c)=>{if(x[0]<-.62)su[k*2+c]=x[1]})}
  const pos=[],tan=[],nor=[],inf=[],ji=[],jw=[],ind=[],SEG=22,via=(m,k)=>{const a=m[k*2],b=m[k*2+1];return b>=0&&R()<.35?b:a};
  let fatti=0,prove=0;while(fatti<quanti&&prove<quanti*4){prove++;
-  let k=Math.floor(R()*G);if(op[k]<.45||Math.abs(p[k*3])<.0015)continue;const ls=p[k*3]>0?1:-1;const visti=new Set([k]),c=[k];let e=k;
+  let k=Math.floor(R()*G);if(op[k]<.45||Math.abs(p[k*3])<.0004)continue;const ls=p[k*3]>0?1:-1;const visti=new Set([k]),c=[k];let e=k;
   for(let s=0;s<160;s++){e=via(su,e);if(e<0||visti.has(e)||op[e]<.3||p[e*3]*ls<-.0005&&p[e*3+1]>alto0)break;visti.add(e);c.unshift(e)}e=k;
   for(let s=0;s<260;s++){e=via(giu,e);if(e<0||visti.has(e)||op[e]<.12)break;visti.add(e);c.push(e)}
   if(c.length<9)continue;
@@ -290,5 +296,5 @@ function catena(T,E,r,scena,camera){
  c.addPass(new E.RenderPass(scena,camera));c.addPass(bl);c.addPass(new E.OutputPass());
  return{misura(w,h,p){c.setPixelRatio(p);c.setSize(w,h)},disegna(){c.render()},via(){c.passes.forEach(p=>p.dispose&&p.dispose());rt.dispose();c.dispose()}}}
 
-window.MATERIA={LIV,vesti3,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
+window.MATERIA={LIV,tonda,vesti3,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
 })();

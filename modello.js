@@ -353,6 +353,8 @@ function costruisci(gruppo,te,capelli){
   const g=new T.BufferGeometry();
   g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("normal",new T.BufferAttribute(N.slice(),3));
   g.setAttribute("uv",new T.BufferAttribute(uv,2));g.setAttribute("taglio",new T.BufferAttribute(tag,1));g.setIndex(nuovi);
+  // Pieghe della stoffa: più marcate in vita, sotto al seno e ai gomiti, quasi assenti dove è tesa
+  if(it&&it.c&&!["Calze","Scarpe"].includes(it.c)){const pi=new Float32Array(n*3),in3=["Lingerie","Costumi"].includes(it.c)?.25:1;for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],b=braccio(i);if(b>.5)pi.set([(z*2+x)/.2,aS[i]*lungo/.17+.3,(.35+1.1*cam(aS[i]-.52,.12)+.5*cam(aS[i]-.05,.1))*in3],i*3);else pi.set([Math.atan2(x,z-cz)*.13/.3+.27,y/.27,(.16+.75*cam(y-yVita,.055)+.55*cam(y-(yB-.085),.022)+.45*cam(y-(yA+.01),.05)*(1-cam(x,.05)))*in3],i*3)}g.setAttribute("aPie",new T.BufferAttribute(pi,3))}
   const mm=mat||stoffa(it,tt,true);
   if(mm.userData.gamba){
    // Per la riga dietro e i rinforzi: distanza dall'asse della gamba
@@ -406,6 +408,7 @@ function costruisci(gruppo,te,capelli){
     pos.push(Math.cos(an)*r,y,cz+Math.sin(an)*r);uv.push(a/NT*.95/lato,y/lato)}}
   for(let j=0;j<NY;j++)for(let a=0;a<NT;a++){const p=j*(NT+1)+a,q=p+NT+1;ind.push(p,p+1,q,q,p+1,q+1)}
   const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();
+  {const pi=[];for(let j=0;j<=NY;j++)for(let a=0;a<=NT;a++){const y=su+(orlo-su)*j/NY;pi.push(a/NT*3,y/.3,(o.flare?.5:.32)*(.45+.55*cam(su-y-.07,.09)))}g.setAttribute("aPie",new T.Float32BufferAttribute(pi,3))}
   const no=g.attributes.normal;for(let j=0;j<=NY;j++){const p=j*(NT+1),q=p+NT,v=new T.Vector3(no.getX(p)+no.getX(q),no.getY(p)+no.getY(q),no.getZ(p)+no.getZ(q)).normalize();no.setXYZ(p,v.x,v.y,v.z);no.setXYZ(q,v.x,v.y,v.z)}
   const x=aggiungi(g,stoffa(it,tt));x.userData.gonna={nt:NT,ny:NY,tiene:o.sirena?.09:!o.flare?.14:o.flare<.4?.05:.012};return x};
  const orloMini=yCav-.075,orloMidi=yG-.12,orloLungo=yC+.03;
@@ -472,15 +475,15 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
   [1,-1].forEach(l=>{
    const tr=[];let z0=1e9,z1=-1e9;for(let t=0;t<idx.length;t+=3)if([0,1,2].every(k=>piedeW(idx[t+k])>.25&&R[idx[t+k]*3]*l>0)){tr.push(t);for(let k=0;k<3;k++){const i=idx[t+k]*3;if(R[i+1]-yMin<.05){z0=Math.min(z0,R[i+2]);z1=Math.max(z1,R[i+2])}}}
    if(!tr.length)return;
-   const KK=52,NA=36,CH=.018,est=sandalo?.008:aPunta?.03:.012,zA=zP+.004,zz0=z0-(stivale?.002:.0085),zz1=z1+est,cen=[],rag=[],spo=[],zeta=[];
+   const KK=88,NA=60,CH=.018,est=sandalo?.008:aPunta?.03:.012,zA=zP+.004,zz0=z0-(stivale?.002:.0085),zz1=z1+est,cen=[],rag=[],spo=[],zeta=[];
    const taglioZ=z=>{const p=[];tr.forEach(t=>{const v=[idx[t]*3,idx[t+1]*3,idx[t+2]*3],h=v.map(i=>R[i+2]-z);for(let e=0;e<3;e++){const f=(e+1)%3;if(h[e]*h[f]<0){const k=h[e]/(h[e]-h[f]);p.push([R[v[e]]+(R[v[f]]-R[v[e]])*k,R[v[e]+1]+(R[v[f]+1]-R[v[e]+1])*k-yMin])}}});return p.filter(q=>q[1]<.115)};
-   const giroR=(p,c)=>{const r=new Float32Array(NA),o=new Float32Array(NA);p.forEach(([x,y])=>{const a=Math.round((Math.atan2(y-CH,x-c)/(2*Math.PI)+1)*NA)%NA;r[a]=Math.max(r[a],Math.hypot(x-c,y-CH))});for(let a=0;a<NA;a++)for(let k=-9;k<=9;k++)o[a]=Math.max(o[a],r[(a+k+NA)%NA]*Math.cos(k/NA*2*Math.PI));return o};
+   const giroR=(p,c)=>{const r=new Float32Array(NA),o=new Float32Array(NA);p.forEach(([x,y])=>{const a=Math.round((Math.atan2(y-CH,x-c)/(2*Math.PI)+1)*NA)%NA;r[a]=Math.max(r[a],Math.hypot(x-c,y-CH))});for(let a=0;a<NA;a++)for(let k=-15;k<=15;k++)o[a]=Math.max(o[a],r[(a+k+NA)%NA]*Math.cos(k/NA*2*Math.PI));return o};
    const mezzo=p=>{let a=1e9,b=-1e9;p.forEach(([x,y])=>{if(y<.045){a=Math.min(a,x);b=Math.max(b,x)}});return a>b?null:(a+b)/2};
    const pA=taglioZ(zA),cA=mezzo(pA),rA=giroR(pA,cA),cT=mezzo(taglioZ(z1-.022))??cA;
    for(let k=0;k<=KK;k++){const z=zz0+(zz1-zz0)*(.5-.5*Math.cos(Math.PI*k/KK)),s=liscia(0,1,0)+Math.max(0,(z-zA)/(zz1-zA));zeta.push(z);
     if(s>0){const w=aPunta?Math.pow(Math.max(0,1-Math.pow(s,1.75)),.82):Math.pow(Math.max(0,1-Math.pow(s,2.7)),.55),h=1-(aPunta?.62:.45)*s;cen.push(cA+(cT-cA)*Math.min(1,s*1.25));const o=[];rA.forEach((q,a)=>{const an=a/NA*2*Math.PI,c=Math.sin(an);o.push(Math.cos(an)*q*w,c>0?c*q*h*Math.pow(w,.42):c*q*Math.pow(w,.3))});rag.push(o);spo.push(Math.min(1,w*2.2))}
     else{const zc=Math.max(z0+.012,z),p=taglioZ(zc),c=mezzo(p)??cA,o=giroR(p,c),f=z<zc?Math.sqrt(Math.max(0,1-((zc-z)/(zc-zz0))**2)):1;cen.push(c);const u=[];o.forEach((q,a)=>{const an=a/NA*2*Math.PI;u.push(Math.cos(an)*q*f,Math.sin(an)*q)});rag.push(u);spo.push(Math.max(.15,f))}}
-   for(let q=0;q<3;q++)for(let k=1;k<KK;k++){cen[k]=(cen[k-1]+2*cen[k]+cen[k+1])/4;for(let a=0;a<NA*2;a++)rag[k][a]=(rag[k-1][a]+2*rag[k][a]+rag[k+1][a])/4;const o=rag[k].slice(),M=NA*2;for(let a=0;a<M;a++)rag[k][a]=(o[(a+M-2)%M]+2*o[a]+o[(a+2)%M])/4}
+   for(let q=0;q<11;q++)for(let k=1;k<KK;k++){cen[k]=(cen[k-1]+2*cen[k]+cen[k+1])/4;for(let a=0;a<NA*2;a++)rag[k][a]=(rag[k-1][a]+2*rag[k][a]+rag[k+1][a])/4;const o=rag[k].slice(),M=NA*2;for(let a=0;a<M;a++)rag[k][a]=(o[(a+M-2)%M]+2*o[a]+o[(a+2)%M])/4}
    const forma=(off,giu,ext)=>{const pos=[],uv=[],tg=[],ind=[];for(let k=0;k<=KK;k++)for(let a=0;a<=NA;a++){const q=a%NA,X=rag[k][q*2],Y=rag[k][q*2+1],an=a/NA*2*Math.PI,e=off*spo[k],x=cen[k]+X+Math.cos(an)*e;let h=Math.max(-spess,CH+Y+Math.sin(an)*e);const z=zeta[k];
      pos.push(...piega(x,yMin+h,z));uv.push(a/NA*.24/.13,z/.13);
      let t;if(ext)t=giu-h;else if(sandalo)t=h<.0?.01:Math.max(.0095-Math.abs(z-(zP+.006)-.16*(x-cA)*l)*.9,/listini/i.test(sn)?.005-Math.abs(z-(zP-.03)+.3*(x-cA)*l)*.8:-1,z<zC+.02?Math.min(.052-h,.01):-1);
@@ -595,13 +598,13 @@ function rifinisci(g,vivi){
   const corpo=m.geometry.attributes.position.count===n&&(nome==="skin"||m.geometry.attributes.taglio);
   if(nome==="skin"){m.geometry.setAttribute("aViso",visoA);m.geometry.setAttribute("aCute",visoA.cute);const v=m.material;m.material=MT.pelle(T,v,P.pelle,V,ch,miaTx("pelle")&&{t:miaTx("pelle").t,motivo:txAttiva("pelle").modo==="motivo",rip:100/(txAttiva("pelle").cm||20),tinta:!!txAttiva("pelle").tinta,lucido:txAttiva("pelle").modo!=="motivo"&&miaTx("pelle-lucido")?miaTx("pelle-lucido").t:null,luce:txAttiva("pelle").luce});v.dispose()}
   else if(capello){
-   const v=m.material;{const o=m.geometry;m.geometry=MT.fitta(T,o);o.dispose()}m.geometry.setAttribute("aFilo",MT.direzione(T,m.geometry));
+   const v=m.material;{MT.tonda(T,m.geometry);const o=m.geometry;m.geometry=MT.fitta(T,o);o.dispose()}m.geometry.setAttribute("aFilo",MT.direzione(T,m.geometry));
    // I fili dipendono solo da acconciatura e forma della testa: si riusano finché quelle non cambiano
    const kf=[m.userData.fonte.uuid,L.fili,vivi,VISO.map(x=>P[x[1]]).join(),P.seno].join();if(kf!==filiK){filiK=kf;const g2=MT.fitta(T,m.geometry);g2.setAttribute("aFilo",MT.direzione(T,g2));filiG=MT.fili(T,g2,v,ch,L.fili,7)[0];g2.dispose()}
    const fg=filiG,cx=miaTx("capelli")||{t:RL.capelli(T,ch,livello3())},fm=MT.filoMat(T,ch,cx.t),f=vivi?new T.SkinnedMesh(fg,fm):new T.Mesh(fg,fm);f.frustumCulled=false;f.receiveShadow=!!L.post;f.userData.fili=true;g.userData.px=fm.userData.px;
    if(vivi){f.bind(m.skeleton,m.bindMatrix)}g.add(f);
    // Il fondo resta appena sotto ai fili
-   {const p=m.geometry.attributes.position,q=m.geometry.attributes.normal;let su=-9;for(let i=0;i<p.count;i++)su=Math.max(su,p.getY(i));for(let i=0;i<p.count;i++){const e=.0022+.0062*liscia(su-.12,su-.05,p.getY(i));p.setXYZ(i,p.getX(i)-q.getX(i)*e,p.getY(i)-q.getY(i)*e,p.getZ(i)-q.getZ(i)*e)}}
+   {const p=m.geometry.attributes.position,q=m.geometry.attributes.normal;let su=-9;for(let i=0;i<p.count;i++)su=Math.max(su,p.getY(i));for(let i=0;i<p.count;i++){const e=.0022+.002*liscia(su-.12,su-.05,p.getY(i));p.setXYZ(i,p.getX(i)-q.getX(i)*e,p.getY(i)-q.getY(i)*e,p.getZ(i)-q.getZ(i)*e)}}
    m.material=MT.capelliBase(T,v,ch,cx&&cx.t);v.dispose();return}
   else if(/iris|eye|cornea/.test(nome)){const ox=nome==="iris"&&(miaTx("occhi")||{t:RL.iride(T,P.iride,livello3())});if(ox)MT.uvIride(T,m.geometry);const x=MT.occhi(T,m.material,P.iride,ox&&ox.t);if(x!==m.material){m.material.dispose();m.material=x}m.castShadow=false;if(nome!=="eyelash")m.receiveShadow=false;return}
   if(corpo&&L.fitta){const o=m.geometry,q=MT.fitta(T,o);if(q!==o){m.geometry=q;o.dispose();if(m.morphTargetInfluences&&m.updateMorphTargets){const i=m.morphTargetInfluences.slice();m.updateMorphTargets();i.forEach((x,k)=>m.morphTargetInfluences[k]=x)}}}})}
@@ -616,7 +619,7 @@ async function apriScena(box){
  if(!box.isConnected)return;
  let r;
  try{r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){avviso.textContent="Il 3D non è disponibile su questo dispositivo.";return}
- const LV=MT.LIV[livello3()];let nit=Math.min(Math.max(devicePixelRatio,livello3()==="massima"?1.5:1),LV.nit),filtro=null;r.setPixelRatio(nit);r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.18;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ const LV=MT.LIV[livello3()];let nit=Math.min(Math.max(devicePixelRatio,livello3()==="massima"?1.5:1),LV.nit),filtro=null;r.setPixelRatio(nit);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  const c=r.domElement;box.prepend(c);c.tabIndex=0;c.setAttribute("role","img");c.setAttribute("aria-label","Modella 3D con i capi scelti. Trascina una parte del corpo per muoverla, lo sfondo per girare attorno. Frecce per girare, più e meno per lo zoom.");
  if(LV.post)MT.effetti(T).then(E=>{if(E&&box.isConnected){filtro=MT.catena(T,E,r,scena,camera);lw=0}}).catch(()=>{});
  const scena=new T.Scene(),bella=new T.DirectionalLight("#fff1e8",.5),camera=new T.PerspectiveCamera(27,1,.05,40);
