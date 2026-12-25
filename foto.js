@@ -8,7 +8,7 @@ st.textContent=`
 .originale{font:italic 17px/1.45 Didot,Georgia,serif;text-align:center}`;
 document.head.append(st);
 
-const PER_SEZIONE=125;
+const PER_SEZIONE=125,PER_RICERCA=8;
 // ricerca | nome | forma dell'illustrazione | parole che identificano il prodotto
 const SPEC={
 Abiti:`evening gown|Abito da sera|gala|dress|gown
@@ -155,9 +155,9 @@ const VIETATE=/child|\bkids?\b|\bbab(y|ies)\b(?!.?doll)|toddler|infant|teen|\bgi
 const buono=(x,s,r)=>x.u&&x.t.length>3&&!VIETATE.test(x.c+" "+x.t)&&!FUORI[s].test(x.c)&&(r.re.test(x.c)||r.re.test(x.t));
 
 // Collegamento al catalogo
-const API="https://datasets-server.huggingface.co/",DS="dataset=Marqo%2Fpolyvore&config=default&split=data";
+const API="https://datasets-server.huggingface.co/",DS="dataset=Marqo%2Fpolyvore&config=default&split=data",BLOCCO=30;
 const pausa=ms=>new Promise(ok=>setTimeout(ok,ms));
-const corsie=[Promise.resolve(),Promise.resolve()];let giro=0;
+const corsie=Array.from({length:4},()=>Promise.resolve());let giro=0;
 function prendi(url){
  const i=giro++%corsie.length;
  const p=corsie[i].then(async()=>{
@@ -168,32 +168,67 @@ function prendi(url){
    if(r&&r.status<500&&r.status!==429)throw new Error("Il catalogo ha risposto con errore "+r.status+".");
    if(n<3)await pausa(3000*(n+1))}
   throw new Error("Il catalogo non risponde. Riprova tra qualche minuto.")});
- corsie[i]=p.catch(()=>{}).then(()=>pausa(350));
+ corsie[i]=p.catch(()=>{}).then(()=>pausa(120));
  return p}
 const leggiRiga=r=>({i:r.row_idx,id:r.row.item_ID,u:(r.row.image||{}).src,c:String(r.row.category||"").toLowerCase(),t:String(r.row.text||"").toLowerCase(),o:Date.now()});
 const ricerche=new Map();
-function ricerca(q){
- const v=ricerche.get(q);
+function ricerca(q,pagina){
+ const k=q+"@"+pagina,v=ricerche.get(k);
  if(v&&Date.now()-v.o<12e5)return v.p;
- const p=prendi("search?"+DS+"&query="+encodeURIComponent(q)+"&offset=0&length=100").then(j=>(j.rows||[]).map(leggiRiga));
- p.catch(()=>ricerche.delete(q));ricerche.set(q,{p,o:Date.now()});
+ const p=prendi("search?"+DS+"&query="+encodeURIComponent(q)+"&offset="+pagina*BLOCCO+"&length="+BLOCCO).then(j=>(j.rows||[]).map(leggiRiga));
+ p.catch(()=>ricerche.delete(k));ricerche.set(k,{p,o:Date.now()});
  return p}
 function fresca(x){
  if(!x.u)return false;
  const m=/[?&]Expires=(\d+)/.exec(x.u);
- return m?m[1]*1000>Date.now()+6e4:Date.now()-x.o<18e5}
+ return m?m[1]*1000>Date.now()+6e4:Date.now()-(x.o||0)<18e5}
 
-// Collezione salvata sul dispositivo
-let cat={},vecchi={},attesaSalva=0;
-try{cat=JSON.parse(localStorage.getItem("rosahub-collezione")||"{}");vecchi=JSON.parse(localStorage.getItem("rosahub-catalogo")||"{}")}catch(e){}
-function salvaCat(){
- clearTimeout(attesaSalva);
- attesaSalva=setTimeout(()=>{
-  try{localStorage.setItem("rosahub-collezione",JSON.stringify(cat))}
-  catch(e){avvisa("Spazio insufficiente: la collezione verrà ricaricata alla prossima apertura.")}},600)}
+// Archivi sul dispositivo
+function apri(nome,store){
+ const p=new Promise((ok,no)=>{
+  const r=indexedDB.open(nome,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore(store);
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+ p.catch(()=>{});return p}
+async function scriviIn(db,store,k,v){
+ const d=await db;
+ await new Promise((ok,no)=>{
+  const t=d.transaction(store,"readwrite"),s=t.objectStore(store);
+  if(v)s.put(v,k);else s.delete(k);
+  t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)})}
+async function leggiDa(db,store,fatto){
+ const d=await db;
+ await new Promise((ok,no)=>{
+  const r=d.transaction(store).objectStore(store).openCursor();
+  r.onsuccess=()=>{const c=r.result;if(c){fatto(c.key,c.value);c.continue()}else ok()};
+  r.onerror=()=>no(r.error)})}
+const dbFoto=apri("rosahub-foto","f"),dbCat=apri("rosahub-cat","s");
+
+// Immagini del catalogo salvate sul telefono
+const CASSA="rosahub-img",archivio=new Set(),filaImg=[];let attivi=0;
+const indirizzo=id=>new URL("foto-cat/"+encodeURIComponent(id),location.href).href;
+const pronta=id=>archivio.has(id)&&!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+async function salvaImg(y){
+ if(archivio.has(y.id)||!fresca(y))return;
+ let r;
+ try{r=await fetch(y.u)}catch(e){r=await fetch(y.u,{mode:"no-cors"})}
+ if(!r.ok&&r.type!=="opaque")return;
+ await(await caches.open(CASSA)).put(indirizzo(y.id),r);
+ archivio.add(y.id)}
+function pompa(){
+ while(attivi<3&&filaImg.length){
+  attivi++;
+  salvaImg(filaImg.shift()).catch(()=>{}).then(()=>{attivi--;pompa()})}}
+function archivia(y){if(window.caches&&!archivio.has(y.id)){filaImg.push(y);pompa()}}
+
+// Collezione: per ogni sezione i capi (l) e le ricerche già fatte (f)
 const ORIGINALI={...LIB};
-Object.keys(cat).forEach(s=>{if(LIB[s])LIB[s]=cat[s]});
-const totale=()=>Object.values(cat).reduce((n,l)=>n+l.length,0);
+let cat={},vecchi={},caricato=false;
+const nuovaSez=()=>({l:[],f:[]});
+Object.keys(RICETTE).forEach(s=>cat[s]=nuovaSez());
+const totale=()=>Object.values(cat).reduce((n,x)=>n+x.l.length,0);
+const completa=s=>cat[s].l.length>=PER_SEZIONE||RICETTE[s].every(r=>cat[s].f.includes(r.q));
+function salvaSez(s){return scriviIn(dbCat,"s",s,cat[s]).catch(()=>{problema="Non riesco a salvare la collezione su questo dispositivo.";stato()})}
 
 function battezza(x,r,usati){
  let tinta=null,dove=1e9;
@@ -207,42 +242,75 @@ function battezza(x,r,usati){
  if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
  usati.add(n);
  return{n,k:[r.forma,tinta?tinta[2]:"r",(det.find(d=>d[2])||[])[2]||"-"]}}
-async function costruisci(s,avanza){
- const ric=RICETTE[s];let fatti=0,guasti=0,ultimo=null;
- const liste=await Promise.all(ric.map(async r=>{
-  let l=[];
-  try{l=(await ricerca(r.q)).filter(x=>buono(x,s,r))}catch(e){guasti++;ultimo=e}
-  avanza(++fatti/ric.length);return l}));
- if(guasti>3)throw ultimo;
- const visti=new Set(),usati=new Set(),fuori=[];
- for(let g=0;g<100&&fuori.length<PER_SEZIONE;g++)
-  for(let j=0;j<ric.length&&fuori.length<PER_SEZIONE;j++){
-   const x=liste[j][g];
-   if(!x||visti.has(x.id)||visti.has(x.t))continue;
-   visti.add(x.id);visti.add(x.t);
-   fuori.push({...battezza(x,ric[j],usati),i:x.i,id:x.id,t:x.t,q:ric[j].q,u:x.u,o:x.o})}
- if(!fuori.length)throw new Error("Nessun capo trovato in questa sezione.");
- cat[s]=fuori;LIB[s]=fuori;salvaCat()}
+async function completaRicerca(s,r){
+ const sez=cat[s];
+ let l=(await ricerca(r.q,0)).filter(x=>buono(x,s,r));
+ if(l.length<PER_RICERCA)l=l.concat((await ricerca(r.q,1)).filter(x=>buono(x,s,r)));
+ if(cat[s]!==sez)return;
+ const visti=new Set(),usati=new Set(),nuovi=[];
+ sez.l.forEach(y=>{visti.add(y.id);visti.add(y.t);usati.add(y.n)});
+ for(const x of l){
+  if(nuovi.length>=PER_RICERCA||sez.l.length>=PER_SEZIONE)break;
+  if(visti.has(x.id)||visti.has(x.t))continue;
+  visti.add(x.id);visti.add(x.t);
+  const y={...battezza(x,r,usati),i:x.i,id:x.id,t:x.t,q:r.q,u:x.u,o:x.o};
+  sez.l.push(y);nuovi.push(y)}
+ sez.f.push(r.q);LIB[s]=sez.l.length?sez.l:ORIGINALI[s];
+ salvaSez(s);nuovi.forEach(archivia);mostraNuovi(s,nuovi)}
+function mostraNuovi(s,nuovi){
+ if(!nuovi.length||s!==reparto||sala!=="lib"||cerca||!document.getElementById("avviso-foto"))return;
+ const g=app.querySelector(".vetrina");if(!g)return;
+ const zona=g.parentNode;
+ if(cat[s].l.length===nuovi.length)zona.replaceChildren();
+ vetrina(zona,nuovi.map(y=>({n:y.n,c:s})))}
+
+// Tre ricerche alla volta, prima la sezione aperta
+const presi=new Set();let operai=0,problema="";
+function prossimo(){
+ for(const s of [reparto,...Object.keys(RICETTE)]){
+  if(cat[s].l.length>=PER_SEZIONE)continue;
+  const r=RICETTE[s].find(x=>!cat[s].f.includes(x.q)&&!presi.has(s+"|"+x.q));
+  if(r)return[s,r]}
+ return null}
+async function operaio(){
+ operai++;
+ for(let x;!problema&&(x=prossimo());){
+  const [s,r]=x,k=s+"|"+r.q;presi.add(k);
+  try{await completaRicerca(s,r)}catch(e){problema=e.message}
+  presi.delete(k);stato()}
+ operai--;stato()}
+function prepara(){
+ if(!caricato)return;
+ problema="";
+ while(operai<3&&prossimo()){const prima=operai;operaio();if(operai===prima)break}
+ stato()}
+function avvisa(t){const a=document.getElementById("avviso-foto");if(a)a.textContent=t}
+function stato(){
+ const tot=totale(),manca=Object.keys(RICETTE).some(s=>!completa(s));
+ avvisa(problema?problema:manca?"Collezione in arrivo: "+tot+" capi pronti":tot+" capi nella collezione");
+ const b=document.getElementById("riprova-foto");if(b)b.hidden=!problema}
 
 const righe=new Map();
 async function riga(f){
+ if(pronta(f.id))return f;
  const v=righe.get(f.id);
  if(v&&fresca(v))return v;
  const x=((await prendi("rows?"+DS+"&offset="+f.i+"&length=1")).rows||[]).map(leggiRiga)[0];
  if(!x||x.id!==f.id)return null;
  righe.set(f.id,x);return x}
-const voce=(n,c)=>(cat[c]||[]).find(x=>x.n===n);
+const elenco=c=>cat[c]?cat[c].l:[];
+const voce=(n,c)=>elenco(c).find(x=>x.n===n);
 function vicino(n,c){
  const parole=n.toLowerCase().split(/[^a-zà-ÿ]+/).filter(p=>p.length>3).map(p=>p.slice(0,-1));
  let m=null,max=1;
- (cat[c]||[]).forEach(x=>{const t=x.n.toLowerCase(),v=parole.filter(p=>t.includes(p)).length;if(v>max){max=v;m=x}});
+ elenco(c).forEach(x=>{const t=x.n.toLowerCase(),v=parole.filter(p=>t.includes(p)).length;if(v>max){max=v;m=x}});
  return m}
 async function aggiorna(y,c){
- if(fresca(y))return y;
- const nuove=new Map((await ricerca(y.q)).map(x=>[x.id,x]));
- (cat[c]||[]).forEach(z=>{const x=nuove.get(z.id);if(x){z.u=x.u;z.o=x.o}});
+ if(pronta(y.id)||fresca(y))return y;
+ const nuove=new Map((await ricerca(y.q,0)).map(x=>[x.id,x]));
+ elenco(c).forEach(z=>{const x=nuove.get(z.id);if(x){z.u=x.u;z.o=x.o}});
  if(!fresca(y)){const x=await riga(y);if(x){y.u=x.u;y.o=x.o}}
- salvaCat();return y}
+ return y}
 async function trova(n,c){
  const y=voce(n,c);if(y)return aggiorna(y,c);
  const x=mio(n,c),f=(x&&x.f)||vecchi[c+"|"+n];
@@ -254,31 +322,13 @@ const metti0=metti;
 metti=function(n,c,w){
  metti0(n,c,w);
  const x=mio(n,c),y=voce(n,c);
- if(x&&y&&!x.f){x.f={i:y.i,id:y.id};salva()}};
+ if(x&&y&&!x.f){x.f={i:y.i,id:y.id,t:y.t};salva()}};
 const figura0=figura;
 figura=function(n,c){const v=(ORIGINALI[c]||[]).find(x=>x.n===n);return v?v.k:figura0(n,c)};
 
 // Foto personali
 const mie=new Map(),nomeFoto=(n,c)=>c+"|"+n;
-const db=new Promise((ok,no)=>{
- const r=indexedDB.open("rosahub-foto",1);
- r.onupgradeneeded=()=>r.result.createObjectStore("f");
- r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-db.catch(()=>{});
-async function scrivi(k,v){
- const d=await db;
- await new Promise((ok,no)=>{
-  const t=d.transaction("f","readwrite"),s=t.objectStore("f");
-  if(v)s.put(v,k);else s.delete(k);
-  t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)});
- if(v)mie.set(k,v);else mie.delete(k)}
-async function leggiMie(){
- const d=await db;
- if(!dati.ok){d.transaction("f","readwrite").objectStore("f").clear();return}
- await new Promise((ok,no)=>{
-  const r=d.transaction("f").objectStore("f").openCursor();
-  r.onsuccess=()=>{const c=r.result;if(c){mie.set(c.key,c.value);c.continue()}else ok()};
-  r.onerror=()=>no(r.error)})}
+async function scrivi(k,v){await scriviIn(dbFoto,"f",k,v);if(v)mie.set(k,v);else mie.delete(k)}
 function riduci(file){
  return new Promise((ok,no)=>{
   const u=URL.createObjectURL(file),i=new Image();
@@ -290,16 +340,27 @@ function riduci(file){
   i.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Immagine non leggibile"))};
   i.src=u})}
 
-function mettiImmagine(box,src,n,mia){
- const i=new Image();i.alt=n;
+function mettiImmagine(box,src,n,mia,errore){
+ const i=new Image();i.alt=n;i.onerror=errore||null;
  i.onload=()=>{box.replaceChildren(i);box.classList.add("vera");box.classList.toggle("mia",!!mia)};i.src=src}
-function avvisa(t){const a=document.getElementById("avviso-foto");if(a)a.textContent=t}
+async function mostraFoto(box,n,c){
+ const h=await trova(n,c);
+ if(!h||!box.isConnected)return h;
+ if(pronta(h.id))mettiImmagine(box,indirizzo(h.id),n,false,async()=>{
+  // Copia salvata illeggibile: la scarico di nuovo
+  archivio.delete(h.id);
+  try{
+   await(await caches.open(CASSA)).delete(indirizzo(h.id));
+   const x=await trova(n,c);if(x&&x.u&&box.isConnected){mettiImmagine(box,x.u,n);archivia(x)}
+  }catch(e){avvisa(e.message)}});
+ else if(h.u){mettiImmagine(box,h.u,n);archivia(h)}
+ return h}
 const attesa=new WeakMap();
-const occhio=new IntersectionObserver(v=>v.forEach(async e=>{
+const occhio=new IntersectionObserver(v=>v.forEach(e=>{
  if(!e.isIntersecting)return;
  occhio.unobserve(e.target);
  const x=attesa.get(e.target);
- try{const h=x&&await trova(x.n,x.c);if(h&&e.target.isConnected)mettiImmagine(e.target,h.u,x.n)}catch(err){avvisa(err.message)}}),{rootMargin:"400px"});
+ if(x)mostraFoto(e.target,x.n,x.c).catch(err=>avvisa(err.message))}),{rootMargin:"500px"});
 const vetrina0=vetrina;
 vetrina=function(padre,lista){
  vetrina0(padre,lista);
@@ -307,21 +368,20 @@ vetrina=function(padre,lista){
  [...g.children].forEach((a,i)=>{
   const b=a.querySelector(".foto"),x=lista[i],m=mie.get(nomeFoto(x.n,x.c));
   if(m)mettiImmagine(b,m,x.n,true);
-  else if(cat[x.c]||mio(x.n,x.c)){attesa.set(b,x);occhio.observe(b)}})};
+  else if(voce(x.n,x.c)||mio(x.n,x.c)){attesa.set(b,x);occhio.observe(b)}})};
 
 const scheda0=scheda;
 scheda=function(n,c){
  scheda0(n,c);
  const k=nomeFoto(n,c),box=app.querySelector(".grande"),info=el("div"),y=voce(n,c);box.after(info);
  if(mie.has(k))mettiImmagine(box,mie.get(k),n,true);
- else trova(n,c).then(h=>{
-  if(!h)return;
-  if(box.isConnected)mettiImmagine(box,h.u,n);
+ else mostraFoto(box,n,c).then(h=>{
+  if(!h||!h.t)return;
   el("p","«"+h.t+"»","originale",info);
   el("p","Descrizione originale · Catalogo Polyvore","fonte",info)
  }).catch(e=>el("p",e.message,"fonte",info));
  if(y){
-  const simili=cat[c].filter(z=>z.q===y.q&&z!==y).slice(0,6).map(z=>({n:z.n,c}));
+  const simili=elenco(c).filter(z=>z.q===y.q&&z!==y).slice(0,6).map(z=>({n:z.n,c}));
   if(simili.length){el("h2","Potrebbero piacerti");vetrina(app,simili)}}
  const p=card("La tua foto","Se lo possiedi, puoi usare una foto tua. Resta solo sul telefono.");
  const f=el("input","","",p);f.type="file";f.accept="image/*";f.setAttribute("aria-label","Scegli una tua foto");
@@ -331,25 +391,6 @@ scheda=function(n,c){
  if(mie.has(k))el("button","Rimuovi la mia foto","link",p,async()=>{
   try{await scrivi(k,null);scheda(n,c)}catch(e){alert("Rimozione non riuscita")}})};
 
-// Crea prima la sezione aperta, poi tutte le altre
-let inCorso="",avanti=0,problema="";
-async function prepara(){
- if(inCorso)return;
- problema="";
- for(;;){
-  const s=!cat[reparto]?reparto:Object.keys(RICETTE).find(x=>!cat[x]);
-  if(!s)break;
-  inCorso=s;avanti=0;stato();
-  try{await costruisci(s,v=>{avanti=v;stato()})}
-  catch(e){problema=e.message;inCorso="";stato();return}
-  inCorso="";
-  if(s===reparto&&sala==="lib"&&document.getElementById("avviso-foto"))mostra(true)}
- stato()}
-function stato(){
- const tot=totale();
- avvisa(problema?problema:inCorso?"Preparo "+inCorso+": "+Math.round(avanti*100)+"% · "+tot+" capi pronti":tot+" capi nella collezione");
- const b=document.getElementById("riprova-foto");if(b)b.hidden=!problema}
-
 const armadio0=pagine.armadio;
 pagine.armadio=function(){
  armadio0();
@@ -357,10 +398,31 @@ pagine.armadio=function(){
  const r=el("button","Riprova","vuoto",app,prepara);r.id="riprova-foto";r.hidden=true;a.after(r);
  el("p","Foto: catalogo Polyvore, tramite Hugging Face","fonte");
  el("button","Rinnova la collezione","link",app,()=>{
-  if(inCorso)return alert("Aspetta che la collezione sia pronta.");
+  if(operai)return alert("Aspetta che la collezione sia pronta.");
   if(!confirm("Ricreare tutta la collezione? I tuoi capi e desideri restano."))return;
-  Object.keys(cat).forEach(s=>LIB[s]=ORIGINALI[s]);cat={};ricerche.clear();salvaCat();mostra()});
+  Object.keys(RICETTE).forEach(s=>{cat[s]=nuovaSez();LIB[s]=ORIGINALI[s];salvaSez(s)});
+  ricerche.clear();mostra()});
  stato();
- if(!problema&&Object.keys(RICETTE).some(s=>!cat[s]))prepara()};
-leggiMie().catch(()=>{}).then(()=>mostra());
+ if(!problema)prepara()};
+
+async function avvio(){
+ if(navigator.serviceWorker)navigator.serviceWorker.register("sw.js").catch(()=>{});
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ try{
+  if(dati.ok)await leggiDa(dbFoto,"f",(k,v)=>mie.set(k,v));
+  else (await dbFoto).transaction("f","readwrite").objectStore("f").clear()}catch(e){}
+ try{await leggiDa(dbCat,"s",(k,v)=>{if(cat[k]&&v&&Array.isArray(v.l)&&Array.isArray(v.f))cat[k]=v})}catch(e){}
+ // Recupera quanto già creato dalla versione precedente
+ try{
+  vecchi=JSON.parse(localStorage.getItem("rosahub-catalogo")||"{}");
+  const prima=JSON.parse(localStorage.getItem("rosahub-collezione")||"{}");
+  for(const s of Object.keys(prima))if(cat[s]&&!cat[s].l.length&&prima[s].length){
+   cat[s]={l:prima[s],f:RICETTE[s].map(r=>r.q)};
+   await scriviIn(dbCat,"s",s,cat[s])}
+  localStorage.removeItem("rosahub-collezione")}catch(e){}
+ Object.keys(cat).forEach(s=>{if(cat[s].l.length)LIB[s]=cat[s].l});
+ try{(await(await caches.open(CASSA)).keys()).forEach(r=>archivio.add(decodeURIComponent(r.url.split("/").pop())))}catch(e){}
+ caricato=true;
+ if(tab==="armadio")mostra(true)}
+avvio();
 })();
