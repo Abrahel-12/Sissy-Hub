@@ -30,13 +30,13 @@ function salvaCache(){
 
 let coda=Promise.resolve();
 function chiedi(par){
- const id=new URLSearchParams(par).toString();
+ const id="v2"+new URLSearchParams(par).toString();
  if(cache[id])return Promise.resolve(cache[id].h);
  const p=coda.then(async()=>{
   if(cache[id])return cache[id].h;
   if(errore)throw new Error(errore);
   let r;
-  try{r=await fetch("https://pixabay.com/api/?"+new URLSearchParams({key:chiave,image_type:"photo",safesearch:"true",per_page:"24",...par}))}
+  try{r=await fetch("https://pixabay.com/api/?"+new URLSearchParams({key:chiave,image_type:"photo",safesearch:"false",per_page:"24",...par}))}
   catch(e){throw new Error("Connessione a Pixabay non riuscita.")}
   if(!r.ok){
    if(r.status===429){errore="Troppe richieste: riprova tra un minuto.";setTimeout(()=>{errore=""},6e4);throw new Error(errore)}
