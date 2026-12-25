@@ -523,12 +523,12 @@ function costruisci(gruppo,te,capelli){
 
 // ---------- Le texture caricate da te ----------
 // Le immagini restano in questo browser (IndexedDB); qui sotto diventano texture della scena
-const mieTx=new Map(),chiaveCapo=it=>"capo:"+it.c+"|"+it.n,txAttiva=k=>{const d=stato3().tx;return d&&d[k]?d[k]:null};
+const mieTx=new Map(),chiaveCapo=it=>"capo:"+it.c+"|"+it.n,txAttiva=k=>{const d=stato3().tx;return d&&d[k]&&!d[k].spenta?d[k]:null};
 async function preparaTx(){
  const d=stato3().tx||{};
- for(const k of Object.keys(d)){const v=d[k].v,g=mieTx.get(k);if(g&&g.v===v)continue;if(g){g.t.dispose();mieTx.delete(k)}
+ for(const k of Object.keys(d)){if(d[k].spenta)continue;const v=d[k].v,g=mieTx.get(k);if(g&&g.v===v)continue;if(g){g.t.dispose();mieTx.delete(k)}
   try{const b=await usaM(false,x=>x.get("tx:"+k));if(!b)continue;const u=URL.createObjectURL(b),i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src=u});URL.revokeObjectURL(u);
-   const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;t.flipY=k!=="pelle"||d[k].modo==="motivo";t.needsUpdate=true;t.userData={tieni:true};mieTx.set(k,{t,v,i})}catch(e){}}
+   const t=new T.Texture(i);t.colorSpace=k==="pelle-lucido"?T.NoColorSpace:T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=16;t.flipY=!k.startsWith("pelle")||d[k].modo==="motivo";t.needsUpdate=true;t.userData={tieni:true};mieTx.set(k,{t,v,i})}catch(e){}}
  [...mieTx.keys()].forEach(k=>{if(!d[k]){mieTx.get(k).t.dispose();mieTx.delete(k)}})}
 const miaTx=k=>txAttiva(k)&&mieTx.get(k)||null;
 // ---------- Materiali realistici ----------
@@ -550,7 +550,7 @@ function rifinisci(g,vivi){
   if(!m.isMesh||m.userData.gonna)return;const nome=(m.material.name||"").toLowerCase(),capello=m.userData.chioma;
   if(/brow/.test(nome)){m.visible=false;return}
   const corpo=m.geometry.attributes.position.count===n&&(nome==="skin"||m.geometry.attributes.taglio);
-  if(nome==="skin"){m.geometry.setAttribute("aViso",visoA);m.geometry.setAttribute("aCute",visoA.cute);const v=m.material;m.material=MT.pelle(T,v,P.pelle,V,ch,miaTx("pelle")&&{t:miaTx("pelle").t,motivo:txAttiva("pelle").modo==="motivo",rip:100/(txAttiva("pelle").cm||20)});v.dispose()}
+  if(nome==="skin"){m.geometry.setAttribute("aViso",visoA);m.geometry.setAttribute("aCute",visoA.cute);const v=m.material;m.material=MT.pelle(T,v,P.pelle,V,ch,miaTx("pelle")&&{t:miaTx("pelle").t,motivo:txAttiva("pelle").modo==="motivo",rip:100/(txAttiva("pelle").cm||20),tinta:!!txAttiva("pelle").tinta,lucido:txAttiva("pelle").modo!=="motivo"&&miaTx("pelle-lucido")?miaTx("pelle-lucido").t:null,luce:txAttiva("pelle").luce});v.dispose()}
   else if(capello){
    const v=m.material;{const o=m.geometry;m.geometry=MT.fitta(T,o);o.dispose()}m.geometry.setAttribute("aFilo",MT.direzione(T,m.geometry));
    // I fili dipendono solo da acconciatura e forma della testa: si riusano finché quelle non cambiano
@@ -707,14 +707,25 @@ function cartaTexture(padre){
  const voci=[["pelle","Pelle"],["capelli","Capelli"],["occhi","Occhi"],["labbra","Labbra"],...Object.values(D.v).filter(x=>!["Parrucche","Beauty"].includes(x.c)).map(x=>[chiaveCapo(x),x.n])];
  voci.forEach(([k,nome])=>{
   const z=D.tx[k],b=el("div","","voce-tx",c),t=el("div","","testo-tx",b);el("strong",nome,"",t);
-  el("span",z?"Texture tua":{pelle:"Mappa completa o motivo ripetuto",capelli:"In alto le radici, in basso le punte",occhi:"Un'iride quadrata, vista di fronte",labbra:"Copre le labbra"}[k]||"Stoffa del sito","",t);
+  el("span",z?(z.nome||"Texture tua")+(z.spenta?", non indossata":""):{pelle:"Una mappa, o un pacchetto con colore e lucido insieme",capelli:"In alto le radici, in basso le punte",occhi:"Un'iride quadrata, vista di fronte",labbra:"Copre le labbra"}[k]||"Stoffa del sito","",t);
   const l=el("label",z?"Cambia":"Carica","carica-tx",b),f=el("input","","",l);f.type="file";f.accept="image/*";f.setAttribute("aria-label","Texture per "+nome);
-  f.onchange=async()=>{const x=f.files[0];if(!x)return;st.textContent="Carico…";try{const y=await riduciTx(x);await usaM(true,s=>s.put(y,"tx:"+k));D.tx[k]={cm:20,modo:"mappa",...(z||{}),v:Date.now()};salva();ridisegna()}catch(e){st.textContent="Non riesco a usare questa immagine: "+(e&&e.message||"formato non riconosciuto")+"."}f.value=""};
+  if(k==="pelle")f.multiple=true;
+  f.onchange=async()=>{const l=[...f.files];if(!l.length)return;st.textContent="Carico…";
+   try{const lu=k==="pelle"?l.find(x=>/lucid|gloss|spec/i.test(x.name)):null,x=l.find(y=>y!==lu);
+    // Un pacchetto di pelle ha due immagini: il colore e la mappa della lucentezza
+    if(lu){const y=await riduciTx(lu);await usaM(true,s=>s.put(y,"tx:pelle-lucido"));D.tx["pelle-lucido"]={v:Date.now()};if(z){z.v=Date.now();z.luce=z.luce==null?.6:z.luce}}
+    if(x){const y=await riduciTx(x);await usaM(true,s=>s.put(y,"tx:"+k));D.tx[k]={cm:20,modo:"mappa",...(z||{}),v:Date.now()};
+     if(k==="pelle"){const e=D.tx[k];e.nome=x.name.replace(/\.\w+$/,"").replace(/[_-]+/g," ");e.tinta=/neutr/i.test(x.name);delete e.spenta;if(lu)e.luce=.6;else{delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}}}
+    else if(!z)throw new Error("serve anche l'immagine con il colore");
+    salva();ridisegna()}catch(e){st.textContent="Non riesco a usare questa immagine: "+(e&&e.message||"formato non riconosciuto")+"."}f.value=""};
   if(!z)return;
   const o=el("div","","opzioni-tx",c);
+  if(k==="pelle"){scelte(o,[[true,"Indossa"],[false,"Pelle del sito"]],x=>x===!z.spenta,x=>{if(x)delete z.spenta;else z.spenta=true;salva();ridisegna()});
+   scelte(o,[[true,"Segue il tono scelto"],[false,"Colore originale"]],x=>x===!!z.tinta,x=>{z.tinta=x;salva();ridisegna()});
+   if(D.tx["pelle-lucido"]){const e=el("label","Lucentezza: "+Math.round((z.luce==null?.6:z.luce)*100)+"%","campo",o),i=el("input","","",e);i.type="range";i.min=0;i.max=1;i.step=.05;i.value=z.luce==null?.6:z.luce;i.oninput=()=>{z.luce=+i.value;e.firstChild.textContent="Lucentezza: "+Math.round(z.luce*100)+"%"};i.onchange=()=>{salva();if(vivo)vivo.aggiorna()}}}
   if(k==="pelle")scelte(o,[["mappa","Mappa completa"],["motivo","Motivo ripetuto"]],x=>x===z.modo,x=>{z.modo=x;z.v=Date.now();salva();ridisegna()});
   if(k.startsWith("capo:")||k==="pelle"&&z.modo==="motivo"){const e=el("label","Grandezza del disegno: "+z.cm+" cm","campo",o),i=el("input","","",e);i.type="range";i.min=2;i.max=80;i.step=1;i.value=z.cm;i.oninput=()=>{z.cm=+i.value;e.firstChild.textContent="Grandezza del disegno: "+z.cm+" cm";if(vivo)vivo.aggiorna()};i.onchange=salva}
-  el("button","Togli la mia texture","link",o,async()=>{delete D.tx[k];salva();usaM(true,s=>s.delete("tx:"+k)).catch(()=>{});ridisegna()})});
+  el("button","Togli la mia texture","link",o,async()=>{delete D.tx[k];usaM(true,s=>s.delete("tx:"+k)).catch(()=>{});if(k==="pelle"){delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}salva();ridisegna()})});
  const ridisegna=()=>{padre.replaceChildren();cartaTexture(padre);if(vivo)vivo.aggiorna()};
  el("button","Scarica il foglio della pelle da colorare","link",c,foglioUV);
  el("small","Funzionano anche le pelli per MakeHuman, che usano lo stesso foglio. Le immagini restano in questo browser e non entrano nel backup.","",c)}

@@ -106,15 +106,20 @@ function pelle(T,mat0,tinta,V,chioma,mia){
  if(m.normalMap)m.normalScale.set(.35,.35);m.name="Skin";
  if(!granaT){granaT=new T.CanvasTexture(grana());granaT.wrapS=granaT.wrapT=T.RepeatWrapping;granaT.anisotropy=8}const gr=granaT;
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{uGr:{value:gr},uTr:{value:V.trucco},uRi:{value:V.rilievo},uTo:{value:V.tono},uCh:{value:new T.Color(chioma||"#3a2418").multiplyScalar(.42)}});
+  Object.assign(s.uniforms,{uGr:{value:gr},uTr:{value:V.trucco},uRi:{value:V.rilievo},uTo:{value:V.tono},uLu:{value:mia&&mia.lucido||null},uLq:{value:mia&&mia.luce!=null?mia.luce:.6},uCh:{value:new T.Color(chioma||"#3a2418").multiplyScalar(.42)}});
   s.vertexShader="attribute vec3 aViso;attribute float aCute;varying float vCute;varying vec3 vViso;varying vec2 vPel;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvViso=aViso;vPel=uv;vCute=aCute;");
-  s.fragmentShader="varying vec3 vViso;varying float vCute;uniform vec3 uCh;varying vec2 vPel;uniform sampler2D uGr,uTr,uRi,uTo;float gLiscio;\nfloat alto(vec2 p,vec2 q){return texture2D(uGr,p*46.).r*.0003+(texture2D(uRi,q).r-.5)*.0007*vViso.z;}\n"+s.fragmentShader
+  s.fragmentShader="varying vec3 vViso;varying float vCute;uniform vec3 uCh;varying vec2 vPel;uniform sampler2D uGr,uTr,uRi,uTo;float gLiscio;\n#ifdef MIAL\nuniform sampler2D uLu;uniform float uLq;\n#endif\nfloat alto(vec2 p,vec2 q){return\n#ifdef MIAL\n(texture2D(uLu,p).r-.5)*.0011*(1.-vViso.z)+\n#endif\ntexture2D(uGr,p*46.).r*.0003+(texture2D(uRi,q).r-.5)*.0007*vViso.z;}\n"+s.fragmentShader
    .replace("#include <map_fragment>",`#include <map_fragment>
  { vec3 to=texture2D(uTo,vViso.xy).rgb*2.;float g=dot(diffuseColor.rgb,vec3(.33));
    // Il viso di partenza è troppo sbiancato: si riporta al tono del corpo
    diffuseColor.rgb=diffuse*mix(vec3(.8,.735,.7),sampledDiffuseColor.rgb*.94,.42);
 #ifdef MIA
- vec3 miaC=texture2D(map,vPel*MIA).rgb;diffuseColor.rgb=miaC;
+ vec3 miaC=texture2D(map,vPel*MIA).rgb;
+#ifdef MIAT
+ diffuseColor.rgb=diffuse*miaC*mix(vec3(1.),to,vViso.z);
+#else
+ diffuseColor.rgb=miaC;
+#endif
 #endif
 #ifndef MIA
    diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*mix(vec3(.81,.755,.725),sampledDiffuseColor.rgb*.8,.42)*to,vViso.z);
@@ -122,7 +127,8 @@ function pelle(T,mat0,tinta,V,chioma,mia){
    diffuseColor.rgb*=.93+.14*texture2D(uGr,vPel*5.3).r;
    vec4 tr=texture2D(uTr,vViso.xy);diffuseColor.rgb=mix(diffuseColor.rgb,tr.rgb,tr.a*vViso.z*step(.001,vViso.z));
    diffuseColor.rgb=mix(diffuseColor.rgb,uCh*(.7+.6*texture2D(uGr,vPel*14.).r),smoothstep(.1,.9,vCute+.5*(texture2D(uGr,vPel*21.).r-.5))*.94*step(.01,vCute)); }`)
-   .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+.1*(texture2D(uGr,vPel*9.).r-.5),texture2D(uRi,vViso.xy).g*.98,vViso.z);roughnessFactor=clamp(roughnessFactor,.12,.9);")
+   .replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor+.1*(texture2D(uGr,vPel*9.).r-.5),texture2D(uRi,vViso.xy).g*.98,vViso.z);\n#ifdef MIAL\n{float lu=texture2D(uLu,vPel).g-.353;roughnessFactor-=((.05+lu*1.15)*uLq*1.5+.04*uLq)*(1.-vViso.z)+.07*uLq*vViso.z;}\n#endif\nroughnessFactor=clamp(roughnessFactor,.12,.9);")
+   .replace("#include <clearcoat_normal_fragment_maps>","#include <clearcoat_normal_fragment_maps>\n#ifdef MIAL\nclearcoatNormal=normalize(mix(clearcoatNormal,normal,.8));\n#endif")
    .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
  { vec3 p=-vViewPosition;vec3 sx=dFdx(p),sy=dFdy(p);float h=alto(vPel,vViso.xy);vec2 d=vec2(alto(vPel+dFdx(vPel),vViso.xy+dFdx(vViso.xy))-h,alto(vPel+dFdy(vPel),vViso.xy+dFdy(vViso.xy))-h);
    vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1);if(!gl_FrontFacing)de=-de;normal=normalize(abs(de)*normal-sign(de)*(d.x*r1+d.y*r2)); }`)
@@ -130,7 +136,8 @@ function pelle(T,mat0,tinta,V,chioma,mia){
  vec3 nLiscia=normalize(mix(geometryNormal,normalize(vNormal)*(gl_FrontFacing?1.:-1.),.6));float nl=dot(nLiscia,directLight.direction);
  vec3 wr=vec3(.44,.17,.09);vec3 sss=pow(clamp((vec3(nl)+wr)/(1.+wr),0.,1.),vec3(1.25))/(1.+wr*.45);
  reflectedLight.directDiffuse+=sss*directLight.color*BRDF_Lambert(material.diffuseColor);`))};
- if(mia)m.defines={...m.defines,MIA:(mia.motivo?mia.rip/10:1).toFixed(4)};m.customProgramCacheKey=()=>"pelle5"+(mia?1:0);return m}
+ if(mia){m.defines={...m.defines,MIA:(mia.motivo?mia.rip/10:1).toFixed(4)};if(mia.tinta)m.defines.MIAT=1;if(mia.lucido){m.defines.MIAL=1;m.clearcoat=.12+.5*(mia.luce==null?.6:mia.luce);m.clearcoatRoughness=.3}}
+ m.customProgramCacheKey=()=>"pelle6"+(mia?1:0)+(mia&&mia.tinta?"t":"")+(mia&&mia.lucido?"l":"");return m}
 
 // Coordinate del viso per ogni vertice, calcolate sulla forma neutra: restano giuste anche se cambi i lineamenti
 function attributiViso(T,geo,F){
