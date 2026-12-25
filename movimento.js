@@ -70,6 +70,13 @@ function rig(T,B,g){
   geo.setAttribute("skinIndex",new T.BufferAttribute(a,4));geo.setAttribute("skinWeight",new T.BufferAttribute(w,4))}
  function copia(geo,rigido){
   const p=geo.attributes.position,c=p.count,a=new Uint16Array(c*4),w=new Float32Array(c*4);let f=-1;
+  if(rigido==="morbido"){
+   // Media dei punti vicini: il cuoio si piega in modo continuo, senza scalini
+   for(let i=0;i<c;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),A=Math.round(x/cella),B=Math.round(y/cella),D=Math.round(z/cella),o={};let n0=0;
+    for(let e=-1;e<=1;e++)for(let f=-1;f<=1;f++)for(let h=-1;h<=1;h++)for(const t of mappa.get((A+e)+","+(B+f)+","+(D+h))||[]){const d=(Q[t*3]-x)**2+(Q[t*3+1]-y)**2+(Q[t*3+2]-z)**2;if(d>.0014)continue;const w=(1-d/.0014)**2;n0+=w;for(let k=0;k<4;k++){const j=J(t,k);o[j]=(o[j]||0)+w*P(t,k)}}
+    if(!n0){const q=vicino(x,y,z);for(let k=0;k<4;k++){a[i*4+k]=J(q,k);w[i*4+k]=P(q,k)}continue}
+    const m=Object.entries(o).sort((q,r)=>r[1]-q[1]).slice(0,4),tot=m.reduce((q,r)=>q+r[1],0);m.forEach(([j,v],h)=>{a[i*4+h]=+j;w[i*4+h]=v/tot})}
+   geo.setAttribute("skinIndex",new T.BufferAttribute(a,4));geo.setAttribute("skinWeight",new T.BufferAttribute(w,4));return}
   if(geo.type==="TubeGeometry"){
    // Un anello, un solo movimento: i nastri non si arricciano
    const rs=geo.parameters.radialSegments+1;for(let i=0;i<c;i+=rs){let x=0,y=0,z=0;for(let k=0;k<rs-1;k++){x+=p.getX(i+k);y+=p.getY(i+k);z+=p.getZ(i+k)}x/=rs-1;y/=rs-1;z/=rs-1;
@@ -91,7 +98,7 @@ function rig(T,B,g){
   m.updateMatrix();if(!m.matrix.equals(I)){geo.applyMatrix4(m.matrix)}
   if(m.userData.gonna)pesaGonna(geo);
   else if(geo.attributes.position.count===n&&(m===corpo||geo.attributes.taglio)){geo.setAttribute("skinIndex",si);geo.setAttribute("skinWeight",sw)}
-  else if(m.userData.chioma)pesaCapelli(geo);else if(fo)daFonte(geo,fo);else copia(geo,solido);
+  else if(m.userData.chioma)pesaCapelli(geo);else if(fo)daFonte(geo,fo);else copia(geo,m.userData.morbido?"morbido":solido);
   if(m.userData.gonna){m.castShadow=m.receiveShadow=true;return}
   const s=new T.SkinnedMesh(geo,m.material);s.frustumCulled=false;s.castShadow=true;s.receiveShadow=m!==corpo||true;s.renderOrder=m.renderOrder;s.userData={...m.userData};
   if(fo){const d=fo.morphTargetDictionary||{},mp=fo.geometry.morphAttributes.position||[];
@@ -176,7 +183,7 @@ function panno(T,R,m){
       const x=X[i],y=X[i+1],z=X[i+2],ax=E[0]*x+E[4]*y+E[8]*z+E[12]-c.A.x,ay=E[1]*x+E[5]*y+E[9]*z+E[13]-c.A.y,az=E[2]*x+E[6]*y+E[10]*z+E[14]-c.A.z,t=(ax*c.d.x+ay*c.d.y+az*c.d.z)/c.L;if(t<.03||t>=1)continue;
       const e=ax*c.u.x+ay*c.u.y+az*c.u.z,f=ax*c.w.x+ay*c.w.y+az*c.w.z,h=Math.hypot(e,f)||1e-5;if(h>.2)continue;
       const tt=t*NTB-.5,t0=Math.max(0,Math.floor(tt)),t1=Math.min(NTB-1,t0+1),q0=cl(tt-t0,0,1),g=Math.floor((Math.atan2(f,e)/(2*Math.PI)+1)*NAB)%NAB,ra=c.r[t0*NAB+g]*(1-q0)+c.r[t1*NAB+g]*q0;if(!ra)continue;
-      const m=ra+.009*lis(.03,.12,t);if(h<m){const k=(m-h)/h,px=(c.u.x*e+c.w.x*f)*k,py=(c.u.y*e+c.w.y*f)*k,pz=(c.u.z*e+c.w.z*f)*k;X[i]+=F[0]*px+F[4]*py+F[8]*pz;X[i+1]+=F[1]*px+F[5]*py+F[9]*pz;X[i+2]+=F[2]*px+F[6]*py+F[10]*pz}}
+      const m=ra+(.012+(R.g.userData.gambale||0))*lis(.03,.12,t);if(h<m){const k=(m-h)/h,px=(c.u.x*e+c.w.x*f)*k,py=(c.u.y*e+c.w.y*f)*k,pz=(c.u.z*e+c.w.z*f)*k;X[i]+=F[0]*px+F[4]*py+F[8]*pz;X[i+1]+=F[1]*px+F[5]*py+F[9]*pz;X[i+2]+=F[2]*px+F[6]*py+F[10]*pz}}
      if(posto){const x=X[i],z=X[i+2]-posto.z;if(X[i+1]<posto.y&&x*x+z*z<posto.r*posto.r)X[i+1]=posto.y}
      if(X[i+1]<.006)X[i+1]=.006}}}
   const p=at.array;for(let j=0;j<=ny;j++)for(let a=0;a<=nt;a++){const i=(j*nt+a%nt)*3,g=gi(j,a)*3;p[g]=X[i];p[g+1]=X[i+1];p[g+2]=X[i+2]}
@@ -331,7 +338,7 @@ function passo(R,A,dt,opz){
  mo.vz+=(-60*(mo.z+A.cur.br[2]*.6)-7*mo.vz+ax*1.2)*dt;mo.vx+=(-60*(mo.x+A.cur.br[0]*.6-cl(vz,-1,1)*.03)-7*mo.vx+az*.8)*dt;mo.z=cl(mo.z+mo.vz*dt,-.25,.25);mo.x=cl(mo.x+mo.vx*dt,-.25,.25);
  posa(R,A.cur);
  R.pal-=dt;if(R.pal<-.16)R.pal=1.6+Math.random()*3.6;
- const bl=R.pal<0?S(-R.pal/.16*Math.PI):0,g=opz.guarda||[0,0];R.sg[0]+=(cl(g[0],-1,1)-R.sg[0])*Math.min(1,dt*9);R.sg[1]+=(cl(g[1],-1,1)-R.sg[1])*Math.min(1,dt*9);
+ const bl=R.pal<0&&!opz.aperti?S(-R.pal/.16*Math.PI):0,g=opz.guarda||[0,0];R.sg[0]+=(cl(g[0],-1,1)-R.sg[0])*Math.min(1,dt*9);R.sg[1]+=(cl(g[1],-1,1)-R.sg[1])*Math.min(1,dt*9);
  R.batti(bl,R.sg)}
 // La stoffa si calcola dopo aver messo in scena il corpo
 function panni(R,dt,posto){if(!R.panni.length)return;R.g.updateMatrixWorld(true);R.panni.forEach(p=>p.passo(dt,posto))}
@@ -349,7 +356,7 @@ function riconosci(n){
  for(const [k,re] of PARTI)if(re.test(t)){const dito=/index|middle|ring|pinky|thumb/.test(k);return dito?(q?k+"_0"+q+"_"+l:null):q?null:k+"_"+l}
  return null}
 function adotta(T,gltf){
- const ogg=gltf.scene,g=new T.Group(),est=gltf.parser&&gltf.parser.json&&gltf.parser.json.extensions||{};if(est.VRM)ogg.rotation.y=Math.PI;
+ const ogg=gltf.scene,g=new T.Group(),est=gltf.parser&&gltf.parser.json&&gltf.parser.json.extensions||{};fisici(T,ogg);if(est.VRM)ogg.rotation.y=Math.PI;
  g.add(ogg);g.updateMatrixWorld(true);const trov=new Map(),conta={};let vert=0;
  ogg.traverse(b=>{if(b.isMesh){vert+=b.geometry.attributes.position.count;b.frustumCulled=false;b.castShadow=b.receiveShadow=true}
   if(b.isBone||b.type==="Object3D"&&b.children.length){const k=riconosci(b.name||"");if(!k||k!=="spine"&&k!=="neck"&&trov.has(k))return;
@@ -373,8 +380,27 @@ function adotta(T,gltf){
  R.batti=b=>pal.forEach(([m,i])=>i.forEach(k=>m.morphTargetInfluences[k]=b));
  return{R,g,vert,alta:bx.max.y,viso:rest[R.testa].y+.07*R.K,busto:rest[R.busto].y+.02,gambe:rest[R.lati[0].ga.b].y,clip:gltf.animations||[]}}
 
+// I materiali semplici dei file FBX diventano fisici, così prendono luci e riflessi della scena
+function fisici(T,ogg){ogg.traverse(b=>{if(!b.isMesh)return;if(!b.geometry.attributes.normal)b.geometry.computeVertexNormals();const f=m=>{if(!m||m.isMeshStandardMaterial||m.isShaderMaterial||m.isMeshBasicMaterial)return m;const n=new T.MeshStandardMaterial({map:m.map||null,color:m.color||new T.Color("#fff"),normalMap:m.normalMap||null,bumpMap:m.bumpMap||null,alphaMap:m.alphaMap||null,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest||(m.transparent?.05:0),side:T.DoubleSide,roughness:.62});n.name=m.name;return n};b.material=Array.isArray(b.material)?b.material.map(f):f(b.material)})}
+// Senza scheletro: si mette in scena com'è, all'altezza giusta
+function statua(T,gltf){
+ const ogg=gltf.scene,g=new T.Group();let vert=0;fisici(T,ogg);g.add(ogg);ogg.traverse(b=>{if(b.isMesh){vert+=b.geometry.attributes.position.count;b.frustumCulled=false;b.castShadow=b.receiveShadow=true}});if(!vert)throw new Error("il file non contiene forme");
+ g.updateMatrixWorld(true);const bx=new T.Box3().setFromObject(ogg,true),al=bx.max.y-bx.min.y;if(al<1.2||al>2.3)ogg.scale.multiplyScalar(1.7/al);g.updateMatrixWorld(true);bx.setFromObject(ogg,true);const c=bx.getCenter(new T.Vector3());ogg.position.x-=c.x;ogg.position.z-=c.z;ogg.position.y-=bx.min.y;const h=bx.max.y-bx.min.y;
+ return{R:null,g,vert,alta:h,viso:h*.92,busto:h*.72,gambe:h*.28,clip:gltf.animations||[]}}
+
 // ---------- Scenografie ----------
 function sfumo(T,col,w=4,h=512){const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),g=x.createLinearGradient(0,0,0,h);col.forEach((k,i)=>g.addColorStop(i/(col.length-1),k));x.fillStyle=g;x.fillRect(0,0,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+// Pubblico: sagome sedute in controluce, disegnate una per una
+function spettatrice(T,k){
+ const c=document.createElement("canvas");c.width=340;c.height=512;const x=c.getContext("2d");let s=k*97+13;const r=()=>(s=(s*16807)%2147483647)/2147483647;r();r();
+ const X=170+(r()-.5)*20,hy=120+r()*14,rx=37+r()*4,ry=49+r()*4,lun=k%3,sp=96+r()*18,sy=hy+104;
+ const corpo=new Path2D();corpo.moveTo(X-17,hy+36);corpo.bezierCurveTo(X-18,hy+76,X-30,sy-22,X-sp*.72,sy-6);corpo.bezierCurveTo(X-sp,sy+4,X-sp-8,sy+50,X-sp-14,sy+130);corpo.bezierCurveTo(X-sp-20,sy+210,X-sp+6,420,X-sp+10,512);corpo.lineTo(X+sp-10,512);corpo.bezierCurveTo(X+sp-6,420,X+sp+20,sy+210,X+sp+14,sy+130);corpo.bezierCurveTo(X+sp+8,sy+50,X+sp,sy+4,X+sp*.72,sy-6);corpo.bezierCurveTo(X+30,sy-22,X+18,hy+76,X+17,hy+36);corpo.closePath();
+ const testa=new Path2D();testa.ellipse(X,hy,rx,ry,0,0,7);const ch=new Path2D();if(lun===0){ch.moveTo(X-rx-9,hy+10);ch.bezierCurveTo(X-rx-20,hy-76,X+rx+20,hy-76,X+rx+9,hy+10);ch.bezierCurveTo(X+rx+24,hy+80,X+rx+20,sy+40,X+rx+6,sy+66);ch.lineTo(X-rx-6,sy+66);ch.bezierCurveTo(X-rx-20,sy+40,X-rx-24,hy+80,X-rx-9,hy+10)}else if(lun===1){ch.ellipse(X,hy-10,rx+8,ry+4,0,0,7);ch.ellipse(X+(r()<.5?-1:1)*8,hy-ry-12,21,18,0,0,7)}else{ch.moveTo(X-rx-12,hy+30);ch.bezierCurveTo(X-rx-24,hy-80,X+rx+24,hy-80,X+rx+12,hy+30);ch.quadraticCurveTo(X+rx+4,hy+52,X+rx-12,hy+48);ch.lineTo(X-rx+12,hy+48);ch.quadraticCurveTo(X-rx-4,hy+52,X-rx-12,hy+30)}
+ x.filter="blur(1.6px)";const g=x.createLinearGradient(0,60,0,512);g.addColorStop(0,"#57223f");g.addColorStop(.5,"#36142a");g.addColorStop(1,"#170811");x.fillStyle=g;[corpo,testa,ch].forEach(p=>x.fill(p));
+ // Filo di luce rosa sul bordo rivolto alla passerella
+ x.globalCompositeOperation="source-atop";x.filter="blur(5px)";x.lineWidth=16;const o=x.createLinearGradient(60,0,330,0);o.addColorStop(0,"#ff6fa8");o.addColorStop(.38,"#ff6fa800");x.strokeStyle=o;x.globalAlpha=.85;[corpo,testa,ch].forEach(p=>x.stroke(p));x.globalAlpha=1;
+ x.globalCompositeOperation="destination-in";x.filter="none";const f=x.createLinearGradient(0,360,0,512);f.addColorStop(0,"#000");f.addColorStop(1,"#0000");x.fillStyle=f;x.fillRect(0,0,340,512);
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function alone(T,col){const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,col);g.addColorStop(1,"#0000");x.fillStyle=g;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 function legno(T){const c=document.createElement("canvas");c.width=c.height=512;const x=c.getContext("2d");let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<8;i++)for(let j=0;j<3;j++){const l=24+r()*13;x.fillStyle="hsl("+(14+r()*8)+",42%,"+l+"%)";const y=(j*171+(i%2)*85)%512;x.fillRect(i*64,y,63,170);x.fillRect(i*64,y-512,63,170);x.strokeStyle="#0003";for(let k=0;k<5;k++){x.beginPath();const a=i*64+r()*62;x.moveTo(a,y);x.bezierCurveTo(a+6*r(),y+60,a-6*r(),y+110,a,y+170);x.stroke()}}
@@ -405,12 +431,17 @@ passerella:["Passerella",{cielo:["#0d060c","#2a0c1e","#0a0408"],amb:["#ffe6ef","
  const pav=new T.Mesh(new T.PlaneGeometry(24,24),new T.MeshStandardMaterial({color:"#120910",roughness:.6}));pav.rotation.x=-Math.PI/2;pav.position.y=-.24;s.add(pav);
  const pa=new T.Mesh(new T.BoxGeometry(1.8,.24,8.4),new T.MeshPhysicalMaterial({color:"#2a1a24",roughness:.16,clearcoat:1,clearcoatRoughness:.08}));pa.position.set(0,-.12,-1.6);pa.receiveShadow=true;s.add(pa);
  [-1,1].forEach(l=>{const st=new T.Mesh(new T.BoxGeometry(.035,.02,8.4),new T.MeshBasicMaterial({color:"#ff8fbb"}));st.position.set(l*.9,.0,-1.6);s.add(st)});
- const f=new T.Mesh(new T.PlaneGeometry(3.4,3.5),new T.MeshBasicMaterial({map:sfumo(T,["#ffb3cf","#e23f83","#5c0f33"])}));f.position.set(0,1.6,-5.7);s.add(f);
+ // Fondale: parete scura con lame di luce e un arco luminoso al centro
+ const wa=new T.Mesh(new T.PlaneGeometry(26,9),new T.MeshBasicMaterial({map:sfumo(T,["#12050c","#3a0d26","#1a0711"])}));wa.position.set(0,3.4,-6.4);s.add(wa);
+ const af=new T.Shape();af.moveTo(-1.6,-1.7);af.lineTo(-1.6,.9);af.absarc(0,.9,1.6,Math.PI,0,true);af.lineTo(1.6,-1.7);const ag=new T.ShapeGeometry(af,64),ap=ag.attributes.position,au=new Float32Array(ap.count*2);for(let i=0;i<ap.count;i++){au[i*2]=.5;au[i*2+1]=(ap.getY(i)+1.7)/4.2}ag.setAttribute("uv",new T.BufferAttribute(au,2));
+ const f=new T.Mesh(ag,new T.MeshBasicMaterial({map:sfumo(T,["#ffc6dc","#e8508f","#7a1645","#3a0a22"])}));f.position.set(0,1.6,-5.75);s.add(f);
+ const bor=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(af.getSpacedPoints(90).map(p=>new T.Vector3(p.x,p.y,0))),180,.018,8),new T.MeshBasicMaterial({color:"#ffe3ee"}));bor.position.set(0,1.6,-5.7);s.add(bor);
+ for(let i=0;i<7;i++)[-1,1].forEach(l=>{const h=4.6-i*.28,b=new T.Mesh(new T.PlaneGeometry(.05,h),new T.MeshBasicMaterial({color:new T.Color("#ff6fa6").multiplyScalar(.95-i*.11)}));b.position.set(l*(2.35+i*.72),h/2-.2,-6.2);s.add(b)});
  const te=document.createElement("canvas");te.width=1024;te.height=256;const x=te.getContext("2d");x.font="190px Didot,Georgia,serif";x.textAlign="center";x.fillStyle="#fff5f8";x.fillText("Hariel",512,185);const tx=new T.CanvasTexture(te);tx.colorSpace=T.SRGBColorSpace;
- const sc=new T.Mesh(new T.PlaneGeometry(3,.75),new T.MeshBasicMaterial({map:tx,transparent:true}));sc.position.set(0,2.72,-5.68);s.add(sc);
+ const sc=new T.Mesh(new T.PlaneGeometry(3,.75),new T.MeshBasicMaterial({map:tx,transparent:true}));sc.position.set(0,3.05,-5.66);s.add(sc);
  // Pubblico in ombra e flash
- const om=new T.MeshStandardMaterial({color:"#1d0f18",roughness:1}),ge=new T.SphereGeometry(.12,16,12),co=new T.CapsuleGeometry(.17,.34,6,12);
- for(let i=0;i<8;i++)[-1,1].forEach(l=>{const z=1.5-i*.72,k=l*(1.42+(i%2)*.1);const a=new T.Mesh(ge,om),b=new T.Mesh(co,om);a.position.set(k,.72,z);b.position.set(k,.32,z);s.add(a,b)});
+ const sag=[0,1,2,3,4,5].map(k=>spettatrice(T,k));
+ for(let r=0;r<2;r++)for(let i=0;i<9;i++)[-1,1].forEach(l=>{const z=1.7-i*.62-r*.3,x=l*(1.5+r*.62+((i*7+r*3)%3)*.05),q=new T.Sprite(new T.SpriteMaterial({map:sag[(i*5+r*2+(l>0?3:0))%6],transparent:true,depthWrite:false,color:new T.Color(r?"#8a8a8a":"#ffffff")}));q.scale.set(l*.74,1.12,1);q.position.set(x,.36+r*.12+((i*3)%4)*.015,z);q.renderOrder=Math.round((z+9)*10);s.add(q)});
  const fl=[...Array(6)].map((_,i)=>{const a=new T.Sprite(new T.SpriteMaterial({map:alone(T,"#ffffff"),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));a.position.set((i%2?1:-1)*(1.4+Math.random()*.3),.8,1.4-i*.9);a.scale.setScalar(.8);s.add(a);return a});
  return{anima(t,dt){fl.forEach(a=>{a.material.opacity*=Math.exp(-dt*11);if(Math.random()<dt*.35)a.material.opacity=1})}}}],
 teatro:["Teatro",{cielo:["#16040b","#380a1b","#120309"],amb:["#ffe6d8","#5a1a30",.6],luce:["#fff0d8",3.6],contro:["#ff5f8f",2],env:["#ffe0b8","#380a1b"],nebbia:["#14040a",5,14],polvere:"#ffdca8"},(T,s)=>{
@@ -453,5 +484,5 @@ function scenario(T,scena,r,nome){
  return{pouf,cus,luce:k,anima(t,dt){if(parti)parti(t,dt);if(x.anima)x.anima(t,dt)},
   via(){scena.remove(s);s.traverse(z=>{if(z.geometry)z.geometry.dispose();if(z.material){if(z.material.map)z.material.map.dispose();z.material.dispose()}if(z.shadow&&z.shadow.map)z.shadow.map.dispose()});ci.dispose();en.dispose();pm.dispose()}}}
 
-window.MOVIMENTO={rig,attore,passo,posa,panni,adotta,scenario,POSE:[["ferma","Manichino"],...Object.entries(POSE).map(([k,x])=>[k,x.n]),["passerella","Passerella"]],SCENE:Object.entries(SCENE).map(([k,x])=>[k,x[0]]),info:POSE};
+window.MOVIMENTO={rig,attore,passo,posa,panni,adotta,statua,scenario,POSE:[["ferma","Manichino"],...Object.entries(POSE).map(([k,x])=>[k,x.n]),["passerella","Passerella"]],SCENE:Object.entries(SCENE).map(([k,x])=>[k,x[0]]),info:POSE};
 })();

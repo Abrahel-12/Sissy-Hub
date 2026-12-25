@@ -78,6 +78,7 @@ function viso(T,S,opz){
  t.strokeStyle=c2;for(let i=0;i<7;i++){t.globalAlpha=op*.17;t.lineWidth=.0009*(i+1);t.stroke(lab.linea)}
  al(t,op*.55,()=>{sf(t,0,-.0475,.0125,.0036,c3);due(s=>sf(t,s*.0062,-.0352,.006,.0021,c3,s*-.25))});al(t,op*.4,()=>due(s=>sf(t,s*.0205,-.0412,.005,.006,c2)));
  for(let i=0;i<260;i++){const x=-.0215+R()*.043,su=R()<.42;t.globalAlpha=.07+R()*.12;t.strokeStyle=R()<.5?c2:c3;t.lineWidth=.0001+R()*.0002;t.beginPath();t.moveTo(x,su?-.032:-.0418);t.lineTo(x*(su?1:.88),su?-.0405:-.0525);t.stroke()}
+ if(opz.labbraImg){const im=opz.labbraImg,w=.0465,h=.0225,k=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;t.globalAlpha=.94;t.save();t.translate(0,-.042);t.scale(1,-1);t.drawImage(im,-iw/2,-ih/2,iw,ih);t.restore();t.globalAlpha=.35;t.strokeStyle="#3a0a14";t.lineWidth=.0007;t.stroke(lab.linea)}
  t.restore();t.globalAlpha=1;
  const tx=(c,srgb)=>{const x=new T.CanvasTexture(c);if(srgb)x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;x.generateMipmaps=true;x.minFilter=T.LinearMipmapLinearFilter;return x};
  return{trucco:tx(ct,true),rilievo:tx(cr),tono:tx(cb)}}
@@ -100,19 +101,24 @@ function grana(){
 function tinteLabbra(col,gloss){return[col,scala(col,.52),scala(col,1.45),gloss?.62:.86]}
 
 // Shader della pelle: diffusione rossa ai bordi dell'ombra, pori in rilievo, doppio riflesso
-function pelle(T,mat0,tinta,V,chioma){
- const m=new T.MeshPhysicalMaterial({map:mat0.map,color:new T.Color(tinta).multiplyScalar(1.17),roughness:.5,metalness:0,normalMap:mat0.normalMap||null,clearcoat:.12,clearcoatRoughness:.38,specularIntensity:.72,sheen:.22,sheenRoughness:.45,sheenColor:new T.Color("#ffb9a0"),ior:1.42});
+function pelle(T,mat0,tinta,V,chioma,mia){
+ const m=new T.MeshPhysicalMaterial({map:mia?mia.t:mat0.map,color:new T.Color(tinta).multiplyScalar(1.17),roughness:.5,metalness:0,normalMap:mat0.normalMap||null,clearcoat:.12,clearcoatRoughness:.38,specularIntensity:.72,sheen:.22,sheenRoughness:.45,sheenColor:new T.Color("#ffb9a0"),ior:1.42});
  if(m.normalMap)m.normalScale.set(.35,.35);m.name="Skin";
  if(!granaT){granaT=new T.CanvasTexture(grana());granaT.wrapS=granaT.wrapT=T.RepeatWrapping;granaT.anisotropy=8}const gr=granaT;
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{uGr:{value:gr},uTr:{value:V.trucco},uRi:{value:V.rilievo},uTo:{value:V.tono},uCh:{value:new T.Color(chioma||"#3a2418").multiplyScalar(.42)}});
   s.vertexShader="attribute vec3 aViso;attribute float aCute;varying float vCute;varying vec3 vViso;varying vec2 vPel;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvViso=aViso;vPel=uv;vCute=aCute;");
-  s.fragmentShader="varying vec3 vViso;varying float vCute;uniform vec3 uCh;varying vec2 vPel;uniform sampler2D uGr,uTr,uRi,uTo;float gLiscio;\nfloat alto(vec2 p,vec2 q){return texture2D(uGr,p*46.).r*.00042+(texture2D(uRi,q).r-.5)*.00105*vViso.z;}\n"+s.fragmentShader
+  s.fragmentShader="varying vec3 vViso;varying float vCute;uniform vec3 uCh;varying vec2 vPel;uniform sampler2D uGr,uTr,uRi,uTo;float gLiscio;\nfloat alto(vec2 p,vec2 q){return texture2D(uGr,p*46.).r*.0003+(texture2D(uRi,q).r-.5)*.0007*vViso.z;}\n"+s.fragmentShader
    .replace("#include <map_fragment>",`#include <map_fragment>
  { vec3 to=texture2D(uTo,vViso.xy).rgb*2.;float g=dot(diffuseColor.rgb,vec3(.33));
    // Il viso di partenza è troppo sbiancato: si riporta al tono del corpo
-   diffuseColor.rgb=diffuse*mix(vec3(.72,.7,.69),sampledDiffuseColor.rgb*.94,.42);
-   diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*mix(vec3(.74),sampledDiffuseColor.rgb*.8,.42)*to,vViso.z);
+   diffuseColor.rgb=diffuse*mix(vec3(.8,.735,.7),sampledDiffuseColor.rgb*.94,.42);
+#ifdef MIA
+ vec3 miaC=texture2D(map,vPel*MIA).rgb;diffuseColor.rgb=miaC;
+#endif
+#ifndef MIA
+   diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*mix(vec3(.81,.755,.725),sampledDiffuseColor.rgb*.8,.42)*to,vViso.z);
+#endif
    diffuseColor.rgb*=.93+.14*texture2D(uGr,vPel*5.3).r;
    vec4 tr=texture2D(uTr,vViso.xy);diffuseColor.rgb=mix(diffuseColor.rgb,tr.rgb,tr.a*vViso.z*step(.001,vViso.z));
    diffuseColor.rgb=mix(diffuseColor.rgb,uCh*(.7+.6*texture2D(uGr,vPel*14.).r),smoothstep(.1,.9,vCute+.5*(texture2D(uGr,vPel*21.).r-.5))*.94*step(.01,vCute)); }`)
@@ -124,7 +130,7 @@ function pelle(T,mat0,tinta,V,chioma){
  vec3 nLiscia=normalize(mix(geometryNormal,normalize(vNormal)*(gl_FrontFacing?1.:-1.),.6));float nl=dot(nLiscia,directLight.direction);
  vec3 wr=vec3(.44,.17,.09);vec3 sss=pow(clamp((vec3(nl)+wr)/(1.+wr),0.,1.),vec3(1.25))/(1.+wr*.45);
  reflectedLight.directDiffuse+=sss*directLight.color*BRDF_Lambert(material.diffuseColor);`))};
- m.customProgramCacheKey=()=>"pelle4";return m}
+ if(mia)m.defines={...m.defines,MIA:(mia.motivo?mia.rip/10:1).toFixed(4)};m.customProgramCacheKey=()=>"pelle5"+(mia?1:0);return m}
 
 // Coordinate del viso per ogni vertice, calcolate sulla forma neutra: restano giuste anche se cambi i lineamenti
 function attributiViso(T,geo,F){
@@ -169,12 +175,12 @@ const KK=`
  vec3 sp=vec3(.115)*pow(sqrt(max(0.,1.-h1*h1)),150.)+material.diffuseColor*1.25*pow(sqrt(max(0.,1.-h2*h2)),34.);
  reflectedLight.directDiffuse+=directLight.color*om*(.35+.65*sl)*BRDF_Lambert(material.diffuseColor);
  reflectedLight.directSpecular+=directLight.color*om*sp*(.35+.65*vLun);`;
-function luceCapelli(T,s){s.fragmentShader=s.fragmentShader.replace("#include <lights_physical_pars_fragment>",T.ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",KK).replace("reflectedLight.directSpecular += irradiance * BRDF_GGX_Multiscatter( directLight.direction, geometryViewDir, geometryNormal, material );","").replace("reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );",""))}
-function capelliBase(T,m0,col){
- const m=new T.MeshStandardMaterial({map:m0.map,color:new T.Color(col).multiplyScalar(1.15),roughness:.62,metalness:0,side:T.DoubleSide,alphaTest:.32,envMapIntensity:.3});m.alphaToCoverage=true;
- m.onBeforeCompile=s=>{s.vertexShader="varying float vLun,vCas;varying vec3 vTan;\nattribute vec3 aFilo;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=uv.y;vCas=fract(sin(floor(uv.x*170.)*12.9)*43758.5)-.5;{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f+vec3(0.,1e-5,0.));}");
-  s.fragmentShader="varying float vLun,vCas;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=.34+.3*smoothstep(0.,.35,vLun);");luceCapelli(T,s)};
- m.customProgramCacheKey=()=>"cap2";return m}
+function luceCapelli(T,s,f=1){s.fragmentShader=s.fragmentShader.replace("#include <lights_physical_pars_fragment>",T.ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",KK.replace("directSpecular+=","directSpecular+="+f.toFixed(2)+"*")).replace("reflectedLight.directSpecular += irradiance * BRDF_GGX_Multiscatter( directLight.direction, geometryViewDir, geometryNormal, material );","").replace("reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );",""))}
+function capelliBase(T,m0,col,mia){
+ const m=new T.MeshStandardMaterial({map:m0.map,color:new T.Color(col).multiplyScalar(1.15),roughness:.62,metalness:0,side:T.DoubleSide,alphaTest:.62,envMapIntensity:.3});
+ m.onBeforeCompile=s=>{if(mia)s.uniforms.uMia={value:mia};s.vertexShader="varying float vLun,vCas;varying vec3 vTan;\nattribute vec3 aFilo;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=uv.y;vCas=fract(sin(floor(uv.x*170.)*12.9)*43758.5)-.5;{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f+vec3(0.,1e-5,0.));}");
+  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=.34+.3*smoothstep(0.,.35,vLun);");luceCapelli(T,s,.18)};
+ m.customProgramCacheKey=()=>"cap3"+(mia?1:0);return m}
 // Direzione delle ciocche sulla rete: verso le punte, dalla mappa
 function direzione(T,geo){
  const P=geo.attributes.position,U=geo.attributes.uv,n=P.count,a=new Float32Array(n*3),I=geo.index.array;
@@ -203,26 +209,29 @@ function fili(T,geo,mat,col,quanti,seme=3){
   // Percorso lisciato e ricampionato a passo costante
   const X=c.map(g=>[p[g*3],p[g*3+1],p[g*3+2]]);for(let s=0;s<3;s++)for(let i=1;i<X.length-1;i++)for(let z=0;z<3;z++)X[i][z]=(X[i-1][z]+2*X[i][z]+X[i+1][z])/4;
   const L=[0];for(let i=1;i<X.length;i++)L.push(L[i-1]+Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1],X[i][2]-X[i-1][2]));const tot=L[L.length-1];if(tot<.05)continue;
-  const fin=tot*(.8+R()*.2),fuori=.0005+R()*R()*.0055,lat=(R()-.5)*.009,on=(R()-.5)*.0046,fr=5+R()*9,fa=R()*6.28,larg=.00017+R()*.0002,cs=R()-.5,base=pos.length/3,pt=[];let h=0;
-  for(let s=0;s<=SEG;s++){const f=s/SEG,l=fin*f;while(h<L.length-2&&L[h+1]<l)h++;const m=cl((l-L[h])/((L[h+1]-L[h])||1),0,1),g=c[h],b=c[h+1],nx=q[g*3]*(1-m)+q[b*3]*m,ny=q[g*3+1]*(1-m)+q[b*3+1]*m,nz=q[g*3+2]*(1-m)+q[b*3+2]*m,ex=d[g*3],ey=d[g*3+1],ez=d[g*3+2],lx=ny*ez-nz*ey,ly=nz*ex-nx*ez,lz=nx*ey-ny*ex,a=.0014+.0034*(1-lis(.12,.4,f))+.0035*lis(alto0+.05,alto0+.11,p[g*3+1])+fuori*lis(0,.25,f)+on*Math.sin(f*fr+fa)*f*.6,o=lat*(.35+.65*lis(0,.2,f))+on*Math.cos(f*fr*.7+fa)*f;
+  const fin=tot*(.8+R()*.2),fuori=.0004+Math.pow(R(),4)*.0042,lat=(R()-.5)*.009,on=(R()-.5)*.0046,fr=5+R()*9,fa=R()*6.28,larg=.00017+R()*.0002,cs=R()-.5,base=pos.length/3,pt=[];let h=0;
+  for(let s=0;s<=SEG;s++){const f=s/SEG,l=fin*f;while(h<L.length-2&&L[h+1]<l)h++;const m=cl((l-L[h])/((L[h+1]-L[h])||1),0,1),g=c[h],b=c[h+1],nx=q[g*3]*(1-m)+q[b*3]*m,ny=q[g*3+1]*(1-m)+q[b*3+1]*m,nz=q[g*3+2]*(1-m)+q[b*3+2]*m,ex=d[g*3],ey=d[g*3+1],ez=d[g*3+2],lx=ny*ez-nz*ey,ly=nz*ex-nx*ez,lz=nx*ey-ny*ex,a=.0012+.0016*(1-lis(.12,.4,f))+.0016*lis(alto0+.05,alto0+.11,p[g*3+1])+fuori*lis(0,.25,f)+on*Math.sin(f*fr+fa)*f*.6,o=lat*(.35+.65*lis(0,.2,f))+on*Math.cos(f*fr*.7+fa)*f;
    pt.push([X[h][0]*(1-m)+X[h+1][0]*m+nx*a+lx*o,X[h][1]*(1-m)+X[h+1][1]*m+ny*a+ly*o,X[h][2]*(1-m)+X[h+1][2]*m+nz*a+lz*o,nx,ny,nz,pr[g],f])}
   for(let s=0;s<2;s++)for(let i=1;i<SEG;i++)for(let z=0;z<3;z++)pt[i][z]=(pt[i-1][z]+2*pt[i][z]+pt[i+1][z])/4;
   pt.forEach((x,s)=>{const A=pt[Math.max(0,s-1)],B=pt[Math.min(SEG,s+1)],t=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...t)||1;for(const lt of[-1,1]){pos.push(x[0],x[1],x[2]);tan.push(t[0]/l,t[1]/l,t[2]/l);nor.push(x[3],x[4],x[5]);inf.push(lt*larg*(1-.75*lis(.6,1,s/SEG)),x[7],cs);if(J)for(let z=0;z<4;z++){ji.push(J.getComponent(x[6],z));jw.push(W.getComponent(x[6],z))}}
    if(s<SEG){const z=base+s*2;ind.push(z,z+1,z+2,z+2,z+1,z+3)}});fatti++}
  const g=new T.BufferGeometry(),f=(k,a,s)=>g.setAttribute(k,new T.Float32BufferAttribute(a,s));f("position",pos,3);f("aFilo",tan,3);f("normal",nor,3);f("aInf",inf,3);if(J){g.setAttribute("skinIndex",new T.Uint16BufferAttribute(ji,4));f("skinWeight",jw,4)}g.setIndex(ind);
  return[g]}
-function filoMat(T,col){
- const m=new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(1.05),roughness:.6,side:T.DoubleSide,envMapIntensity:.3});m.alphaToCoverage=true;const px={value:.0005};m.userData.px=px;
- m.onBeforeCompile=s=>{s.uniforms.uPx=px;s.vertexShader="uniform float uPx;attribute vec3 aFilo,aInf;varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=aInf.y;vCas=aInf.z;vBor=sign(aInf.x);{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f);}")
-   .replace("#include <project_vertex>","#include <project_vertex>\n{vec3 la=normalize(cross(vTan,normalize(mvPosition.xyz)));float mi=-mvPosition.z*uPx;vPieno=clamp(abs(aInf.x)/mi*1.6,.22,1.);mvPosition.xyz+=la*sign(aInf.x)*max(abs(aInf.x),mi);gl_Position=projectionMatrix*mvPosition;}");
-  s.fragmentShader="varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","diffuseColor.rgb*=(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8);diffuseColor.a*=(1.-smoothstep(.5,1.,abs(vBor)))*vPieno;").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
+function filoMat(T,col,mia){
+ const m=new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(1.05),roughness:.6,side:T.DoubleSide,envMapIntensity:.3});const px={value:.0005};m.userData.px=px;
+ m.onBeforeCompile=s=>{s.uniforms.uPx=px;if(mia)s.uniforms.uMia={value:mia};s.vertexShader="uniform float uPx;attribute vec3 aFilo,aInf;varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=aInf.y;vCas=aInf.z;vBor=sign(aInf.x);{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f);}")
+   .replace("#include <project_vertex>","#include <project_vertex>\n{vec3 la=normalize(cross(vTan,normalize(mvPosition.xyz)));float mi=-mvPosition.z*uPx;vPieno=clamp(abs(aInf.x)/mi*1.7,.1,1.);mvPosition.xyz+=la*sign(aInf.x)*(fract(aInf.z*91.7+.5)<=vPieno?max(abs(aInf.x),mi):0.);gl_Position=projectionMatrix*mvPosition;}");
+  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*7.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8);").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
   s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>","float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;");luceCapelli(T,s)};
- m.customProgramCacheKey=()=>"filo3";return m}
+ m.customProgramCacheKey=()=>"filo4"+(mia?1:0);return m}
 
 // Occhi umidi e profondi
-function occhi(T,mat,irs){
+// Iride tua: l'immagine si stende sul disco, un occhio alla volta
+function uvIride(T,g){const p=g.attributes.position,b=[[9,-9,9,-9],[9,-9,9,-9]];for(let i=0;i<p.count;i++){const q=b[p.getX(i)>0?0:1],x=p.getX(i),y=p.getY(i);q[0]=Math.min(q[0],x);q[1]=Math.max(q[1],x);q[2]=Math.min(q[2],y);q[3]=Math.max(q[3],y)}const u=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const q=b[p.getX(i)>0?0:1];u[i*2]=(p.getX(i)-q[0])/(q[1]-q[0]);u[i*2+1]=(p.getY(i)-q[2])/(q[3]-q[2])}g.setAttribute("uv",new T.BufferAttribute(u,2))}
+function occhi(T,mat,irs,mia){
  const n=(mat.name||"").toLowerCase();
- if(n==="iris"){mat.color.set(irs||"#7b5a3a").multiplyScalar(1.5);mat.roughness=.25}
+ if(n==="iris"&&mia){mat.map=mia;mat.color.set("#ffffff");mat.roughness=.25;mat.needsUpdate=true}
+ else if(n==="iris"){mat.color.set(irs||"#7b5a3a").multiplyScalar(1.5);mat.roughness=.25}
  else if(n==="eye"){mat.color.set("#efe6e2").multiplyScalar(1.45);mat.roughness=.3}
  else if(n==="cornea"){const m=new T.MeshPhysicalMaterial({color:"#000000",transparent:true,blending:T.AdditiveBlending,roughness:.07,metalness:0,clearcoat:1,clearcoatRoughness:.09,envMapIntensity:2.2,depthWrite:false});m.name=mat.name;return m}
  else if(n==="eyelash"){mat.color.set("#0d0808");mat.alphaTest=.04;mat.transparent=true;mat.depthWrite=false;mat.side=T.DoubleSide}
@@ -237,8 +246,10 @@ async function effetti(T,v="three@0.180.0"){
  return null}
 function catena(T,E,r,scena,camera){
  const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}),c=new E.EffectComposer(r,rt),bl=new E.UnrealBloomPass(new T.Vector2(4,4),.16,.55,.86);
+ // Un solo pixel non valido, nel bagliore, annerirebbe tutta l'immagine: si ripulisce prima
+ const hp=bl.materialHighPassFilter;if(hp)hp.fragmentShader=hp.fragmentShader.replace("vec4 texel = texture2D( tDiffuse, vUv );","vec4 texel = texture2D( tDiffuse, vUv );if(!(texel.r>=0.&&texel.g>=0.&&texel.b>=0.))texel=vec4(0.,0.,0.,1.);texel.rgb=min(texel.rgb,vec3(6.));");
  c.addPass(new E.RenderPass(scena,camera));c.addPass(bl);c.addPass(new E.OutputPass());
  return{misura(w,h,p){c.setPixelRatio(p);c.setSize(w,h)},disegna(){c.render()},via(){c.passes.forEach(p=>p.dispose&&p.dispose());rt.dispose();c.dispose()}}}
 
-window.MATERIA={LIV,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
+window.MATERIA={LIV,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
 })();
