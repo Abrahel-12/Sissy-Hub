@@ -367,7 +367,9 @@ function costruisci(gruppo,te,capelli){
  const fuoriB=i=>(.45-braccio(i))*.25;
  // Zone del corpo: valori positivi dentro il capo
  // Sul fianco resta sempre una fascia: prima il taglio della gamba superava la vita e lì il capo si apriva
- const slip=(alto,sgambo)=>(i,x,y)=>[Math.min(alto-y,fuoriB(i)),y-Math.min(yCav-.024+sgambo*Math.max(0,x-.012),alto-(sgambo>1.5?.016:.03))];
+ // Cavallo: la pelle qui scende più in basso della riga della gamba, quindi il tassello si misura in larghezza
+ const cavallo=(x,y,sg)=>Math.max(y-(yCav-.03+sg*Math.max(0,x-.012)),Math.min((sg>1.5?.019:.0215)-.12*Math.max(0,yCav-.03-y)-x,y-(yCav-.07)));
+ const slip=(alto,sgambo)=>(i,x,y)=>[Math.min(alto-y,fuoriB(i)),Math.max(cavallo(x,y,sgambo),y-(alto-(sgambo>1.5?.016:.03)))];
  const fascia=(giu,su)=>(i,x,y)=>Math.min(su-y,y-giu,fuoriB(i));
  const lato3=z=>liscia(cz-.03,cz+.05,z);
  const coppe=(i,x,y,z)=>{const k=lato3(z);return[Math.min(yB-.035+(.08+.03*cam(x-xB,.05))*k-y,fuoriB(i)),y-(yB-.075)]};
@@ -426,7 +428,7 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
   const m=I.n,f=I.k[0];
   if(/Babydoll|Sottoveste/.test(m)){veste(slip(yA+.03,1.1),.002,I);veste(bustoFn(yA+.06,yB+.05),.005,I);const g=gonna(I,yVita,orloMini,{flare:1.1,pieghe:.03,off:.01});g.material.transparent=true;g.material.opacity=.66;spalline(I,yB+.05,.005)}
   else if(/Corsetto/.test(m)){veste(bustoFn(yA+.075,yB+.045),.006,I);veste(slip(yA+.02,1.2),.002,I);const b=new T.MeshStandardMaterial({color:"#f7e9ee"});for(let k=0;k<6;k++){const y=yVita-.03+k*(yB-yVita)/7;filo([sulla(-.016,y,true,.009),sulla(.016,y+.018,true,.009)],.0014,b);filo([sulla(.016,y,true,.009),sulla(-.016,y+.018,true,.009)],.0014,b)}}
-  else if(/Body|intero/.test(m)||f==="body"){veste((i,x,y,z)=>Math.min(yB-.02+(.065+.03*cam(x-xB,.05))*lato3(z)-y,y-(yCav-.024+1.25*Math.max(0,x-.012)),fuoriB(i)),.0025,I);if(!/senza spalline/.test(m))spalline(I,yB+.05,.003)}
+  else if(/Body|intero/.test(m)||f==="body"){veste((i,x,y,z)=>Math.min(yB-.02+(.065+.03*cam(x-xB,.05))*lato3(z)-y,cavallo(x,y,1.25),fuoriB(i)),.0025,I);if(!/senza spalline/.test(m))spalline(I,yB+.05,.003)}
   else{
    if(haSotto)veste(slip(/Reggicalze/.test(m)?yA+.02:yA+.03,/Perizoma/.test(m)?1.6:1.15),.0022,I);
    if(haSopra){veste(coppe,.003,I);if(!/senza spalline/.test(m))spalline(I,yB+.055,.003)}
@@ -448,7 +450,7 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
  if(O){
   const m=O.n,f=O.k[0],alto=["camicia","maglia","tee"].includes(f)&&!/senza spalline|spalle scoperte/.test(m),giu=/Body/.test(m)?0:/Crop/.test(m)||f==="bardot"?yB-.115:yA+.085;
   if(alto){veste((i,x,y)=>Math.min(yMag-y,y-giu,spallaCopre(i)),.008,O);veste(manica(f==="tee"?.3:.95),.008,O)}
-  else if(!giu){veste((i,x,y,z)=>Math.min(yB+.05*lato3(z)-y,y-(yCav-.024+1.1*Math.max(0,x-.012)),fuoriB(i)),.004,O);chiudi(O,yB+.05,.004)}
+  else if(!giu){veste((i,x,y,z)=>Math.min(yB+.05*lato3(z)-y,cavallo(x,y,1.1),fuoriB(i)),.004,O);chiudi(O,yB+.05,.004)}
   else{veste(bustoFn(giu,yB+.05),f==="corset"?.007:.0045,O);chiudi(O,yB+.05,.0045)}}
  const A=V.abito;
  if(A){
