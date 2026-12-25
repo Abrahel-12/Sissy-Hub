@@ -80,7 +80,7 @@ function forata(T,k,fa,rip,forza){
   normalMap:tieni(T,"f-"+k,()=>{const s=una(),[o,g]=grigio(s.width,30);g.drawImage(s,0,0);return normali(o,forza)},{ripeti:rip})}}
 
 function tipo(it){
- const n=it.n.toLowerCase(),f=it.k[2]||"-",c=it.c;
+ const n=it.n.toLowerCase(),f=it.k[2]||"-",c=it.c;if(it.tf)return it.tf;
  if(f==="r"||/a rete/.test(n))return"rete";if(f==="z"||/pizzo|sangallo/.test(n))return"pizzo";
  if(f==="l"||/paillettes|glitter|strass|luccic|lurex/.test(n))return/paillett|disco|sera|scintill|cristall|carpet/.test(n)&&c!=="Calze"&&c!=="Scarpe"?"paillettes":"glitter";
  if(/tulle|tut[uù]|velat|trasparen|chiffon|organza/.test(n)&&c!=="Calze")return"tulle";

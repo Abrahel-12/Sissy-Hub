@@ -39,7 +39,7 @@ function viso(T,S,opz){
  luce(0,.0,.007,.026,.32);luce(0,-.009,.008,.008,.35);luce(0,.048,.032,.018,.22);luce(0,-.066,.011,.008,.22);due(s=>luce(s*.043,.002,.018,.009,.34));
  // Labbra: solchi verticali e superficie più liscia
  r.save();r.clip(lab.tutto);r.fillStyle="rgb(134,"+(opz.gloss?26:74)+",0)";r.fillRect(-.03,-.06,.06,.035);
- for(let i=0;i<420;i++){const x=-.0225+R()*.045,su=R()<.45,y0=su?-.0315:-.0415,y1=su?-.0405:-.053;r.lineWidth=.00006+R()*.00019;r.strokeStyle=R()<.62?"rgba(66,96,0,"+(.18+R()*.32)+")":"rgba(182,60,0,.24)";r.beginPath();r.moveTo(x*.97,y0);r.quadraticCurveTo(x*1.02+(R()-.5)*.0009,(y0+y1)/2,x*(su?1:.86),y1);r.stroke()}r.restore();
+ for(let i=0,M=S>4096?1900:S>2048?1200:700;i<M;i++){const x=-.0225+R()*.045,su=R()<.45,y0=su?-.0315:-.0415,y1=su?-.0405:-.053;r.lineWidth=.00004+R()*R()*.0002;r.strokeStyle=R()<.62?"rgba(52,104,0,"+(.12+R()*.3)+")":"rgba(190,56,0,.2)";r.beginPath();r.moveTo(x*.97,y0);r.quadraticCurveTo(x*1.02+(R()-.5)*.0009,(y0+y1)/2,x*(su?1:.86),y1);r.stroke()}r.restore();
  // Piega delle palpebre
  due(s=>{r.strokeStyle="rgba(70,140,0,.5)";r.lineWidth=.0006;r.beginPath();r.moveTo(s*.0165,.0235);r.bezierCurveTo(s*.022,.0302,s*.036,.0312,s*.047,.0238);r.stroke()});
 
@@ -77,7 +77,8 @@ function viso(T,S,opz){
  t.save();t.clip(lab.tutto);t.globalAlpha=op*.8;
  t.strokeStyle=c2;for(let i=0;i<7;i++){t.globalAlpha=op*.17;t.lineWidth=.0009*(i+1);t.stroke(lab.linea)}
  al(t,op*.55,()=>{sf(t,0,-.0475,.0125,.0036,c3);due(s=>sf(t,s*.0062,-.0352,.006,.0021,c3,s*-.25))});al(t,op*.4,()=>due(s=>sf(t,s*.0205,-.0412,.005,.006,c2)));
- for(let i=0;i<260;i++){const x=-.0215+R()*.043,su=R()<.42;t.globalAlpha=.07+R()*.12;t.strokeStyle=R()<.5?c2:c3;t.lineWidth=.0001+R()*.0002;t.beginPath();t.moveTo(x,su?-.032:-.0418);t.lineTo(x*(su?1:.88),su?-.0405:-.0525);t.stroke()}
+ for(let i=0;i<380;i++){const x=-.0225+R()*.045,y=-.0535+R()*.023;al(t,.05+R()*.09,()=>sf(t,x,y,.0008+R()*.0024,.0006+R()*.0014,R()<.55?c2:c3,R()*3))}
+ for(let i=0,M=S>4096?4200:S>2048?2600:1500;i<M;i++){const x=-.0222+R()*.0444,su=R()<.42,cu=(R()-.5)*.0014,l=.35+R()*.65,y0=su?-.0315:-.0412,y1=su?-.0407:-.0528,a=y0+(y1-y0)*R()*(1-l),b=a+(y1-y0)*l;t.globalAlpha=.05+R()*.17;t.strokeStyle=R()<.68?c2:c3;t.lineWidth=.000025+R()*R()*.00013;t.beginPath();t.moveTo(x*(su?.97:1),a);t.quadraticCurveTo(x*(su?1:.95)+cu,(a+b)/2,x*(su?1.01:.87),b);t.stroke()}
  if(opz.labbraImg){const im=opz.labbraImg,w=.0465,h=.0225,k=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;t.globalAlpha=.94;t.save();t.translate(0,-.042);t.scale(1,-1);t.drawImage(im,-iw/2,-ih/2,iw,ih);t.restore();t.globalAlpha=.35;t.strokeStyle="#3a0a14";t.lineWidth=.0007;t.stroke(lab.linea)}
  t.restore();t.globalAlpha=1;
  const tx=(c,srgb)=>{const x=new T.CanvasTexture(c);if(srgb)x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;x.generateMipmaps=true;x.minFilter=T.LinearMipmapLinearFilter;return x};
@@ -259,7 +260,7 @@ function filoMat(T,col,mia){
  const m=new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(1.05),roughness:.6,side:T.DoubleSide,envMapIntensity:.3});const px={value:.0005};m.userData.px=px;
  m.onBeforeCompile=s=>{s.uniforms.uPx=px;if(mia)s.uniforms.uMia={value:mia};s.vertexShader="uniform float uPx;attribute vec3 aFilo,aInf;varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=aInf.y;vCas=aInf.z;vBor=sign(aInf.x);{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f);}")
    .replace("#include <project_vertex>","#include <project_vertex>\n{vec3 la=normalize(cross(vTan,normalize(mvPosition.xyz)));float mi=-mvPosition.z*uPx;vPieno=clamp(abs(aInf.x)/mi*1.7,.1,1.);mvPosition.xyz+=la*sign(aInf.x)*(fract(aInf.z*91.7+.5)<=vPieno?max(abs(aInf.x),mi):0.);gl_Position=projectionMatrix*mvPosition;}");
-  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*7.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8);").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
+  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*97.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*="+(mia?".94+.2*vCas":"(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8)")+";").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
   s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>","float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;");luceCapelli(T,s)};
  m.customProgramCacheKey=()=>"filo4"+(mia?1:0);return m}
 

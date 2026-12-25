@@ -11,14 +11,52 @@ st.textContent=`
 .scena canvas{cursor:grab;outline-offset:-4px}.scena canvas:active{cursor:grabbing}
 .scena:fullscreen{height:100vh;margin:0}
 .voce-tx{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid color-mix(in srgb,var(--acc) 16%,transparent)}.testo-tx{flex:1;min-width:0}.testo-tx strong{display:block;font-weight:600;line-height:1.3}.testo-tx span{font-size:13px;opacity:.75}.carica-tx{position:relative;border:1px solid var(--acc);color:var(--acc);border-radius:3px;padding:10px 16px;font-size:14px;cursor:pointer;flex:none}.carica-tx input{position:absolute;inset:0;opacity:0;margin:0;padding:0;cursor:pointer}.carica-tx:focus-within{outline:2px solid var(--acc);outline-offset:2px}.opzioni-tx{padding:0 0 12px}
-.regia h2{margin-bottom:10px}.regia small{display:block;margin-bottom:18px}
 .scena p{position:absolute;left:20px;right:20px;top:45%;text-align:center;color:#3b1626}
 .provino .vetrina{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;margin:12px 0}
 .provino .capo .link{display:none}.provino .capo .nome{font-size:13px;line-height:1.25;margin:6px 0 0}
 .provino .foto{padding:6px}.provino .foto.mia{padding:0}
 .toni{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .toni button{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--filo)}
-.toni .on{box-shadow:0 0 0 3px var(--acc)}`;
+.toni .on{box-shadow:0 0 0 3px var(--acc)}
+.scena .arnesi{left:auto}.scena .posa-mia{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 120px)}
+.scena .posa-mia button{border:0;border-radius:99px;background:#3b1626b3;color:#fff;padding:8px 14px;font-size:13px}.scena .posa-mia .on{background:#fff;color:#3b1626}
+.scena .carico{position:absolute;left:50%;top:auto;right:auto;bottom:16px;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:99px;background:#3b1626cc;color:#fff;font-size:13px;white-space:nowrap}
+.pannello{--pa:18px}
+.pannello .capo-pan{position:sticky;top:var(--hs,56vh);z-index:3;background:var(--a);margin:0 -18px;padding:0 18px;border-bottom:1px solid color-mix(in srgb,var(--acc) 20%,transparent)}
+.schede{display:grid;grid-template-columns:repeat(5,1fr)}
+.schede button{border:0;background:none;padding:14px 2px 12px;font-size:15px;border-bottom:3px solid transparent;color:var(--ink)}
+.schede [aria-selected=true]{border-color:var(--acc);color:var(--acc);font-weight:650}
+.indosso{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:9px 0 10px;min-height:52px}
+@media(max-width:699px){.capo-pan .indosso{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+.indosso .capino{display:flex;flex:none;align-items:stretch;border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);border-radius:4px;background:var(--campo);font-size:13px;overflow:hidden}
+.indosso .capino button{border:0;background:none;padding:7px 4px 7px 10px;max-width:142px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.indosso .capino .via{padding:7px 11px 7px 7px;color:var(--acc);font-size:15px;line-height:1}.indosso .capino .via:hover{background:var(--acc);color:#fff}
+.indosso .azione{flex:none;border:0;background:none;color:var(--acc);font-size:13px;padding:8px 6px;white-space:nowrap}.foglio small{display:block;margin:4px 0 0}.indosso em{font-style:normal;font-size:14px;opacity:.75}
+.foglio{padding:18px 0 40px}.foglio h2{margin:0 0 12px;font-size:22px}.foglio section{margin:0 0 30px}.foglio section>p{font-size:15px}
+.foglio .chip{gap:7px;margin-bottom:14px}.foglio .chip button{padding:8px 13px;font-size:14px;border-radius:4px;border-color:color-mix(in srgb,var(--acc) 34%,transparent)}
+.cerca{display:flex;gap:8px;margin-bottom:12px}.cerca input,.cerca select{margin:0;padding:10px 12px;font-size:15px;border-radius:4px}.cerca select{flex:none;width:auto}
+.reparti{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.reparti button{border:1px solid transparent;border-radius:4px;background:color-mix(in srgb,var(--acc) 7%,transparent);padding:7px 11px;font-size:14px}
+.reparti .on{background:var(--h2);color:#fff}.reparti .pieno:after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:7px;vertical-align:middle;opacity:.8}
+.addosso{border:1px solid color-mix(in srgb,var(--acc) 34%,transparent);border-radius:6px;background:var(--campo);margin-bottom:18px}
+.addosso>div{display:flex;align-items:center;gap:10px;padding:10px 14px}.addosso strong{flex:1;font-weight:600;font-size:15px;line-height:1.3}
+.addosso .link{padding:6px 0}.addosso details{border-top:1px solid color-mix(in srgb,var(--acc) 16%,transparent);padding:0 14px}.addosso summary{padding:11px 0;cursor:pointer;color:var(--acc);font-size:15px}
+.addosso details p{font-size:14px;margin:4px 0 8px}.addosso .toni{gap:8px;margin-bottom:12px}.addosso .toni button,.addosso .toni label{width:30px;height:30px}
+.toni .libero{position:relative;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--filo);background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red);cursor:pointer;overflow:hidden}.toni .libero input{position:absolute;inset:0;opacity:0;padding:0;margin:0;cursor:pointer}
+.foglio select{padding:10px 12px;border-radius:4px;font-size:15px}
+.pannello .vetrina{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;margin:0 0 14px}
+.pannello .capo .link{display:none}.pannello .capo .nome{font-size:13px;line-height:1.25;margin:6px 0 0}.pannello .foto{padding:6px}.pannello .foto.mia{padding:0}
+.pannello .capo.indossato .foto{outline:3px solid var(--acc);outline-offset:-3px}.pannello .capo.indossato .nome{color:var(--acc);font-weight:600}.pannello .capo.indossato .nome:after{content:" ✕ togli";font-weight:400;white-space:nowrap}
+.cursore{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;margin:0 0 14px;font-size:15px}.cursore output{font-size:14px;opacity:.8;font-variant-numeric:tabular-nums}
+.cursore input[type=range]{grid-column:1/-1;width:100%;height:28px;margin:0;padding:0;border:0;background:none;accent-color:var(--acc);cursor:pointer}
+#misure-cm{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px}#misure-cm div{padding:10px 4px 8px;text-align:center;background:color-mix(in srgb,var(--acc) 7%,transparent);border-radius:4px}#misure-cm strong{display:block;font:400 26px/1 Didot,Georgia,serif;font-variant-numeric:lining-nums}#misure-cm span{font-size:12.5px;opacity:.8}
+@media(max-width:999px){.scena{height:var(--hs,56vh);min-height:0;margin-bottom:0}}
+@media(max-width:400px){.schede button{font-size:14px}}
+@media(min-width:1000px){
+main:has(>.scena)>.pannello.pannello{grid-column:2;grid-row:1;margin:0;height:100vh;overflow-y:auto;position:sticky;top:0;padding:0 24px;scrollbar-gutter:stable}
+.pannello .capo-pan{top:0;margin:0 -24px;padding:6px 24px 0}.pannello .foglio{padding-bottom:60px}
+.scena .posa-mia{left:20px;bottom:20px}}
+@media(min-width:1500px){.pannello .vetrina{grid-template-columns:repeat(4,minmax(0,1fr))}}
+`;
 document.head.append(st);
 
 const FONTE="https://raw.githubusercontent.com/kblood/CharacterCreator/master/output/";
@@ -140,22 +178,26 @@ function leggiTessuto(it){
   let r=0,v=0,a=0,n=0;for(let y=Math.round(h*zona[0]);y<h*zona[1];y+=2)for(let x=Math.round(w*.2);x<w*.8;x+=2){const q=y*w+x;if(tipo[q]===0){r+=d[q*4];v+=d[q*4+1];a+=d[q*4+2];n++}}
   return n>40?{colore:"rgb("+[r,v,a].map(x=>Math.round(x/n)).join()+")"}:null})().catch(()=>null);
  tessuti.set(k,p);return p}
-const TS=window.TESSUTI;
+const TS=window.TESSUTI,RL=window.REALI;
+// Stoffa e colore che hai scelto tu per un capo
+const BASE_TIPO={microfibra:"raso",sartoria:"tela",crepe:"tela",camoscio:"velluto",lana:"tela",broccato:"tela"},capoMio=it=>{const c=stato3().capiMiei;return c&&c[chiaveCapo(it)]||{}};
 function taglioSolo(m,taglia){m.onBeforeCompile=s=>{s.vertexShader="attribute float taglio;varying float vTaglio;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvTaglio=taglio;");
  s.fragmentShader="varying float vTaglio;\n"+s.fragmentShader.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=vTaglio;"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;")};m.customProgramCacheKey=()=>"mio"+(taglia||0)}
 // La foto dà la tinta, il tessuto viene disegnato: così resta nitido anche da vicinissimo
 function tinta(it,te){
- const b="#"+new T.Color(COL[it.k[1]]||"#d98bb0").getHexString();if(!te||!te.colore)return b;
+ const mio=it.n&&capoMio(it).colore;if(mio)return mio;const b="#"+new T.Color(COL[it.k[1]]||"#d98bb0").getHexString();if(!te||!te.colore)return b;
  const f=new T.Color(te.colore),c=new T.Color(b),h={},k={};f.getHSL(h);c.getHSL(k);let d=Math.abs(h.h-k.h);d=Math.min(d,1-d);
  return"#"+c.lerp(f,k.s>.25&&(d>.09||h.s<.15)?.12:.5).getHexString()}
 function stoffa(it,te,taglia){
- const L=MT.LIV[livello3()],col=tinta(it,te),S=L.stoffa,liscia0=!it.n;
+ const lv=livello3(),L=MT.LIV[lv],col=tinta(it,te),S=L.stoffa,liscia0=!it.n,sc=it.n?capoMio(it).stoffa:null;
+ if(sc&&sc!=="auto")it={...it,tf:BASE_TIPO[sc]||sc};
+ const vera=liscia0||it.c==="Calze"?null:RL.STOFFE[sc]?sc:sc&&sc!=="auto"?null:RL.scegli(it,TS.tipo(it)),veste3=m=>vera?RL.tessi(T,m,it,vera,lv):m;
  const mia=it.n&&miaTx(chiaveCapo(it));
  if(mia){
   // La tua immagine diventa la stoffa: resta il rilievo del tessuto, il disegno è il tuo
   const o=TS.fai(T,{n:/raso|seta|vernice|pelle|velluto|maglia|lana/i.test(it.n)?it.n.replace(/pizzo|a rete|velat\w*|tulle|paillettes|strass|glitter|animalier|a pois|a righe|a fiori/gi,""):"tela",c:it.c==="Calze"?"":it.c,k:[it.k[0],it.k[1],"-"]},"#ffffff",S);delete o.userData;
   const cm=txAttiva(chiaveCapo(it)).cm||20,t=mia.t.clone();t.repeat.setScalar(13/cm);t.needsUpdate=true;t.userData={};o.map=t;o.color="#ffffff";o.alphaTest=.08;o.transparent=true;
-  const m=new T.MeshPhysicalMaterial(o);if(taglia)taglioSolo(m,taglia);return m}
+  const m=new T.MeshPhysicalMaterial(o);if(taglia)taglioSolo(m,taglia);return veste3(m)}
  let m,U={},prima="",mappa=null,fine="";
  if(it.c==="Calze"){m=TS.calza(T,it,col,S);m.userData.gamba=true;prima=TS.CALZA.gamba;if(m.userData.velo){U=m.userData.velo;prima+=TS.CALZA.testa;mappa=TS.CALZA.mappa;fine=TS.CALZA.alfa}}
  else{const o=TS.fai(T,liscia0?{n:"microfibra raso",c:"",k:it.k}:it,col,S),ex=o.userData;delete o.userData;m=new T.MeshPhysicalMaterial(o);
@@ -171,7 +213,7 @@ function stoffa(it,te,taglia){
    if(taglia)f="varying float vTaglio;\n"+f.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=vTaglio;"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;").replace("#include <roughnessmap_fragment>",""+(liscia0?"":"diffuseColor.rgb*=1.-.3*(1.-smoothstep(.0,.0007,abs(tg-.0052)))-.25*(1.-smoothstep(0.,.0011,tg));")+"\n#include <roughnessmap_fragment>");
    s.fragmentShader=prima+f};
   m.customProgramCacheKey=()=>"st"+(taglia||0)+(vel?"v":"")+(mappa?"m":"")+prima.length+(liscia0?"b":"")+(vel?TS.uvGamba(m):"")}
- return m}
+ return veste3(m)}
 
 // ---------- Dove va ogni capo ----------
 function posto(it){
@@ -497,7 +539,7 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
   })}
 
  // Trucco e gioielli
- const oro=()=>new T.MeshStandardMaterial({color:"#d9b06a",metalness:.9,roughness:.25});
+ const oro=x=>RL.metallo(T,x&&"gz".includes(x.k[1])||x&&/argent/i.test(x.n)),gemma=(p,a,b,c,col)=>{const s=aggiungi(RL.brillante(T),RL.pietra(T,col));s.position.set(...p);s.rotation.x=Math.PI/2;s.scale.set(a,c,b);return s};
  const Z=V.collo;
  if(Z){
   if(Z.k[0]==="choker"){
@@ -506,13 +548,19 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
    giro.forEach(l=>{for(let q=0;q<4;q++)for(let k=0;k<M;k++){const a=l[(k+M-1)%M],b=l[(k+1)%M];for(let z=0;z<3;z+=2)l[k][z]=(a[z]+2*l[k][z]+b[z])/4}});
    for(let k=0;k<=M;k++)[0,1].forEach(t=>{pos.push(...giro[t][k%M]);uv.push(k/M*.3/.13,t*.019/.13)});for(let k=0;k<M;k++){const p=k*2;ind.push(p,p+2,p+1,p+1,p+2,p+3)}
    const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(ind);g.computeVertexNormals();aggiungi(g,stoffa(Z,tessutoDi(Z))).userData.morbido=true;
-   const cd=giro[0][0];palla([cd[0],cd[1]-.004,cd[2]+.002],.0035,.0055,.0025,oro())}
+   const cd=giro[0][0];gemma([cd[0],cd[1]-.006,cd[2]+.003],.0038,.0055,.0032,"#eef4fa");palla([cd[0],cd[1]+.0012,cd[2]+.0022],.0016,.0016,.0016,oro(Z))}
   else{const giro=[],zN=G.collo[2];for(let k=0;k<44;k++){const a=k/44*2*Math.PI,f=.5+.5*Math.cos(a),h=tocca([0,yN+.022-.075*Math.pow(f,1.5),zN+.008],[Math.sin(a),0,Math.cos(a)],Z.k[0]==="perle"?.0042:.0014);if(h)giro.push(h)}
    for(let q=0;q<3;q++)giro.forEach((x,k)=>{const a=giro[(k+giro.length-1)%giro.length],b=giro[(k+1)%giro.length];for(let z=0;z<3;z++)x[z]=(a[z]+2*x[z]+b[z])/4});
-   if(Z.k[0]==="perle"){const cu=new T.CatmullRomCurve3(giro.map(a=>new T.Vector3(...a)),true),m=new T.MeshPhysicalMaterial({color:"#fbf3ea",roughness:.2,clearcoat:1});const np=Math.floor(cu.getLength()/.0092);for(let k=0;k<np;k++){const q=cu.getPointAt(k/np);palla([q.x,q.y,q.z],.0045,.0045,.0045,m)}}
-   else{aggiungi(new T.TubeGeometry(new T.CatmullRomCurve3(giro.map(a=>new T.Vector3(...a)),true),90,.0011,6,true),oro());const c=giro[0].slice();c[1]-=.008;c[2]+=.003;palla(c,.006,.009,.004,new T.MeshPhysicalMaterial({color:COL[Z.k[1]]||"#f3a6c4",roughness:.1,clearcoat:1}))}}}
+   if(Z.k[0]==="perle"){const cu=new T.CatmullRomCurve3(giro.map(a=>new T.Vector3(...a)),true),m=RL.perla(T),np=Math.floor(cu.getLength()/.0088);for(let k=0;k<np;k++){const q=cu.getPointAt(k/np),g=.0043+.0006*Math.cos(k/np*2*Math.PI);palla([q.x,q.y,q.z],g,g*.97,g,m)}}
+   else{aggiungi(RL.catena(T,giro),oro(Z)).userData.morbido=true;const c=giro[0].slice();c[1]-=.0105;c[2]+=.0035;
+    // Pendente: brillante nel castone, con quattro griffe
+    gemma(c,.0052,.0052,.0044,COL[Z.k[1]]||"#f3a6c4");const m=oro(Z),an=aggiungi(new T.TorusGeometry(.0054,.0007,10,36),m);an.position.set(c[0],c[1],c[2]-.0006);an.geometry.type="SphereGeometry";[0,1,2,3].forEach(k=>{const a=k*Math.PI/2+.785;palla([c[0]+Math.cos(a)*.0051,c[1]+Math.sin(a)*.0051,c[2]+.0008],.0008,.0008,.0012,m)});const an2=aggiungi(new T.TorusGeometry(.0017,.0005,8,20),m);an2.position.set(c[0],c[1]+.0074,c[2]-.0008);an2.rotation.y=1.2;an2.geometry.type="SphereGeometry"}}}
  if(V.orecchini){let m=[0,0,0];const yO=G.testa?G.testa[1]+.03:yTop-.13;for(let i=0;i<n;i++)if(W.testa[i]>.6&&Math.abs(R[i*3+1]-yO)<.02&&R[i*3]>m[0])m=[R[i*3],R[i*3+1],R[i*3+2]];
-  if(m[0])[1,-1].forEach(l=>{palla([l*m[0],m[1]-.012,m[2]],.003,.003,.003,oro());palla([l*(m[0]+.001),m[1]-.034,m[2]],.0045,.014,.0035,new T.MeshPhysicalMaterial({color:COL[V.orecchini.k[1]]||"#d9b06a",metalness:.4,roughness:.2,clearcoat:1}))})}
+  if(m[0])[1,-1].forEach(l=>{
+   const E=V.orecchini,o=oro(E),x=l*(m[0]+.0022),y=m[1]-.012,z=m[2],soli=(g,p,ry)=>{const s=aggiungi(g,o);s.position.set(...p);if(ry)s.rotation.y=ry;g.type="SphereGeometry";return s},col=COL[E.k[1]]||"#d9b06a",lat=(p,a,c)=>{const s=gemma(p,a,a,a*.85,c);s.rotation.set(0,0,-l*Math.PI/2);return s};
+   if(/cerch|hoop|anell/i.test(E.n))soli(new T.TorusGeometry(.017,.0011,12,64),[x+l*.001,y-.017,z],Math.PI/2);
+   else if(/perl/i.test(E.n)){palla([x,y,z],.0045,.0045,.0045,RL.perla(T));if(!/punt|bottone/i.test(E.n)){soli(new T.CylinderGeometry(.00035,.00035,.012,8),[x,y-.01,z]);palla([x,y-.021,z],.0052,.0058,.0052,RL.perla(T))}}
+   else{lat([x+l*.0008,y,z],.0028,"#eef4fa");soli(new T.CylinderGeometry(.0004,.0004,.013,8),[x,y-.0095,z]);const s=gemma([x,y-.0245,z],.0042,.0072,.0032,col);s.rotation.set(Math.PI/2,0,l*Math.PI/2);soli(new T.TorusGeometry(.0046,.0005,8,30),[x,y-.0245,z],Math.PI/2).scale.y=1.65;palla([x,y-.0335,z],.0011,.0011,.0011,o)}})}
  gruppo.position.y=-suolo;
  return{alta:yTop-suolo,busto:yB-suolo,viso:(G.testa?G.testa[1]+.07:yTop-.12)-suolo,gambe:yG-suolo}}
 
@@ -550,12 +598,12 @@ function rifinisci(g,vivi){
    const v=m.material;{const o=m.geometry;m.geometry=MT.fitta(T,o);o.dispose()}m.geometry.setAttribute("aFilo",MT.direzione(T,m.geometry));
    // I fili dipendono solo da acconciatura e forma della testa: si riusano finché quelle non cambiano
    const kf=[m.userData.fonte.uuid,L.fili,vivi,VISO.map(x=>P[x[1]]).join(),P.seno].join();if(kf!==filiK){filiK=kf;const g2=MT.fitta(T,m.geometry);g2.setAttribute("aFilo",MT.direzione(T,g2));filiG=MT.fili(T,g2,v,ch,L.fili,7)[0];g2.dispose()}
-   const fg=filiG,cx=miaTx("capelli"),fm=MT.filoMat(T,ch,cx&&cx.t),f=vivi?new T.SkinnedMesh(fg,fm):new T.Mesh(fg,fm);f.frustumCulled=false;f.receiveShadow=!!L.post;f.userData.fili=true;g.userData.px=fm.userData.px;
+   const fg=filiG,cx=miaTx("capelli")||{t:RL.capelli(T,ch,livello3())},fm=MT.filoMat(T,ch,cx.t),f=vivi?new T.SkinnedMesh(fg,fm):new T.Mesh(fg,fm);f.frustumCulled=false;f.receiveShadow=!!L.post;f.userData.fili=true;g.userData.px=fm.userData.px;
    if(vivi){f.bind(m.skeleton,m.bindMatrix)}g.add(f);
    // Il fondo resta appena sotto ai fili
    {const p=m.geometry.attributes.position,q=m.geometry.attributes.normal;let su=-9;for(let i=0;i<p.count;i++)su=Math.max(su,p.getY(i));for(let i=0;i<p.count;i++){const e=.0022+.0062*liscia(su-.12,su-.05,p.getY(i));p.setXYZ(i,p.getX(i)-q.getX(i)*e,p.getY(i)-q.getY(i)*e,p.getZ(i)-q.getZ(i)*e)}}
    m.material=MT.capelliBase(T,v,ch,cx&&cx.t);v.dispose();return}
-  else if(/iris|eye|cornea/.test(nome)){const ox=nome==="iris"&&miaTx("occhi");if(ox)MT.uvIride(T,m.geometry);const x=MT.occhi(T,m.material,P.iride,ox&&ox.t);if(x!==m.material){m.material.dispose();m.material=x}m.castShadow=false;if(nome!=="eyelash")m.receiveShadow=false;return}
+  else if(/iris|eye|cornea/.test(nome)){const ox=nome==="iris"&&(miaTx("occhi")||{t:RL.iride(T,P.iride,livello3())});if(ox)MT.uvIride(T,m.geometry);const x=MT.occhi(T,m.material,P.iride,ox&&ox.t);if(x!==m.material){m.material.dispose();m.material=x}m.castShadow=false;if(nome!=="eyelash")m.receiveShadow=false;return}
   if(corpo&&L.fitta){const o=m.geometry,q=MT.fitta(T,o);if(q!==o){m.geometry=q;o.dispose();if(m.morphTargetInfluences&&m.updateMorphTargets){const i=m.morphTargetInfluences.slice();m.updateMorphTargets();i.forEach((x,k)=>m.morphTargetInfluences[k]=x)}}}})}
 
 // ---------- Scena ----------
@@ -568,21 +616,24 @@ async function apriScena(box){
  if(!box.isConnected)return;
  let r;
  try{r=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){avviso.textContent="Il 3D non è disponibile su questo dispositivo.";return}
- const LV=MT.LIV[livello3()];let nit=Math.min(Math.max(devicePixelRatio,livello3()==="massima"?1.5:1),LV.nit),filtro=null;r.setPixelRatio(nit);r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=.98;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
- const c=r.domElement;box.prepend(c);c.tabIndex=0;c.setAttribute("role","img");c.setAttribute("aria-label","Modella 3D con i capi scelti. Frecce per girare, più e meno per lo zoom.");
+ const LV=MT.LIV[livello3()];let nit=Math.min(Math.max(devicePixelRatio,livello3()==="massima"?1.5:1),LV.nit),filtro=null;r.setPixelRatio(nit);r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.18;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+ const c=r.domElement;box.prepend(c);c.tabIndex=0;c.setAttribute("role","img");c.setAttribute("aria-label","Modella 3D con i capi scelti. Trascina una parte del corpo per muoverla, lo sfondo per girare attorno. Frecce per girare, più e meno per lo zoom.");
  if(LV.post)MT.effetti(T).then(E=>{if(E&&box.isConnected){filtro=MT.catena(T,E,r,scena,camera);lw=0}}).catch(()=>{});
- const scena=new T.Scene(),bella=new T.DirectionalLight("#fff1e8",.75),camera=new T.PerspectiveCamera(27,1,.05,40);
+ const scena=new T.Scene(),bella=new T.DirectionalLight("#fff1e8",.5),camera=new T.PerspectiveCamera(27,1,.05,40);
  let lw=0,lh=0,pxH=800;const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches;
  let gruppo=null,ossa=null,vecchio=null,firma="",mix=null,palco=null,palcoN="",quote={alta:1.7,busto:1.25,viso:1.55,gambe:.5},turno=0,vista="Intera";
- let giro=.22,su=.05,y=.9,dist=4.6,vy=y,vd=dist,cx=0,cz=0,ferma=0;
+ let giro=.22,su=.05,y=.9,dist=4.6,vy=y,vd=dist,cx=0,cz=0,ferma=0,sciolta=false;const pan=new T.Vector3(),mirino=new T.Vector3();
  scena.add(bella,bella.target);
  // Ombra morbida dove il piede tocca terra
  const om=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,"rgba(40,8,22,.62)");g.addColorStop(.45,"rgba(40,8,22,.26)");g.addColorStop(1,"rgba(40,8,22,0)");x.fillStyle=g;x.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);return[0,1].map(()=>{const m=new T.Mesh(new T.PlaneGeometry(.2,.4),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));m.rotation.order="YXZ";m.rotation.x=-Math.PI/2;m.position.y=.0035;m.visible=false;m.renderOrder=-1;scena.add(m);return m})})();
  const A=M3.attore(),mira=[0,0];let ultimoTocco=-9;
+ // Corpo e stoffe da muovere con il puntatore
+ const TC=window.TOCCO.crea({T,camera,A,ossa:()=>ossa,gruppo:()=>gruppo,stato:stato3,cambiata:n=>{if(n){ferma=1;if(vivo&&vivo.suPosa)vivo.suPosa()}}});scena.add(TC.oggetto);
+ const muoviCorpo=()=>{const m=stato3().mani;return m===undefined?matchMedia("(pointer:fine)").matches:m};
  const statica=()=>stato3().posa==="ferma";
- const inquadra=n=>{vista=n;const st=box.clientWidth<box.clientHeight*.7?1.12:1;[vy,vd]=n==="Busto"?[quote.busto,1.9]:n==="Viso"?[quote.viso,.95]:n==="Gambe"?[quote.gambe-.06,2.55]:[quote.alta*.52,quote.alta*2.45*st]};
+ const inquadra=n=>{vista=n;sciolta=false;pan.set(0,0,0);su=Math.atan2(Math.sin(su),Math.cos(su));if(Math.abs(su)>.6)su=.05;const st=box.clientWidth<box.clientHeight*.7?1.12:1;[vy,vd]=n==="Busto"?[quote.busto,1.9]:n==="Viso"?[quote.viso,.95]:n==="Gambe"?[quote.gambe-.06,2.55]:[quote.alta*.52,quote.alta*2.45*st]};
  const libera=g=>{scena.remove(g);g.traverse(x=>{if(x.skeleton&&x.skeleton.boneTexture)x.skeleton.dispose();if(x.geometry)x.geometry.dispose();if(x.material&&!x.userData.tieni){if(x.material.map&&x.material.map.isCanvasTexture&&!x.material.map.userData.tieni)x.material.map.dispose();x.material.dispose()}})};
- function cambiaPalco(){const n=stato3().scena;if(n===palcoN)return;if(palco)palco.via();palcoN=n;palco=M3.scenario(T,scena,r,n)}
+ function cambiaPalco(){const n=stato3().scena;if(n===palcoN)return;if(palco)palco.via();palcoN=n;palco=M3.scenario(T,scena,r,n,livello3())}
  // Trasformazione: un anello di luce sale e lascia dietro di sé il nuovo abito
  r.localClippingEnabled=true;const magia=creaMagia(scena);
  const taglia=(g,su)=>{const p=new T.Plane(new T.Vector3(0,su?1:-1,0),99);g.traverse(x=>{if(x.material)x.material.clippingPlanes=[p]});g.userData.piano=p};
@@ -603,25 +654,34 @@ async function apriScena(box){
   const [hair]=await Promise.all([caricaCapelli(id),...capi.map(async it=>{if(!["Parrucche","Beauty"].includes(it.c))te[it.c+"|"+it.n]=await leggiTessuto(it)})]);
   if(t!==turno||!box.isConnected)return;
   const g=new T.Group();let o=null;
-  try{cambiaPalco();quote=costruisci(g,te,hair);o=statica()?null:M3.rig(T,corpoG,g);rifinisci(g,!!o)}catch(e){avviso.textContent="Errore nel modello: "+e.message;if(!avviso.isConnected)box.append(avviso);return}
+  try{cambiaPalco();quote=costruisci(g,te,hair);o=statica()?null:M3.rig(T,corpoG,g);rifinisci(g,!!o);if(o)M3.chioma(T,o,g)}catch(e){avviso.textContent="Errore nel modello: "+e.message;if(!avviso.isConnected)box.append(avviso);return}
   const nf=JSON.stringify(Object.entries(P.v).map(([k,x])=>[k,x.n])),spet=gruppo&&ossa&&ossa.capsule&&nf!==firma&&!calmo&&!statica()&&!document.hidden;firma=nf;
   chiudiMagia();if(gruppo){if(spet){vecchio={g:gruppo,R:ossa};taglia(gruppo,true)}else libera(gruppo)}
   gruppo=g;ossa=o;taglia(g,false);scena.add(g);if(spet)magia.parti();avviso.remove();if(vista==="Intera"||!ferma)inquadra(vista);ferma=1}
  let attesaF=0;const presto=()=>{if(attesaF)return;attesaF=setTimeout(()=>{attesaF=0;aggiorna()},60)};
- const dita=new Map();let pinza=0;
- const tocco=()=>{ultimoTocco=performance.now()/1000};
- c.addEventListener("pointerdown",e=>{dita.set(e.pointerId,[e.clientX,e.clientY]);tocco();try{c.setPointerCapture(e.pointerId)}catch(x){}});
+ const dita=new Map();let pinza=0,medio=null,mosso=0;
+ const tocco=()=>{ultimoTocco=performance.now()/1000},ndc=e=>{const q=c.getBoundingClientRect();return[(e.clientX-q.left)/q.width*2-1,1-(e.clientY-q.top)/q.height*2]};
+ const verso=()=>Math.cos(su)>=0?1:-1;
+ // La telecamera gira senza limiti: anche sopra la testa, sotto i piedi e a testa in giù
+ const gira3=(x,y2)=>{giro-=x*verso();su+=y2;sciolta=true};
+ const sposta=(x,y2)=>{const h=Math.max(1,c.clientHeight),k=2*Math.tan(camera.fov*Math.PI/360)*vd/h,e=camera.matrixWorld.elements;pan.x-=(e[0]*x-e[4]*y2)*k;pan.y-=(e[1]*x-e[5]*y2)*k;pan.z-=(e[2]*x-e[6]*y2)*k;sciolta=true};
+ const zoom=k=>{vd=Math.max(.14,Math.min(16,vd*k))};
+ c.addEventListener("pointerdown",e=>{dita.set(e.pointerId,[e.clientX,e.clientY]);mosso=0;tocco();c.focus({preventScroll:true});try{c.setPointerCapture(e.pointerId)}catch(x){}
+  if(dita.size===1&&e.button===0&&!e.altKey&&!e.shiftKey&&muoviCorpo()&&!sfilata){if(statica()&&gruppo){return}if(TC.prendi(ndc(e))){c.style.cursor="grabbing"}}
+  else if(dita.size>1&&TC.presa()){TC.lascia();salva()}});
  c.addEventListener("pointermove",e=>{
-  const q=c.getBoundingClientRect();mira[0]=(e.clientX-q.left)/q.width*2-1;mira[1]=1-(e.clientY-q.top)/q.height*2;
-  const p=dita.get(e.pointerId);if(!p)return;tocco();
-  if(dita.size===1){
-   if(e.shiftKey||e.buttons===2)vy=Math.max(.1,Math.min(1.8,vy+(e.clientY-p[1])*.0022*vd/2));
-   else{giro-=(e.clientX-p[0])*.01;su=Math.max(-.12,Math.min(.9,su+(e.clientY-p[1])*.005))}}
+  [mira[0],mira[1]]=ndc(e);
+  const p=dita.get(e.pointerId);if(!p){if(e.pointerType==="mouse")c.style.cursor=muoviCorpo()&&!sfilata&&!statica()&&TC.punta(mira)?"grab":"move";return}tocco();
+  const dx=e.clientX-p[0],dy=e.clientY-p[1];mosso+=Math.abs(dx)+Math.abs(dy);
+  if(TC.presa())TC.muovi(ndc(e));
+  else if(dita.size===1){if(e.shiftKey||e.buttons===2||e.buttons===4)sposta(dx,dy);else gira3(dx*.0085,dy*.0085)}
   dita.set(e.pointerId,[e.clientX,e.clientY]);
-  if(dita.size===2){const [a,b]=[...dita.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinza)vd=Math.max(.6,Math.min(6.5,vd*pinza/d));pinza=d}});
- const via=e=>{dita.delete(e.pointerId);pinza=0};c.addEventListener("pointerup",via);c.addEventListener("pointercancel",via);c.addEventListener("contextmenu",e=>e.preventDefault());
- c.addEventListener("wheel",e=>{e.preventDefault();tocco();vd=Math.max(.6,Math.min(6.5,vd*Math.exp(e.deltaY*(e.deltaMode?.03:.0011))))},{passive:false});
- c.addEventListener("keydown",e=>{const k={ArrowLeft:()=>giro-=.12,ArrowRight:()=>giro+=.12,ArrowUp:()=>su=Math.min(.9,su+.06),ArrowDown:()=>su=Math.max(-.12,su-.06),"+":()=>vd=Math.max(.6,vd*.9),"-":()=>vd=Math.min(6.5,vd*1.1)}[e.key];if(k){k();tocco();e.preventDefault()}});
+  if(dita.size===2&&!TC.presa()){const [a,b]=[...dita.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinza)zoom(pinza/l);if(medio)sposta(m[0]-medio[0],m[1]-medio[1]);pinza=l;medio=m}});
+ const via=e=>{dita.delete(e.pointerId);pinza=0;medio=null;if(TC.presa()){const t=TC.lascia();c.style.cursor="grab";if(t!=="stoffa"){salva();if(vivo&&vivo.suPosa)vivo.suPosa()}}};
+ c.addEventListener("pointerup",via);c.addEventListener("pointercancel",via);c.addEventListener("contextmenu",e=>e.preventDefault());c.addEventListener("pointerleave",()=>{if(!TC.presa())TC.punta(null)});
+ c.addEventListener("dblclick",e=>{if(!TC.cerca(ndc(e)))inquadra(vista)});
+ c.addEventListener("wheel",e=>{e.preventDefault();tocco();const k=e.deltaY*(e.deltaMode?.03:.0011);if(TC.presa()){TC.spingi(-k*.35);TC.muovi(ndc(e))}else zoom(Math.exp(k))},{passive:false});
+ c.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){if(TC.annulla()){salva();if(vivo.suPosa)vivo.suPosa()}e.preventDefault();return}const k={ArrowLeft:()=>gira3(12*.01,0),ArrowRight:()=>gira3(-.12,0),ArrowUp:()=>gira3(0,.08),ArrowDown:()=>gira3(0,-.08),"+":()=>zoom(.9),"-":()=>zoom(1.1)}[e.key];if(k){k();tocco();e.preventDefault()}});
  let prima=performance.now(),lenti=0,scatta=null;
  (function gira(){
   if(!box.isConnected){if(palco)palco.via();if(gruppo)libera(gruppo);if(filtro)filtro.via();r.dispose();if(r.forceContextLoss)r.forceContextLoss();if(vivo&&vivo.box===box){vivo=null;finisci()}return}
@@ -631,33 +691,34 @@ async function apriScena(box){
   // Se il telefono fatica, abbassa la definizione invece dei fotogrammi
   if(gruppo&&nit>1){lenti=gr>.034?lenti+1:Math.max(0,lenti-1);if(lenti>50){nit=Math.max(1,nit-.35);r.setPixelRatio(nit);lw=0;lenti=0}}
   const w=box.clientWidth,h=box.clientHeight;
-  if(w&&(w!==lw||h!==lh)){lw=w;lh=h;r.setSize(w,h,false);if(filtro)filtro.misura(w,h,nit);pxH=h;camera.aspect=w/h;camera.updateProjectionMatrix();inquadra(vista)}
-  const D=stato3(),P=D.posa,fermo=ora/1000-ultimoTocco>5;
+  if(w&&(w!==lw||h!==lh)){lw=w;lh=h;r.setSize(w,h,false);if(filtro)filtro.misura(w,h,nit);pxH=h;camera.aspect=w/h;camera.updateProjectionMatrix();if(!sciolta)inquadra(vista)}
+  const D=stato3();if(D.posa==="mia"&&!window.TOCCO.buona(D.mia))D.posa="eleganza";const P=D.posa,fermo=ora/1000-ultimoTocco>5&&!sciolta;A.mia=D.mia;const info=P==="mia"?{pouf:D.mia.sedere>.2,cuscino:D.mia.gin>.4}:M3.info[P];
   if(ossa&&!statica()){
-   if(P==="passerella"&&A.nome!==P)giro=0;A.nome=P;const rel=Math.atan2(Math.sin(giro-A.ang),Math.cos(giro-A.ang)),lontano=Math.abs(rel)>1.25,u=matchMedia("(pointer:fine)").matches?mira:[0,0];
-   const g=D.guarda&&!lontano?[Math.max(-1,Math.min(1,rel*1.05+u[0]*.35)),Math.max(-1,Math.min(1,u[1]*.4+su*.6))]:null;
+   if(P==="passerella"&&A.nome!==P)giro=0;A.nome=P;ossa.vento=(D.vento||0)*(D.vento||0);ossa.mani=TC.mani(ossa);const rel=Math.atan2(Math.sin(giro-A.ang),Math.cos(giro-A.ang)),lontano=Math.abs(rel)>1.25,u=matchMedia("(pointer:fine)").matches?mira:[0,0];
+   const g=D.guarda&&!lontano?[Math.max(-1,Math.min(1,rel*1.05+u[0]*.35)),Math.max(-1,Math.min(1,u[1]*.4+Math.max(-1,Math.min(1,Math.sin(su)*.6))))]:null;
    if(!calmo||!A.cur||P!==A.pr){A.pr=P;for(let i=0,q=calmo?40:1;i<q;i++){if(mix&&D.clip){mix.m.update(dt);A.z=A.ang=0}else M3.passo(ossa,A,calmo?.05:dt,{guarda:g,cambio:prossimoLook,aperti:!!scatta})}
-    const po=M3.info[P]&&M3.info[P].pouf?{y:.478,z:-.34,r:.3}:null;
+    const po=info&&info.pouf?{y:.478,z:-.34,r:.3}:null;
     gruppo.position.z=A.z;gruppo.rotation.y=A.ang;if(calmo)for(let i=0;i<30;i++)M3.panni(ossa,.017,po);else M3.panni(ossa,dt,po);
     if(vecchio){M3.posa(vecchio.R,A.cur);vecchio.g.position.z=A.z;vecchio.g.rotation.y=A.ang;M3.panni(vecchio.R,dt,po);
      const h=magia.passo(dt,A.z,quote.alta);if(h===null)chiudiMagia();else{vecchio.g.userData.piano.constant=-h;gruppo.userData.piano.constant=h}}
    }}
   else if(gruppo){if(vecchio)chiudiMagia();gruppo.position.z=0;gruppo.rotation.y=0;if(!calmo&&fermo)giro+=dt*.21}
   if(ossa&&!statica()&&P!=="passerella"&&!calmo&&fermo&&vista==="Intera"){const o=.26*Math.sin(ora/1000*.16);giro+=(o-Math.atan2(Math.sin(giro),Math.cos(giro)))*dt*.55}
-  if(palco){const i=M3.info[P];palco.pouf.visible=!!(i&&i.pouf);palco.cus.visible=!!(i&&i.cuscino);palco.anima(ora/1000,calmo?0:dt);palco.luce.position.z=3.9+A.z*.8;palco.luce.target.position.z=A.z}
+  if(palco){const i=info;palco.pouf.visible=!!(i&&i.pouf);palco.cus.visible=!!(i&&i.cuscino);palco.anima(ora/1000,calmo?0:dt);palco.luce.position.z=3.9+A.z*.8;palco.luce.target.position.z=A.z}
   om.forEach((m,k)=>{const l=ossa&&ossa.capsule&&!statica()&&P!=="devota"&&ossa.lati[k];m.visible=!!l;if(!l)return;const a=new T.Vector3(),b=new T.Vector3();ossa.bones[l.ga.d].getWorldPosition(a);ossa.bones[l.palla].getWorldPosition(b);m.position.x=(a.x+b.x)/2;m.position.z=(a.z+b.z)/2;m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);m.material.opacity=Math.max(0,1-Math.max(0,b.y-.045)*9)});
   // Viso e busto: la camera segue davvero la testa e le spalle
   let sg=0,sy=null,sz=0;if(ossa&&!statica()&&(vista==="Viso"||vista==="Busto")&&ossa.bones){const b=ossa.bones[vista==="Viso"?ossa.testa:ossa.busto],v=new T.Vector3();b.getWorldPosition(v);sy=v.y+(vista==="Viso"?.022:.02);sg=v.x;sz=v.z-A.z}
   cx+=(sg-cx)*Math.min(1,dt*6);
   const ab=P==="devota"?-.32:P==="seduta"?-.17:0,tz=gruppo&&!statica()?A.z:0;cz+=(tz+sz-cz)*Math.min(1,dt*(P==="passerella"?3.2:6));
   const k=Math.min(1,dt*7);y+=((sy===null?Math.max(.12,vy+(vista==="Gambe"?0:ab)):sy+vy-(vista==="Viso"?quote.viso:quote.busto))-y)*k;dist+=(vd-dist)*k;
-  camera.position.set(cx+Math.sin(giro)*Math.cos(su)*dist,Math.max(.06,y+Math.sin(su)*dist),cz+Math.cos(giro)*Math.cos(su)*dist);camera.lookAt(cx,y,cz);bella.position.set(camera.position.x*.8+cx*.2,camera.position.y+.35,camera.position.z);bella.target.position.set(cx,y,cz);if(!window.__muto||scatta){
+  mirino.set(cx+pan.x,y+pan.y,cz+pan.z);{const cs=Math.abs(Math.cos(su))<.002?.002*verso():Math.cos(su);camera.position.set(mirino.x+Math.sin(giro)*cs*dist,mirino.y+Math.sin(su)*dist,mirino.z+Math.cos(giro)*cs*dist);camera.up.set(0,cs>0?1:-1,0)}
+  camera.near=Math.max(.01,Math.min(.05,dist*.05));camera.updateProjectionMatrix();camera.lookAt(mirino);bella.position.set(camera.position.x*.8+mirino.x*.2,camera.position.y+.35,camera.position.z);bella.target.position.copy(mirino);if(palco&&palco.sgombra)palco.sgombra(camera.position,mirino);TC.oggetto.quaternion.copy(camera.quaternion);if(!window.__muto||scatta){
    // La foto si scatta molto più definita dello schermo
-   const f=scatta,k=f?Math.max(nit,Math.min(r.capabilities.maxTextureSize,LV.foto)/Math.max(w,h)):nit;scatta=null;if(f&&k>nit){r.setPixelRatio(k);if(filtro)filtro.misura(w,h,k)}
+   const f=scatta;if(f)TC.oggetto.visible=false;const k=f?Math.max(nit,Math.min(r.capabilities.maxTextureSize,LV.foto)/Math.max(w,h)):nit;scatta=null;if(f&&k>nit){r.setPixelRatio(k);if(filtro)filtro.misura(w,h,k)}
    [gruppo,vecchio&&vecchio.g].forEach(g=>{if(g&&g.userData.px)g.userData.px.value=.6/(pxH*k)});
    filtro?filtro.disegna():r.render(scena,camera);
    if(f){c.toBlob(f,"image/png");if(k>nit){r.setPixelRatio(nit);lw=0}}}})();
- vivo={box,aggiorna:presto,vista:inquadra,palco(){try{cambiaPalco()}catch(e){alert("Scena non disponibile: "+e.message)}},foto:f=>{scatta=f}};aggiorna()}
+ vivo={box,aggiorna:presto,vista:inquadra,palco(){try{cambiaPalco()}catch(e){alert("Scena non disponibile: "+e.message)}},foto:f=>{scatta=f},annulla:()=>TC.annulla(),puoAnnullare:()=>TC.puoAnnullare(),gira(a){giro=a;sciolta=true}};aggiorna()}
 
 function creaMagia(scena){
  const N=150,g=new T.BufferGeometry(),p=new Float32Array(N*3).fill(-9),c=new Float32Array(N*3),v=[...Array(N)].map(()=>({x:0,y:0,z:0,t:9}));g.setAttribute("position",new T.BufferAttribute(p,3));g.setAttribute("color",new T.BufferAttribute(c,3));
@@ -695,35 +756,32 @@ function foglioUV(){
  x.strokeStyle="rgba(180,30,90,.45)";x.lineWidth=1;x.beginPath();for(let t=0;t<I.length;t+=3){x.moveTo(U.getX(I[t])*S,U.getY(I[t])*S);x.lineTo(U.getX(I[t+1])*S,U.getY(I[t+1])*S);x.lineTo(U.getX(I[t+2])*S,U.getY(I[t+2])*S);x.closePath()}x.stroke();
  c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="foglio-pelle-uv.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)},"image/png")}
 async function riduciTx(f){const u=URL.createObjectURL(f),i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=()=>no(new Error("non è un'immagine leggibile"));i.src=u});const M=fine()?8192:2048,k=Math.min(1,M/Math.max(i.naturalWidth,i.naturalHeight));if(k===1){URL.revokeObjectURL(u);return f}const c=document.createElement("canvas");c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);return new Promise(k=>c.toBlob(k,"image/png"))}
-function cartaTexture(padre){
- const D=stato3();D.tx=D.tx||{};const c=el("section","","card",padre);el("h2","Le tue texture","",c);
- el("p","Carica un'immagine per ogni parte. Per le stoffe va bene una foto del tessuto vista da sopra, meglio se si ripete senza giunture.","",c);
- const st=el("p","","",c);st.setAttribute("role","status");
- const voci=[["pelle","Pelle"],["capelli","Capelli"],["occhi","Occhi"],["labbra","Labbra"],...Object.values(D.v).filter(x=>!["Parrucche","Beauty"].includes(x.c)).map(x=>[chiaveCapo(x),x.n])];
- voci.forEach(([k,nome])=>{
-  const z=D.tx[k],b=el("div","","voce-tx",c),t=el("div","","testo-tx",b);el("strong",nome,"",t);
-  el("span",z?(z.nome||"Texture tua")+(z.spenta?", non indossata":""):{pelle:"Una mappa, o un pacchetto con colore e lucido insieme",capelli:"In alto le radici, in basso le punte",occhi:"Un'iride quadrata, vista di fronte",labbra:"Copre le labbra"}[k]||"Stoffa del sito","",t);
+const cursore=(padre,nome,min,max,passo,val,scrivi,su,fine2)=>{const e=el("label","","cursore",padre),t=el("span",nome,"",e),v=el("output",scrivi(val),"",e),i=el("input","","",e);i.type="range";i.min=min;i.max=max;i.step=passo;i.value=val;i.oninput=()=>{v.textContent=scrivi(+i.value);su(+i.value)};i.onchange=()=>{salva();if(fine2)fine2(+i.value)};i.setAttribute("aria-label",nome);return i};
+const perc=x=>Math.round(x*100)+"%";
+// Una parte da rivestire con un'immagine tua: pelle, capelli, occhi, labbra o un capo
+function voceTexture(c,k,nome,nota){
+ const D=stato3();D.tx=D.tx||{};const box=el("div","","",c),ridisegna=()=>{box.replaceChildren();fai();if(vivo)vivo.aggiorna()};
+ const fai=()=>{
+  const z=D.tx[k],b=el("div","","voce-tx",box),t=el("div","","testo-tx",b);el("strong",nome,"",t);const st=el("span",z?(z.nome||"Texture tua")+(z.spenta?", non indossata":""):nota,"",t);st.setAttribute("role","status");
   const l=el("label",z?"Cambia":"Carica","carica-tx",b),f=el("input","","",l);f.type="file";f.accept="image/*";f.setAttribute("aria-label","Texture per "+nome);
   if(k==="pelle")f.multiple=true;
   f.onchange=async()=>{const l=[...f.files];if(!l.length)return;st.textContent="Carico…";
    try{const lu=k==="pelle"?l.find(x=>/lucid|gloss|spec/i.test(x.name)):null,x=l.find(y=>y!==lu);
     // Un pacchetto di pelle ha due immagini: il colore e la mappa della lucentezza
     if(lu){const y=await riduciTx(lu);await usaM(true,s=>s.put(y,"tx:pelle-lucido"));D.tx["pelle-lucido"]={v:Date.now()};if(z){z.v=Date.now();z.luce=z.luce==null?.6:z.luce}}
-    if(x){const y=await riduciTx(x);await usaM(true,s=>s.put(y,"tx:"+k));D.tx[k]={cm:20,modo:"mappa",...(z||{}),v:Date.now()};
-     if(k==="pelle"){const e=D.tx[k];e.nome=x.name.replace(/\.\w+$/,"").replace(/[_-]+/g," ");e.tinta=/neutr/i.test(x.name);delete e.spenta;if(lu)e.luce=.6;else{delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}}}
+    if(x){const y=await riduciTx(x);await usaM(true,s=>s.put(y,"tx:"+k));D.tx[k]={cm:20,modo:"mappa",...(z||{}),v:Date.now()};const e=D.tx[k];e.nome=x.name.replace(/\.\w+$/,"").replace(/[_-]+/g," ");
+     if(k==="pelle"){e.tinta=/neutr/i.test(x.name);delete e.spenta;if(lu)e.luce=.6;else{delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}}}
     else if(!z)throw new Error("serve anche l'immagine con il colore");
     salva();ridisegna()}catch(e){st.textContent="Non riesco a usare questa immagine: "+(e&&e.message||"formato non riconosciuto")+"."}f.value=""};
   if(!z)return;
-  const o=el("div","","opzioni-tx",c);
+  const o=el("div","","opzioni-tx",box);
   if(k==="pelle"){scelte(o,[[true,"Indossa"],[false,"Pelle del sito"]],x=>x===!z.spenta,x=>{if(x)delete z.spenta;else z.spenta=true;salva();ridisegna()});
-   scelte(o,[[true,"Segue il tono scelto"],[false,"Colore originale"]],x=>x===!!z.tinta,x=>{z.tinta=x;salva();ridisegna()});
-   if(D.tx["pelle-lucido"]){const e=el("label","Lucentezza: "+Math.round((z.luce==null?.6:z.luce)*100)+"%","campo",o),i=el("input","","",e);i.type="range";i.min=0;i.max=1;i.step=.05;i.value=z.luce==null?.6:z.luce;i.oninput=()=>{z.luce=+i.value;e.firstChild.textContent="Lucentezza: "+Math.round(z.luce*100)+"%"};i.onchange=()=>{salva();if(vivo)vivo.aggiorna()}}}
-  if(k==="pelle")scelte(o,[["mappa","Mappa completa"],["motivo","Motivo ripetuto"]],x=>x===z.modo,x=>{z.modo=x;z.v=Date.now();salva();ridisegna()});
-  if(k.startsWith("capo:")||k==="pelle"&&z.modo==="motivo"){const e=el("label","Grandezza del disegno: "+z.cm+" cm","campo",o),i=el("input","","",e);i.type="range";i.min=2;i.max=80;i.step=1;i.value=z.cm;i.oninput=()=>{z.cm=+i.value;e.firstChild.textContent="Grandezza del disegno: "+z.cm+" cm";if(vivo)vivo.aggiorna()};i.onchange=salva}
-  el("button","Togli la mia texture","link",o,async()=>{delete D.tx[k];usaM(true,s=>s.delete("tx:"+k)).catch(()=>{});if(k==="pelle"){delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}salva();ridisegna()})});
- const ridisegna=()=>{padre.replaceChildren();cartaTexture(padre);if(vivo)vivo.aggiorna()};
- el("button","Scarica il foglio della pelle da colorare","link",c,foglioUV);
- el("small","Funzionano anche le pelli per MakeHuman, che usano lo stesso foglio. Le immagini restano in questo browser e non entrano nel backup.","",c)}
+   if(!z.spenta){scelte(o,[[true,"Segue il tono scelto"],[false,"Colore originale"]],x=>x===!!z.tinta,x=>{z.tinta=x;salva();ridisegna()});
+    scelte(o,[["mappa","Mappa completa"],["motivo","Motivo ripetuto"]],x=>x===z.modo,x=>{z.modo=x;z.v=Date.now();salva();ridisegna()});
+    if(D.tx["pelle-lucido"])cursore(o,"Lucentezza",0,1,.05,z.luce==null?.6:z.luce,perc,x=>{z.luce=x},()=>vivo&&vivo.aggiorna())}}
+  if(k.startsWith("capo:")||k==="pelle"&&z.modo==="motivo"&&!z.spenta)cursore(o,"Grandezza del disegno",2,80,1,z.cm,x=>x+" cm",x=>{z.cm=x;if(vivo)vivo.aggiorna()});
+  el("button","Togli la mia texture","link",o,async()=>{delete D.tx[k];usaM(true,s=>s.delete("tx:"+k)).catch(()=>{});if(k==="pelle"){delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}salva();ridisegna()})};
+ fai()}
 
 // ---------- Look automatici e sfilata ----------
 const unoDi=l=>l[Math.floor(Math.random()*l.length)];
@@ -740,10 +798,13 @@ function prossimoLook(){
 function finisci(){if(!sfilata)return;const s=sfilata,d=stato3();sfilata=null;d.v=s.v;d.posa=s.posa;d.scena=s.scena;salva();if(s.fine)s.fine()}
 
 // ---------- Pagina ----------
-let repartoP="Abiti",fonteP="lib",cercaP="",quanti=30;
-const SEZ=["Abiti","Top","Gonne","Lingerie","Calze","Scarpe","Parrucche","Accessori","Completi","Beauty","Pantaloni","Giacche","Costumi"];
+let repartoP="Abiti",fonteP="lib",cercaP="",quanti=30,schedaP="vestiti",apertoP=false;
+const SEZ=["Abiti","Top","Gonne","Pantaloni","Completi","Giacche","Lingerie","Calze","Costumi","Scarpe","Accessori","Parrucche","Beauty"];
+const SEZN={Parrucche:"Capelli",Beauty:"Trucco"};
+const SCHEDE=[["vestiti","Vestiti"],["corpo","Corpo"],["posa","Posa"],["texture","Texture"],["scena","Scena"]];
 function camerino(){
  pulisci();
+ const D=stato3();if(!Object.keys(D.v).length&&!D.gia){D.v=lookCasuale();D.gia=1;salva()}
  const box=el("section","","scena");
  el("button","‹ Indietro","su",box,()=>mostra());
  const v=el("div","","viste",box);["Intera","Busto","Viso","Gambe"].forEach(n=>el("button",n,"",v,()=>vivo&&vivo.vista(n)));
@@ -753,64 +814,106 @@ function camerino(){
   if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
   const u=URL.createObjectURL(b),l=document.createElement("a");l.href=u;l.download="camerino.png";l.click();setTimeout(()=>URL.revokeObjectURL(u),5e3)}));
  if(box.requestFullscreen)el("button","Schermo intero","",ar,()=>document.fullscreenElement?document.exitFullscreen():box.requestFullscreen().catch(()=>{}));
- const D=stato3();if(!Object.keys(D.v).length&&!D.gia){D.v=lookCasuale();D.gia=1;salva()}
- const regia=el("section","","regia"),addosso=el("section"),tuoi=el("div"),scelta=el("section","","provino");
- const txz=el("div","","",tuoi),rifai=()=>{if(vivo)vivo.aggiorna();mostraAddosso();txz.replaceChildren();cartaTexture(txz)};
- function mostraRegia(){
-  regia.replaceChildren();
-  el("h2","Posa","",regia);scelte(regia,M3.POSE,x=>x===D.posa,x=>{if(sfilata)finisci();const cambia=(x==="ferma")!==(D.posa==="ferma");D.posa=x;salva();if(cambia&&vivo)vivo.aggiorna();mostraRegia()});
-  el("h2","Scena","",regia);scelte(regia,M3.SCENE,x=>x===D.scena,x=>{D.scena=x;if(sfilata)sfilata.scena=x;salva();if(vivo)vivo.palco();mostraRegia()});
-  if(D.posa!=="ferma")scelte(regia,[[true,"Ti guarda"],[false,"Sguardo libero"]],x=>x===D.guarda,x=>{D.guarda=x;salva();mostraRegia()});
-  el("h2","Qualità","",regia);scelte(regia,[["auto","Automatica"],["leggera","Leggera"],["alta","Alta"],["massima","Massima 8K"]],x=>x===D.qualita,x=>{D.qualita=x;salva();camerino()});
-  const d=el("div","","due",regia);
+ const pm=el("div","","posa-mia",box),car=el("p","","carico",box);car.hidden=true;car.setAttribute("role","status");
+ RL.stato.dopo=(n,err)=>{if(!car.isConnected)return;car.hidden=!n;car.textContent=n?"Carico texture e luci"+(livello3()==="massima"?" 8K":"")+": "+n+(n===1?" file":" file"):""};
+ const mani=()=>D.mani===undefined?fine():D.mani;
+ function comandiPosa(){
+  pm.replaceChildren();const m=el("button",mani()?"Muovi il corpo: sì":"Muovi il corpo: no",mani()?"on":"",pm,()=>{D.mani=!mani();if(D.mani&&D.posa==="ferma"){D.posa="eleganza";if(vivo)vivo.aggiorna()}salva();comandiPosa()});m.setAttribute("aria-pressed",mani());
+  if(D.posa==="mia"){if(vivo&&vivo.puoAnnullare())el("button","Annulla","",pm,()=>{vivo.annulla();salva();comandiPosa()});el("button","Rimetti in posa","",pm,()=>{D.posa=D.prima&&D.prima!=="mia"?D.prima:"eleganza";salva();comandiPosa();if(schedaP==="posa")disegna()})}}
+
+ const pan=el("section","","pannello"),testa3=el("div","","capo-pan",pan),sch=el("div","","schede",testa3),ind=el("div","","indosso",testa3),fo=el("div","","foglio",pan);
+ sch.setAttribute("role","tablist");ind.setAttribute("aria-label","Capi indossati");
+ const inCima=()=>{if(getComputedStyle(pan).overflowY==="auto")pan.scrollTop=0;else{const y=pan.getBoundingClientRect().top+scrollY-box.offsetHeight;if(scrollY>y)scrollTo(0,y)}};
+ const vai=(s,su)=>{schedaP=s;disegna();if(su!==false)inCima()};
+ const rifai=()=>{if(vivo)vivo.aggiorna();disegnaIndosso()};
+ function disegnaSchede(){sch.replaceChildren();SCHEDE.forEach(([k,n])=>{const b=el("button",n,"",sch,()=>vai(k));b.setAttribute("role","tab");b.setAttribute("aria-selected",k===schedaP)})}
+ // Ciò che indossa resta sempre in vista: il nome porta al suo reparto, la croce lo toglie
+ function disegnaIndosso(){
+  const x0=ind.scrollLeft;ind.replaceChildren();const l=Object.entries(D.v);
+  if(!l.length){el("em","Non indossa niente: scegli un capo qui sotto.","",ind);return}
+  l.forEach(([p,x])=>{const c=el("div","","capino",ind),a=el("button",NOMI_POSTI[p]||p,"",c,()=>{repartoP=SEZ.includes(x.c)?x.c:"Abiti";fonteP="lib";cercaP="";quanti=30;apertoP=true;vai("vestiti")});a.title=x.n;a.setAttribute("aria-label",(NOMI_POSTI[p]||p)+": "+x.n);
+   const t=el("button","✕","via",c,()=>{delete D.v[p];salva();rifai();if(schedaP==="vestiti")disegna()});t.setAttribute("aria-label","Togli "+x.n)});
+  el("button","Salva look","azione",ind,()=>{dati.looks=dati.looks||[];dati.looks.unshift({nome:"Look dal Camerino",pezzi:l.map(([,x])=>({n:x.n,c:x.c})),d:Date.now()});salva();petali();alert("Salvato nel Lookbook.")});
+  el("button","Togli tutto","azione",ind,()=>{D.v={};salva();rifai();if(schedaP==="vestiti")disegna()});ind.scrollLeft=x0}
+
+ const FOGLI={
+ vestiti(){
+  const s=el("section","","",fo),ce=el("div","","cerca",s),q=el("input","","",ce);q.type="search";q.placeholder="Cerca un capo";q.value=cercaP;q.setAttribute("aria-label","Cerca un capo");
+  const fs=el("select","","",ce);fs.setAttribute("aria-label","Da dove");[["lib","Libreria"],["miei","I miei capi"]].forEach(([k,n])=>{const o=el("option",n,"",fs);o.value=k;o.selected=k===fonteP});fs.onchange=()=>{fonteP=fs.value;quanti=30;disegna()};
+  const re=el("div","","reparti",s),usati=new Set(Object.values(D.v).map(x=>x.c));
+  SEZ.filter(x=>fonteP==="miei"||LIB[x]).forEach(x=>{const b=el("button",SEZN[x]||x,(x===repartoP?"on ":"")+(usati.has(x)?"pieno":""),re,()=>{repartoP=x;cercaP="";quanti=30;disegna()});if(x===repartoP)b.setAttribute("aria-current","true")});
+  // I capi di questo reparto che indossa adesso, con stoffa e colore a portata di mano
+  Object.entries(D.v).filter(([,x])=>x.c===repartoP).forEach(([p,x])=>{
+   const a=el("div","","addosso",s),r=el("div","","",a);el("strong",x.n,"",r);el("button","Togli","link",r,()=>{delete D.v[p];salva();rifai();disegna()});
+   if(["Parrucche","Beauty"].includes(x.c))return;
+   const k=chiaveCapo(x),M=D.capiMiei=D.capiMiei||{},de=el("details","","",a);de.open=apertoP;el("summary","Colore, stoffa e texture","",de);de.ontoggle=()=>{apertoP=de.open};
+   const cambia=(c,v)=>{M[k]={...(M[k]||{})};if(v===null)delete M[k][c];else M[k][c]=v;if(!Object.keys(M[k]).length)delete M[k];salva();if(vivo)vivo.aggiorna()};
+   el("p","Colore","",de);const t=el("div","","toni",de),scelto=()=>(M[k]||{}).colore||null,segna=()=>[...t.children].forEach(b=>b.classList.toggle("on",(b.dataset.c||null)===scelto()));
+   const o=el("button","","",t,()=>{cambia("colore",null);segna()});o.style.background="linear-gradient(135deg,transparent 46%,var(--acc) 47% 53%,transparent 54%),"+(COL[x.k[1]]||"#d98bb0");o.setAttribute("aria-label","Colore originale");o.title="Originale";
+   [...new Set(Object.values(COL))].forEach(c=>{const b=el("button","","",t,()=>{cambia("colore",c);segna()});b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label","Colore "+c)});
+   const lb=el("label","","libero",t),ci=el("input","","",lb);lb.title="Un altro colore";ci.type="color";ci.value=scelto()||"#b8286a";ci.setAttribute("aria-label","Scegli un colore qualsiasi");ci.onchange=()=>{lb.dataset.c=ci.value;cambia("colore",ci.value);segna()};if(scelto()&&!Object.values(COL).includes(scelto()))lb.dataset.c=scelto();segna();
+   if(x.c!=="Calze"){el("p","Stoffa","",de);const se=el("select","","",de);se.setAttribute("aria-label","Stoffa di "+x.n);Object.entries(RL.NOMI).forEach(([c,n])=>{const z=el("option",n,"",se);z.value=c;z.selected=c===((M[k]||{}).stoffa||"auto")});se.onchange=()=>cambia("stoffa",se.value==="auto"?null:se.value)}
+   voceTexture(de,k,"La tua texture","Una foto del tessuto vista da sopra")});
+  const zona=el("div","","",s);
+  const riempi=()=>{
+   zona.replaceChildren();
+   const c=cercaP.trim().toLowerCase(),da=x=>(fonteP==="miei"?dati.capi.filter(y=>y.c===x).map(y=>({n:y.n,c:y.c})):(LIB[x]||[]).map(y=>({n:y.n,c:x,k:y.k})));
+   // La ricerca guarda in tutti i reparti, partendo da quello aperto
+   const tutti=(c?[repartoP,...SEZ.filter(x=>x!==repartoP)].flatMap(da).filter(x=>x.n.toLowerCase().includes(c)):da(repartoP)).filter(x=>posto({n:x.n,c:x.c,k:x.k||figura(x.n,x.c)}));
+   if(!tutti.length)return el("p",c?"Nessun capo con questo nome.":"Nessun capo da provare qui.","",zona);
+   const l=tutti.slice(0,quanti);vetrina(zona,l);
+   const segna=()=>[...zona.querySelectorAll(".capo")].forEach((a,i)=>{const p=posto({...l[i],k:l[i].k||figura(l[i].n,l[i].c)}),su=D.v[p]&&D.v[p].n===l[i].n;a.classList.toggle("indossato",!!su);const b=a.querySelector(".foto");b.setAttribute("aria-label",(su?"Togli ":"Prova ")+l[i].n);b.setAttribute("aria-pressed",!!su)});
+   [...zona.querySelectorAll(".capo")].forEach((a,i)=>{const f=()=>{const y=pan.scrollTop,w=scrollY;indossa(l[i]);rifai();if(cercaP){segna()}else{disegna();pan.scrollTop=y;scrollTo(0,w)}};a.querySelector(".foto").onclick=f;a.querySelector(".nome").onclick=f});segna();
+   if(tutti.length>quanti)el("button","Mostra altri","vuoto",zona,()=>{quanti+=30;riempi()})};
+  q.oninput=()=>{cercaP=q.value;quanti=30;riempi()};riempi()},
+
+ corpo(){
+  const k=el("section","","",fo);el("h2","Le misure","",k);const t=el("div","","",k);t.id="misure-cm";t.setAttribute("role","status");scriviMisure(t);
+  const BASE={seno:1,vita:1,fianchi:1,sedere:1,spalle:1},ri=el("div","","",k);
+  const cursori=()=>{ri.replaceChildren();[["Seno","seno",0,2],["Vita","vita",.82,1.15],["Fianchi","fianchi",.88,1.22],["Sedere","sedere",.4,2],["Spalle","spalle",.92,1.08]].forEach(([n,x,a,b])=>{D[x]=Math.max(a,Math.min(b,D[x]));cursore(ri,n,a,b,.01,D[x],perc,z=>{D[x]=z;if(vivo)vivo.aggiorna()})})};cursori();
+  scelte(k,[[false,"Senza metro"],[true,"Mostra il metro sul corpo"]],x=>x===metroSu(),x=>{D.metro=x;salva();disegna(true);if(vivo)vivo.aggiorna()});
+  el("button","Riporta le misure all'inizio","link",k,()=>{Object.assign(D,BASE);salva();cursori();if(vivo)vivo.aggiorna()});
+  const c=el("section","","",fo);el("h2","Corpo","",c);scelte(c,[["donna","Donna"],["trans","Trans"]],x=>x===D.corpo,x=>{D.corpo=x;salva();disegna(true);if(vivo)vivo.aggiorna()});
+  if(D.corpo==="trans")cursore(c,"Rilievo sotto l'intimo",.15,1,.05,D.rilievo,perc,x=>{D.rilievo=x;if(vivo)vivo.aggiorna()});
+  const toni=(pd,n,x,l)=>{el("p",n,"",pd);const r=el("div","","toni",pd);l.forEach((q,i)=>{const b=el("button","",D[x]===q?"on":"",r,()=>{D[x]=q;salva();[...r.children].forEach(z=>z.className="");b.className="on";if(vivo)vivo.aggiorna()});b.style.background=q;b.setAttribute("aria-label",n+" "+(i+1))})};
+  toni(c,"Tono della pelle","pelle",PELLI);toni(c,"Capelli, senza parrucca","chioma",CAPELLI);
+  const f=el("section","","",fo);el("h2","Viso","",f);el("p","Trucco","",f);scelte(f,[[.12,"Acqua e sapone"],[.6,"Leggero"],[1,"Da sera"]],x=>x===D.trucco,x=>{D.trucco=x;salva();disegna(true);if(vivo)vivo.aggiorna()});
+  toni(f,"Occhi","iride",IRIDI);const seg=x=>(x>0?"+":"")+Math.round(x*100);[...VISO,["Sorriso","vsorriso"]].forEach(([n,x])=>cursore(f,n,-1,1,.05,D[x],seg,z=>{D[x]=z;if(vivo)vivo.aggiorna()}))},
+
+ posa(){
+  const s=el("section","","",fo);el("h2","Posa","",s);
+  const metti=x=>{if(sfilata)finisci();const c=(x==="ferma")!==(D.posa==="ferma");if(D.posa!=="mia")D.prima=D.posa;D.posa=x;salva();if(c&&vivo)vivo.aggiorna();comandiPosa();disegna(true)};
+  scelte(s,[...M3.POSE,...(window.TOCCO.buona(D.mia)?[["mia","La mia posa"]]:[])],x=>x===D.posa,metti);
+  el("p",mani()?"Trascina una parte del corpo: mano, braccio, piede, gamba, testa, busto o bacino. Mentre la tieni, la rotella la porta avanti o indietro. Gonne e abiti morbidi si tirano allo stesso modo.":"Accendi «Muovi il corpo» sulla scena per trascinare braccia, gambe, testa e busto.","",s);
+  const p=D.pose=D.pose||[];
+  if(D.posa==="mia")el("button","Salva questa posa","vuoto",s,()=>{const n=prompt("Che nome diamo a questa posa?","Posa "+(p.length+1));if(!n)return;p.push({n:n.trim()||"Posa",p:window.TOCCO.copiaPosa(D.mia)});salva();disegna(true)});
+  if(p.length){el("p","Le tue pose","",s);const c=el("div","","indosso",s);c.style.flexWrap="wrap";p.forEach((x,i)=>{const b=el("div","","capino",c);el("button",x.n,"",b,()=>{D.mia=JSON.parse(JSON.stringify(x.p));metti("mia")});const t=el("button","✕","via",b,()=>{if(confirm("Eliminare «"+x.n+"»?")){p.splice(i,1);salva();disegna(true)}});t.setAttribute("aria-label","Elimina "+x.n)})}
+  const g=el("section","","",fo);el("h2","Movimento","",g);cursore(g,"Vento su capelli e gonne",0,1,.05,D.vento||0,x=>x?perc(x):"fermo",x=>{D.vento=x});
+  if(D.posa!=="ferma"&&D.posa!=="mia")scelte(g,[[true,"Ti guarda"],[false,"Sguardo libero"]],x=>x===D.guarda,x=>{D.guarda=x;salva();disegna(true)})},
+
+ texture(){
+  const c=el("section","","",fo);el("h2","Pelle, capelli e viso","",c);
+  voceTexture(c,"pelle","Pelle","Una mappa, o un pacchetto con colore e lucido insieme");voceTexture(c,"capelli","Capelli","In alto le radici, in basso le punte");voceTexture(c,"occhi","Occhi","Un'iride quadrata, vista di fronte");voceTexture(c,"labbra","Labbra","Copre le labbra");
+  el("button","Scarica il foglio della pelle da colorare","link",c,foglioUV);el("small","Le immagini restano in questo browser e non entrano nel backup.","",c);
+  const l=Object.values(D.v).filter(x=>!["Parrucche","Beauty"].includes(x.c));
+  if(l.length){const s=el("section","","",fo);el("h2","Capi che indossa","",s);l.forEach(x=>voceTexture(s,chiaveCapo(x),x.n,"Stoffa del sito"))}
+  const m=el("section","","",fo),rm=()=>{m.replaceChildren();cartaMio(m,rm);if(vivo)vivo.aggiorna()};cartaMio(m,rm)},
+
+ scena(){
+  const s=el("section","","",fo);el("h2","Ambiente","",s);scelte(s,M3.SCENE,x=>x===D.scena,x=>{D.scena=x;if(sfilata)sfilata.scena=x;salva();if(vivo)vivo.palco();disegna(true)});
+  const q=el("section","","",fo);el("h2","Qualità","",q);scelte(q,[["auto","Automatica"],["leggera","Leggera"],["alta","Alta"],["massima","Massima 8K"]],x=>x===D.qualita,x=>{D.qualita=x;salva();camerino()});
+  el("p","Massima 8K scarica circa 110 MB per ogni stoffa la prima volta, poi resta nella memoria del browser. Serve una buona scheda grafica.","",q);
+  const p=el("section","","",fo);el("h2","Look e sfilata","",p);const d=el("div","","due",p);
   el("button","Sorprendimi","vuoto",d,()=>{if(sfilata)finisci();D.v=lookCasuale();salva();rifai()});
   el("button",sfilata?"Ferma la sfilata":"Avvia la sfilata","btn",d,()=>{
    if(sfilata)return finisci();
-   sfilata={i:-1,v:D.v,posa:D.posa,scena:D.scena,dopo:mostraAddosso,fine(){if(box.isConnected){if(vivo){vivo.palco();vivo.aggiorna()}mostraRegia();mostraAddosso()}}};
-   D.posa="passerella";D.scena="passerella";if(vivo){vivo.palco();vivo.aggiorna()}mostraRegia();mostraAddosso();scrollTo({top:0,behavior:"smooth"})});
-  if(sfilata)el("small",(dati.looks||[]).length?"Sfilano i look del tuo Lookbook. Cambiano in fondo alla passerella.":"Il Lookbook è vuoto: sfilano look a sorpresa. Salvane qualcuno per vederli qui.","",regia)}
- function mostraAddosso(){
-  addosso.replaceChildren();const l=Object.entries(D.v);
-  el("h2",l.length?"Cosa indossa":"Tocca un capo per vestirla","",addosso);
-  if(!l.length)return;
-  const c=el("div","","chip",addosso);
-  l.forEach(([p,x])=>el("button",(NOMI_POSTI[p]||p)+": "+x.n+" ✕","",c,()=>{delete D.v[p];salva();rifai()}));
-  const d=el("div","","due",addosso);
-  el("button","Togli tutto","vuoto",d,()=>{D.v={};salva();rifai()});
-  el("button","Salva look","btn",d,()=>{dati.looks=dati.looks||[];dati.looks.unshift({nome:"Look dal Camerino",pezzi:l.map(([,x])=>({n:x.n,c:x.c})),d:Date.now()});salva();petali();alert("Salvato nel Lookbook.")})}
- function mostraScelta(){
-  scelta.replaceChildren();
-  scelte(scelta,[["lib","Libreria"],["miei","I miei capi"]],x=>x===fonteP,x=>{fonteP=x;quanti=30;mostraScelta()});
-  const s=el("div","","scorri",scelta);
-  SEZ.filter(x=>fonteP==="miei"||LIB[x]).forEach(x=>el("button",x,x===repartoP?"on":"",s,()=>{const q=s.scrollLeft;repartoP=x;cercaP="";quanti=30;mostraScelta();scelta.querySelector(".scorri").scrollLeft=q}));
-  const q=el("input","","",scelta);q.type="search";q.placeholder="Cerca in "+repartoP;q.value=cercaP;q.setAttribute("aria-label","Cerca un capo");
-  const zona=el("div","","",scelta);
-  const riempi=()=>{
-   zona.replaceChildren();
-   const tutti=(fonteP==="miei"?dati.capi.filter(x=>x.c===repartoP).map(x=>({n:x.n,c:x.c})):(LIB[repartoP]||[]).map(x=>({n:x.n,c:repartoP,k:x.k})))
-    .filter(x=>x.n.toLowerCase().includes(cercaP.toLowerCase())&&posto({n:x.n,c:x.c,k:x.k||figura(x.n,x.c)}));
-   if(!tutti.length)return el("p","Nessun capo da provare qui.","",zona);
-   const l=tutti.slice(0,quanti);vetrina(zona,l);
-   [...zona.querySelectorAll(".capo")].forEach((a,i)=>{const b=a.querySelector(".foto");b.setAttribute("aria-label","Prova "+l[i].n);b.onclick=()=>{indossa(l[i]);rifai()}});
-   if(tutti.length>quanti)el("button","Mostra altri","vuoto",zona,()=>{quanti+=30;riempi()})};
-  q.oninput=()=>{cercaP=q.value;quanti=30;riempi()};riempi()}
- mostraRegia();mostraAddosso();mostraScelta();cartaTexture(txz);
- const k=card("Le misure");
- const co=el("div","","",k);const disegnaCorpo=()=>{co.replaceChildren();el("p","Corpo","",co);scelte(co,[["donna","Donna"],["trans","Trans"]],x=>x===D.corpo,x=>{D.corpo=x;salva();disegnaCorpo();if(vivo)vivo.aggiorna()});
-  if(D.corpo==="trans"){const e=el("label","Rilievo sotto l'intimo","campo",co),i=el("input","","",e);i.type="range";i.min=.15;i.max=1;i.step=.05;i.value=D.rilievo;i.oninput=()=>{D.rilievo=+i.value;if(vivo)vivo.aggiorna()};i.onchange=salva}};disegnaCorpo();
- [["Seno","seno",0,2],["Sedere","sedere",.4,2],["Fianchi","fianchi",.88,1.22],["Vita","vita",.82,1.15],["Spalle","spalle",.92,1.08]].forEach(([t,x,a,b])=>{
-  D[x]=Math.max(a,Math.min(b,D[x]));
-  const e=el("label",t,"campo",k),i=el("input","","",e);i.type="range";i.min=a;i.max=b;i.step=.01;i.value=D[x];
-  i.oninput=()=>{D[x]=+i.value;if(vivo)vivo.aggiorna()};i.onchange=salva});
- const vi=card("Il viso");[...VISO,["Sorriso","vsorriso"]].forEach(([t,x])=>{const e=el("label",t,"campo",vi),i=el("input","","",e);i.type="range";i.min=-1;i.max=1;i.step=.05;i.value=D[x];i.oninput=()=>{D[x]=+i.value;if(vivo)vivo.aggiorna()};i.onchange=salva});
- const tv=el("div","","",vi);const disegnaVolto=()=>{tv.replaceChildren();el("p","Trucco","",tv);scelte(tv,[[.12,"Acqua e sapone"],[.6,"Leggero"],[1,"Da sera"]],x=>x===D.trucco,x=>{D.trucco=x;salva();disegnaVolto();if(vivo)vivo.aggiorna()});
-  el("p","Occhi","",tv);const t=el("div","","toni",tv);IRIDI.forEach((c,i)=>{const b=el("button","",D.iride===c?"on":"",t,()=>{D.iride=c;salva();disegnaVolto();if(vivo)vivo.aggiorna()});b.style.background=c;b.setAttribute("aria-label","Colore occhi "+(i+1))})};disegnaVolto();
- const mio=el("div","","",tuoi);const rifaiMio=()=>{mio.replaceChildren();cartaMio(mio,rifaiMio);if(vivo)vivo.aggiorna()};cartaMio(mio,rifaiMio);
- [["Pelle","pelle",PELLI],["Capelli senza parrucca","chioma",CAPELLI]].forEach(([t,x,l])=>{
-  el("p",t,"",k);const r=el("div","","toni",k);
-  l.forEach((c,i)=>{const b=el("button","",D[x]===c?"on":"",r,()=>{D[x]=c;salva();[...r.children].forEach(z=>z.className="");b.className="on";if(vivo)vivo.aggiorna()});b.style.background=c;b.setAttribute("aria-label",t+" "+(i+1))})});
- el("p","Modello: MakeHuman e CharacterCreator, licenza CC0","fonte");
- apriScena(box)}
+   sfilata={i:-1,v:D.v,posa:D.posa,scena:D.scena,dopo:disegnaIndosso,fine(){if(box.isConnected){if(vivo){vivo.palco();vivo.aggiorna()}disegna(true);disegnaIndosso();comandiPosa()}}};
+   D.posa="passerella";D.scena="passerella";if(vivo){vivo.palco();vivo.aggiorna()}disegna(true);disegnaIndosso();comandiPosa()});
+  if(sfilata)el("small",(dati.looks||[]).length?"Sfilano i look del tuo Lookbook. Cambiano in fondo alla passerella.":"Il Lookbook è vuoto: sfilano look a sorpresa. Salvane qualcuno per vederli qui.","",p);
+  el("p","Modello: MakeHuman e CharacterCreator. Stoffe e luci: Poly Haven. Licenza CC0.","fonte",fo)}};
+ function disegna(resta){const y=pan.scrollTop,w=scrollY;disegnaSchede();disegnaIndosso();fo.replaceChildren();FOGLI[schedaP]();if(resta){pan.scrollTop=y;scrollTo(0,w)}}
+ disegna();comandiPosa();
+ apriScena(box).then(()=>{if(vivo)vivo.suPosa=()=>{comandiPosa();if(schedaP==="posa")disegna(true)}})}
 
 // Gli aggiornamenti in sottofondo (foto dei negozi) non devono chiudere il Camerino aperto
 const mostra0=mostra;mostra=function(r){if(r===true&&app.querySelector(".scena"))return;return mostra0(r)};
@@ -832,7 +935,8 @@ function contorno(p){
  p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
  const giro=l=>{const o=[];l.forEach(c=>{while(o.length>1){const a=o[o.length-2],b=o[o.length-1];if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)break;o.pop()}o.push(c)});o.pop();return o};
  return[...giro(p),...giro(p.slice().reverse())]}
-const metroSu=()=>{const d=stato3();return d.metro===undefined?d.posa==="ferma":d.metro};
+let ultimeMisure=null;function scriviMisure(t){if(!ultimeMisure)return;t.replaceChildren();Object.entries(ultimeMisure).filter(x=>x[1]).forEach(([k,x])=>{const b=el("div","","",t);el("strong",String(Math.round(x.l*100)),"",b);el("span",k,"",b)})}
+const metroSu=()=>{const d=stato3();return!!d.metro};
 function misura(gruppo,q){
  const {W,G,pelle}=corpoG,n=pelle.geometry.attributes.position.count;
  const corpo=gruppo.children.find(m=>m.geometry.attributes.position.count===n&&!m.geometry.attributes.taglio);if(!corpo)return;
@@ -845,7 +949,7 @@ function misura(gruppo,q){
  const scegli=(da,fino,meglio)=>{let m=null;for(let y=da;y<=fino;y+=.008){const x=livello(y);if(x&&(!m||meglio(x.l,m.l)))m=x}return m};
  const r={Seno:livello(yB),Sottoseno:livello(yB-.08),Vita:scegli(yV-.06,yV+.07,(x,y)=>x<y),Fianchi:scegli(yA-.09,yA+.04,(x,y)=>x>y)};
  const t=document.getElementById("misure-cm");
- if(t)t.textContent=Object.entries(r).filter(x=>x[1]).map(([k,x])=>k+" "+Math.round(x.l*100)).join(" · ")+" cm";
+ ultimeMisure=r;if(t)scriviMisure(t);
  if(!metroSu())return;
  Object.values(r).filter(Boolean).forEach(({y,c})=>{
   const cx=c.reduce((s,p)=>s+p[0],0)/c.length,cz=c.reduce((s,p)=>s+p[1],0)/c.length;
@@ -854,13 +958,6 @@ function misura(gruppo,q){
   m.frustumCulled=false;gruppo.add(m)})}
 const costruisci0=costruisci;
 costruisci=function(gruppo,te,capelli){const q=costruisci0(gruppo,te,capelli);try{misura(gruppo,q)}catch(e){}return q};
-const camerino0=camerino;
-camerino=function(){
- camerino0();
- const k=app.querySelector(".card");if(!k)return;
- const D=stato3(),t=el("p","Calcolo le misure…","",k);t.id="misure-cm";t.setAttribute("role","status");t.style.fontWeight="600";
- const riga=el("div","","",k);k.insertBefore(riga,k.children[1]);k.insertBefore(t,k.children[1]);
- const disegna=()=>{riga.replaceChildren();scelte(riga,[[true,"Metro visibile"],[false,"Nascosto"]],x=>x===metroSu(),x=>{D.metro=x;salva();disegna();if(vivo)vivo.aggiorna()})};disegna()};
  // Ignora le regolazioni danneggiate, così il corpo non si deforma mai
 const cuoci0=cuoci;
 cuoci=function(m,w){
