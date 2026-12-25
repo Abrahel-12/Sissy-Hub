@@ -92,8 +92,8 @@ function nota(c,uscita,quando,forte){
  else if(c.suono==="cuore"){colpo("sine",forte?95:80,.16,1);colpo("sine",70,.14,.7,.14)}
  else colpo("triangle",forte?980:700,.08,.9)}
 
-async function avvia(){
- const c={...conf(),fasi:conf().fasi.map(f=>({...f}))};
+async function avvia(extra){
+ const c={...conf(),fasi:conf().fasi.map(f=>({...f})),...(extra&&extra.modo?extra:{})};
  if(c.modo==="mio"&&!c.fasi.some(f=>f.b>0))return alert("Aggiungi almeno una fase con una velocità.");
  // L'audio va sbloccato subito, mentre il tocco è ancora valido
  try{
@@ -133,7 +133,7 @@ async function avvia(){
   if(t<0)return;
   const v=velocita(c,t,durata,sorte),attiva=v>0;
   bat.textContent=attiva?Math.round(v):"—";
-  if(attiva!==ultimaFase||t>cambioFrase){ultimaFase=attiva;cambioFrase=t+12;frase.textContent=caso(attiva?FRASI_ON:FRASI_OFF)}
+  if(attiva!==ultimaFase||t>cambioFrase){ultimaFase=attiva;cambioFrase=t+12;frase.textContent=caso(attiva?c.frasi||FRASI_ON:FRASI_OFF)}
   const r=Math.ceil(durata-t);
   if(l.length||t>4)alto.textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0");
   const n=Math.floor(t/c.ogni);if(n!==ultima){ultima=n;mostraFoto(n)}}
@@ -148,7 +148,8 @@ async function avvia(){
   uscita.disconnect();if(sveglia)sveglia.release().catch(()=>{});
   p.remove();daLiberare.forEach(u=>URL.revokeObjectURL(u));
   if(safe)return coccole();
-  if(!completa)return apri();
+  if(!completa)return c.torna?c.torna():apri();
+  if(c.finito){pulisci();testa("Sessione finita",c.verdetto,"madame");const k=card("Prenditi un momento","Respira, bevi un po' d'acqua e mettiti comoda.");el("button","Segna il giorno come fatto","btn",k,c.finito);el("button","Non ancora","link",k,c.torna);return}
   dati.obb++;salva();petali();pulisci();
   testa("Sessione finita",c.ver?caso(VERDETTI):"Sei stata bravissima.","madame",true);
   const k=card("Prenditi un momento","Respira, bevi un po' d'acqua e mettiti comoda.");
@@ -212,6 +213,7 @@ function apri(resta){
  el("button","Inizia la sessione","btn",k,avvia);
  if(resta===true){app.className="fermo";scrollTo(0,y)}}
 
+window.RITMO={avvia};
 const madame0=pagine.madame;
 pagine.madame=function(){
  madame0();
