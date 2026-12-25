@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rosa Hub">
+<meta name="theme-color" content="#ffedf3">
+<meta name="robots" content="noindex">
+<title>Rosa Hub</title>
+<style>
+:root{--rosa:#c93678;--prugna:#54214d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--prugna);font:17px/1.5 -apple-system,sans-serif;
+ background:linear-gradient(#ffedf3,#e9dcfd) fixed}
+main{max-width:600px;margin:auto;
+ padding:calc(24px + env(safe-area-inset-top)) 18px calc(110px + env(safe-area-inset-bottom))}
+h1,h2{font-family:Didot,Georgia,serif;line-height:1.2;margin:0 0 14px}
+h1{font-size:34px}h2{font-size:22px}
+.card{background:#ffffffdd;border-radius:24px;padding:18px;margin-bottom:16px;
+ box-shadow:0 6px 20px #c9367820}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;padding:12px;border:1px solid #e6b9d0;border-radius:14px;
+ background:#fff;margin-bottom:12px}
+.btn{width:100%;padding:14px;border:0;border-radius:99px;background:var(--rosa);color:#fff;font-weight:600}
+.riga{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 0}
+.griglia{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.griglia button{border:0;text-align:left;margin:0;font-family:Didot,Georgia,serif;font-size:19px}
+.griglia span{display:block;font-size:32px}
+progress{width:100%;accent-color:var(--rosa)}
+.nota{white-space:pre-wrap;overflow-wrap:anywhere}
+.link{border:0;background:none;color:var(--rosa);padding:8px 0}
+nav{position:fixed;inset:auto 0 0;display:flex;background:#fffffff2;
+ padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;border:0;background:none;font-size:13px;opacity:.65}
+nav button.on{opacity:1;color:var(--rosa);font-weight:700}
+nav span{display:block;font-size:23px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+const FRASI=["La tua femminilità è tua: vivila come vuoi.","Un passo alla volta, con grazia.",
+"Oggi concediti di essere delicata.","Non devi essere perfetta per sentirti bella.",
+"Il tuo ritmo è quello giusto."];
+const MISSIONI=["Skincare con calma","Indossa un dettaglio femminile",
+"10 minuti di pratica della voce","Cura postura e camminata","Scrivi una riga nel diario"];
+const GUIDE=[
+["💄","Trucco",["Detergi e idrata il viso","Uniforma con poco correttore","Sfuma il blush verso l'alto","Mascara e lip gloss"]],
+["👗","Guardaroba",["Prendi le misure prima di comprare","Parti da tre capi facili da abbinare","Scegli una palette di colori","Aggiungi un accessorio alla volta"]],
+["🎀","Voce",["Riscaldati canticchiando piano","Varia l'intonazione di una frase","Registrati e riascoltati","Fermati se senti dolore o raucedine"]],
+["👠","Portamento",["Rilassa le spalle","Accorcia leggermente il passo","Inizia con tacchi bassi e per poco tempo","Allenati allo specchio"]],
+["✨","Persona e nome",["Scegli un nome che ti emoziona","Descrivila in tre aggettivi","Crea un piccolo rituale per entrare nel ruolo"]],
+["💗","Consenso e limiti",["Decidi i limiti prima di iniziare","Concorda una safeword","Non inviare foto riconoscibili o denaro sotto pressione","Dedica tempo alle coccole dopo"]]];
+const TAB=[["home","🏠","Home"],["guide","📖","Guide"],["diario","💌","Diario"],["profilo","👑","Profilo"]];
+
+let dati={ok:false,nome:"",fatte:{},note:[]},tab="home";
+try{Object.assign(dati,JSON.parse(localStorage.getItem("rosahub")||"{}"))}catch(e){}
+function salva(){try{localStorage.setItem("rosahub",JSON.stringify(dati))}
+ catch(e){alert("Salvataggio non riuscito")}}
+
+const app=document.getElementById("app"),nav=document.getElementById("nav");
+function el(tag,testo,classe,padre,click){
+ const e=document.createElement(tag);
+ if(testo)e.textContent=testo;
+ if(classe)e.className=classe;
+ if(click)e.onclick=click;
+ (padre||app).append(e);return e}
+const giorno=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const oggi=()=>dati.fatte[giorno(new Date())]||[];
+function serie(){
+ const d=new Date();let n=0;
+ if(!oggi().length)d.setDate(d.getDate()-1);
+ while((dati.fatte[giorno(d)]||[]).length){n++;d.setDate(d.getDate()-1)}
+ return n}
+
+const pagine={
+ home(){
+  el("h1","Ciao, "+(dati.nome||"cara"));
+  let c=el("section","","card");
+  el("small","Frase del giorno","",c);
+  el("h2",FRASI[new Date().getDate()%FRASI.length],"",c);
+  c=el("section","","card");
+  el("h2","Missioni di oggi · 🔥 "+serie(),"",c);
+  const p=el("progress","","",c);p.max=MISSIONI.length;p.value=oggi().length;
+  MISSIONI.forEach((m,i)=>{
+   const fatta=oggi().includes(i);
+   el("button",(fatta?"💖 ":"🤍 ")+m,"riga",c,()=>{
+    dati.fatte[giorno(new Date())]=fatta?oggi().filter(x=>x!==i):[...oggi(),i];
+    salva();mostra()})})},
+ guide(){
+  el("h1","Guide");
+  const g=el("div","","griglia");
+  GUIDE.forEach(x=>{
+   const b=el("button","","card",g,()=>dettaglio(x));
+   el("span",x[0],"",b);b.append(x[1])})},
+ diario(){
+  el("h1","Diario");
+  let c=el("section","","card");
+  const u=el("select","","",c);u.setAttribute("aria-label","Umore");
+  ["🌸 Dolce","💖 Felice","✨ Sicura","🌙 Tranquilla","🌧️ Giù"].forEach(x=>el("option",x,"",u));
+  const t=el("textarea","","",c);t.rows=4;t.placeholder="Come ti senti oggi?";
+  el("button","Salva","btn",c,()=>{
+   if(!t.value.trim())return;
+   dati.note.unshift({d:Date.now(),u:u.value,t:t.value.trim()});salva();mostra()});
+  dati.note.forEach((n,i)=>{
+   c=el("section","","card");
+   el("small",n.u+" · "+new Date(n.d).toLocaleString("it-IT"),"",c);
+   el("div",n.t,"nota",c);
+   el("button","Elimina","link",c,()=>{
+    if(confirm("Eliminare questa pagina?")){dati.note.splice(i,1);salva();mostra()}})})},
+ profilo(){
+  el("h1","Profilo");
+  const c=el("section","","card");
+  el("h2","Il tuo nome","",c);
+  const n=el("input","","",c);n.value=dati.nome;n.placeholder="Nome";
+  el("button","Salva","btn",c,()=>{dati.nome=n.value.trim();salva();tab="home";mostra()});
+  el("p","Diario e missioni restano su questo dispositivo.","",c);
+  el("button","Cancella tutti i dati","link",c,()=>{
+   if(confirm("Cancellare tutto?")){dati={ok:false,nome:"",fatte:{},note:[]};salva();tab="home";mostra()}})}
+};
+function dettaglio(g){
+ app.replaceChildren();
+ el("button","‹ Guide","link",app,mostra);
+ el("h1",g[0]+" "+g[1]);
+ const o=el("ol","",'',el("section","","card"));
+ g[2].forEach(p=>el("li",p,"",o));scrollTo(0,0)}
+function benvenuto(){
+ el("h1","🎀 Rosa Hub");
+ const c=el("section","","card");
+ el("p","Uno spazio privato per esplorare la tua femminilità. Riservato a persone adulte.","",c);
+ const n=el("input","","",c);n.placeholder="Come vuoi essere chiamata?";
+ el("button","Ho almeno 18 anni, entra","btn",c,()=>{
+  dati.ok=true;dati.nome=n.value.trim();salva();mostra()})}
+function mostra(){
+ app.replaceChildren();nav.replaceChildren();nav.hidden=!dati.ok;
+ nav.style.display=dati.ok?"flex":"none";
+ if(!dati.ok)return benvenuto();
+ TAB.forEach(([id,icona,nome])=>{
+  const b=el("button","",id===tab?"on":"",nav,()=>{tab=id;mostra();scrollTo(0,0)});
+  el("span",icona,"",b);b.append(nome)});
+ pagine[tab]()}
+mostra();
+</script>
+</body>
+</html>
