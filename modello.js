@@ -380,6 +380,8 @@ function costruisci(gruppo,te,capelli){
  else{veste(slip(yA+.03,1.1),.0018,DI());}
  if(haSopra)veste((i,x,y,z)=>Math.min(coppe(i,x,y,z)-.012,1),.0009,null,base());
  else if(!V.abito&&!V.top){veste(coppe,.0022,DI());spalline(DI(),yB+.055,.0022)}
+ // Sotto a un abito o a un top, anche velati, il seno ha sempre la sua fodera
+ else veste((i,x,y,z)=>Math.min(coppe(i,x,y,z)-.012,1),.0009,null,base());
  if(I){
   const m=I.n,f=I.k[0];
   if(/Babydoll|Sottoveste/.test(m)){veste(slip(yA+.03,1.1),.002,I);veste(bustoFn(yA+.06,yB+.05),.005,I);const g=gonna(I,yVita,orloMini,{flare:1.1,pieghe:.03,off:.01});g.material.transparent=true;g.material.opacity=.66;spalline(I,yB+.05,.005)}
