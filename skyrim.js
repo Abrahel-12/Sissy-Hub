@@ -137,10 +137,10 @@ async function converti(file,lucidoF,S,dico){
   const v={uTipo:tipo,uOff:[0,0],uS:1,uFlip:0,uLod:0,uH:h,uN:1,...un};for(const k in v){const l=gl.getUniformLocation(p,k);if(!l)continue;const a=v[k];if(k==="uBGR"||k==="uTipo")gl.uniform1i(l,a);else if(Array.isArray(a))gl["uniform"+a.length+"fv"](l,a);else gl.uniform1f(l,a)}
   gl.drawArrays(gl.TRIANGLES,0,3)};
  const leggiP=(n,w,tex,un)=>{cv.width=cv.height=w;disegna(n,w,w,tex,un);const b=new Uint8Array(w*w*4);gl.readPixels(0,0,w,w,gl.RGBA,gl.UNSIGNED_BYTE,b);return b};
- let zona,tK;const fissaZone=()=>{zona=maschera(tipo);let kz=Float32Array.from(zona);const a=sfoca(kz,U,U,1.2);for(let i=0;i<a.length;i++)a[i]=a[i]>.08?1:0;kz=sfoca(a,U,U,4);tK=num(kz,U,U,1)};
+ let zona,tK;const fissaZone=()=>{zona=new Uint8Array(U*U);let kz=Float32Array.from(zona);const a=sfoca(kz,U,U,1.2);for(let i=0;i<a.length;i++)a[i]=a[i]>.08?1:0;kz=sfoca(a,U,U,4);tK=num(kz,U,U,1)};
  // Prepara un foglio: copia piccola, zone uniformi e sfondo morbido
  const piccola=s=>{const l=s.mip?Math.max(0,Math.log2(s.w/U)-2):0,b=leggiP("media",U,{uSrc:s},{uLod:l,uN:s.mip?4:Math.min(12,Math.ceil(s.w/U)),uBGR:s.bgr}),p=[0,1,2].map(c=>{const a=new Float32Array(U*U);for(let i=0;i<a.length;i++)a[i]=b[i*4+c]/255;return a});return p};
- const prepara=s=>{const p=piccola(s);riempi(p,zona);return{uSrc:s,uK:tK,uPic:num(uniti(p.map(a=>sfoca(a,U,U,2))),U,U,4),uBas:num(uniti(p.map(a=>sfoca(a,U,U,4))),U,U,4)}};
+ const prepara=s=>{const p=piccola(s);/* riempi(p,zona);*/return{uSrc:s,uK:tK,uPic:num(uniti(p.map(a=>sfoca(a,U,U,2))),U,U,4),uBas:num(uniti(p.map(a=>sfoca(a,U,U,4))),U,U,4)}};
  const Q=512,kk=new Float32Array(Q*Q),gw=new Float32Array(Q*Q);for(let y=0;y<Q;y++)for(let x=0;x<Q;x++){const i=(y*2*M+x*2)*4;kk[y*Q+x]=ma.al[i+3]>250&&ma.al[i]<5?1:0;gw[y*Q+x]=ma.al[i+1]/255}
  const su=(a,k,s,def)=>{const n=a.length,t=new Float32Array(n);for(let i=0;i<n;i++)t[i]=a[i]*k[i];const A=sfoca(t,Q,Q,s),B=sfoca(k,Q,Q,s);for(let i=0;i<n;i++){const f=Math.min(1,B[i]/.02);t[i]=B[i]>1e-5?A[i]/B[i]*f+def*(1-f):def}return t};
  const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),LOD=(s,w)=>s.mip?Math.max(0,Math.log2(s.w/w)):0;
