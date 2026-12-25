@@ -686,4 +686,63 @@ const primiToys=setInterval(()=>{
   if(localStorage.getItem("rosahub-cat-toys")==="1")return;
   localStorage.setItem("rosahub-cat-toys","1")}catch(e){return}
  if(!(cat.Toys||[]).length)caricaToys()},500);
+ // Più calze
+const NEGOZI_CALZE=[
+{n:"Simply Hosiery",d:"simplyhosieryonline.co.uk",s:"",p:5,sicuro:1},
+{n:"Oh So Luxe",d:"www.ohsoluxe.co.uk",s:"",p:5,sicuro:1},
+{n:"The Hosiery Box",d:"hosierybox.com",s:"",p:4,sicuro:1},
+{n:"Mayfair Stockings",d:"www.mayfairstockings.com",s:"",p:3,sicuro:1},
+{n:"Moody MuMu",d:"moodymumu.com",s:"",p:3,sicuro:1},
+{n:"Swedish Stockings",d:"swedishstockings.com",s:"",p:2,sicuro:1},
+{n:"Saint Sass",d:"saintsass.com",s:"",p:1,sicuro:1},
+{n:"Pixie Sparkle",d:"pixiesparkleshop.com",s:"",p:3,sicuro:1},
+{n:"Kixies",d:"kixies.com",s:"Calze",p:1,sicuro:1}];
+NEGOZI.push(...NEGOZI_CALZE);
+REGOLE.Calze=regola(`bodystocking|Bodystocking|collant
+crotchless|open (tights|gusset)|Collant aperti|collant
+suspender.*tights|garter.*tights|Collant effetto reggicalze|collant
+tights?\\b|pantyhose|Collant|collant
+hold.?ups?|stay.?ups?|thigh.?high|Autoreggenti|alte
+leg ?warmer|Scaldamuscoli|scalda
+over.the.knee|Parigine|alte
+knee.?high|\\bknee\\b|Calzettoni|parigine
+stocking|Calze da reggicalze|alte
+sock|Calzini|corte
+.|Calze|alte`);
+const CALZE_NO=/child|\bkids?\b|toddler|\bmen'?s\b|maternity|support|diabetic|compression|cotton|thermal|fleece|merino|wool|cashmere|\bliners?\b|invisible|footsie|no.?show|leggings?|wash bag|\bbag\b|gloves?$/i;
+const DETTAGLI_CALZE=[["fish.?net|\\bnet\\b|whale","a rete"],["lace","in pizzo"],["seam","con riga"],["polka|\\bdots?\\b|spot","a pois"],["strip","a righe"],["\\bbows?\\b","con fiocco"],["heart","con cuori"],["floral|flower|\\brose","a fiori"],["glitter|sparkl|shimmer|lurex","luccicanti"],["rhinestone|crystal|diamante|jewel|embellish","con strass"],["gloss|shin(e|y)","lucide"],["opaque","coprenti"],["sheer","velate"],["cuban","con tallone cubano"],["leopard|animal|zebra","animalier"],["satin","in raso"],["vintage|retro","vintage"],["ruffle|frill","con volant"],["\\bwet|latex|vinyl|leather","effetto lucido"],["pattern|jacquard","fantasia"]].map(x=>[new RegExp(x[0],"i"),x[1]]);
+
+const inStile2=inStile;
+inStile=function(p,s){return s==="Calze"?!CALZE_NO.test((p.title||"")+" "+(p.product_type||""))&&inStile2(p,s):inStile2(p,s)};
+const battezza2=battezza;
+battezza=function(p,s,usati){
+ if(s!=="Calze")return battezza2(p,s,usati);
+ const t=p.title,r=REGOLE.Calze.find(x=>x.re.test(t)),c=coloreDi(p),den=/(\d{1,3})\s*-?\s*(?:den(?:ier)?\b|d\b)/i.exec(t);
+ const det=DETTAGLI_CALZE.filter(d=>d[0].test(t)).map(d=>d[1]),base=r.nome+(den?" "+den[1]+" den":""),coda=c?" · "+c[1]:"";
+ let n="";
+ for(let q=Math.min(2,det.length);q<=Math.min(4,det.length);q++){n=[base,...det.slice(0,q)].join(" ")+coda;if(!usati.has(n))break}
+ if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
+ usati.add(n);
+ const fant=/a rete/.test(n)?"r":/in pizzo/.test(n)?"z":/a pois/.test(n)?"p":/a righe/.test(n)?"s":/a fiori/.test(n)?"f":/luccic|strass/.test(n)?"l":/animalier/.test(n)?"a":"-";
+ return{n,k:[r.forma,c?c[2]:"n",fant],q:r.nome}};
+
+// Aggiunge nuovi negozi senza toccare i capi già presenti
+async function aggiungiNegozi(lista){
+ if(inCorso)return;
+ inCorso=true;problema="";
+ const nuovo={},usati={},conto={};
+ ORDINE.forEach(s=>{nuovo[s]=[...(cat[s]||[])];usati[s]=new Set(nuovo[s].map(x=>x.n))});
+ for(const z of lista){
+  faccio=z.n;stato();
+  try{conto[z.n]=smista(await leggiNegozio(z),nuovo,usati,"")}catch(e){conto[z.n]=-1}}
+ inCorso=false;faccio="";cat=nuovo;esiti={...esiti,...conto};
+ try{localStorage.setItem("rosahub-esiti",JSON.stringify(esiti))}catch(e){}
+ applica();await salvaCat();aggiornaPagina()}
+const primeCalze=setInterval(()=>{
+ if(!caricato||inCorso||!totale())return;
+ clearInterval(primeCalze);
+ try{
+  if(localStorage.getItem("rosahub-cat-calze")==="1")return;
+  localStorage.setItem("rosahub-cat-calze","1")}catch(e){return}
+ aggiungiNegozi(NEGOZI_CALZE)},900);
 })();
