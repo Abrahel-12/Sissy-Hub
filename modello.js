@@ -790,6 +790,16 @@ function voceTexture(c,k,nome,nota){
   el("button","Togli la mia texture","link",o,async()=>{delete D.tx[k];usaM(true,s=>s.delete("tx:"+k)).catch(()=>{});if(k==="pelle"){delete D.tx["pelle-lucido"];usaM(true,s=>s.delete("tx:pelle-lucido")).catch(()=>{})}salva();ridisegna()})};
  fai()}
 
+// Texture del corpo di Skyrim: skyrim.js la ridisegna sul foglio della pelle del sito
+function vocePelleSkyrim(c,poi){
+ const b=el("div","","voce-tx",c),t=el("div","","testo-tx",b);el("strong","Pelle di Skyrim","",t);const nota="Il corpo femminile del gioco, in .dds, PNG o JPG. Le zone intime restano lisce",st=el("span",nota,"",t);st.setAttribute("role","status");
+ const l=el("label","Carica","carica-tx",b),f=el("input","","",l);f.type="file";f.accept=".dds,image/*";f.multiple=true;f.setAttribute("aria-label","Pelle di Skyrim");
+ f.onchange=async()=>{const q=[...f.files];if(!q.length)return;f.disabled=true;
+  try{const x=window.SKYRIM.scegli(q),r=await window.SKYRIM.converti(x.colore,x.lucido,fine()?8192:2048,m=>{st.textContent=m}),D=stato3();D.tx=D.tx||{};
+   await usaM(true,s=>{s.put(r.pelle,"tx:pelle");return s.put(r.lucido,"tx:pelle-lucido")});const v=Date.now();D.tx.pelle={cm:20,modo:"mappa",v,tinta:true,luce:.6,nome:"Skyrim, "+x.colore.name.replace(/\.\w+$/,"").replace(/[_-]+/g," ")};D.tx["pelle-lucido"]={v};
+   salva();poi();if(vivo)vivo.aggiorna();st.textContent=r.conLucido?"Pelle e lucido pronti. Ora li indossa.":"Pelle pronta. Per i riflessi scegli insieme anche il file che finisce in _s."}
+  catch(e){st.textContent="Non riesco a usarla: "+(e&&e.message||"errore sconosciuto")+"."}f.disabled=false;f.value=""}}
+
 // ---------- Look automatici e sfilata ----------
 const unoDi=l=>l[Math.floor(Math.random()*l.length)];
 function vesti(pezzi){const v={};pezzi.forEach(x=>{const it={n:x.n,c:x.c,k:x.k||figura(x.n,x.c)},p=posto(it);if(p&&!v[p])v[p]=it});if(v.abito){delete v.top;delete v.gonna}return v}
@@ -900,7 +910,7 @@ function camerino(){
 
  texture(){
   const c=el("section","","",fo);el("h2","Pelle, capelli e viso","",c);
-  voceTexture(c,"pelle","Pelle","Una mappa, o un pacchetto con colore e lucido insieme");voceTexture(c,"capelli","Capelli","In alto le radici, in basso le punte");voceTexture(c,"occhi","Occhi","Un'iride quadrata, vista di fronte");voceTexture(c,"labbra","Labbra","Copre le labbra");
+  const vp=el("div","","",c),rp=()=>{vp.replaceChildren();voceTexture(vp,"pelle","Pelle","Una mappa, o un pacchetto con colore e lucido insieme")};rp();vocePelleSkyrim(c,rp);voceTexture(c,"capelli","Capelli","In alto le radici, in basso le punte");voceTexture(c,"occhi","Occhi","Un'iride quadrata, vista di fronte");voceTexture(c,"labbra","Labbra","Copre le labbra");
   el("button","Scarica il foglio della pelle da colorare","link",c,foglioUV);el("small","Le immagini restano in questo browser e non entrano nel backup.","",c);
   const l=Object.values(D.v).filter(x=>!["Parrucche","Beauty"].includes(x.c));
   if(l.length){const s=el("section","","",fo);el("h2","Capi che indossa","",s);l.forEach(x=>voceTexture(s,chiaveCapo(x),x.n,"Stoffa del sito"))}
