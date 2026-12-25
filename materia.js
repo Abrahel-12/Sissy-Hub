@@ -211,15 +211,16 @@ const KK=`
  vec3 tg=normalize(vTan);float tl=dot(tg,directLight.direction),sl=sqrt(max(0.,1.-tl*tl));vec3 hh=normalize(directLight.direction+geometryViewDir);
  vec3 t1=normalize(tg+geometryNormal*(-.09+vCas*.1)),t2=normalize(tg+geometryNormal*(.13+vCas*.12));float h1=dot(t1,hh),h2=dot(t2,hh);
  float om=smoothstep(-.35,.55,dot(geometryNormal,directLight.direction));
- vec3 sp=vec3(.115)*pow(sqrt(max(0.,1.-h1*h1)),150.)+material.diffuseColor*1.25*pow(sqrt(max(0.,1.-h2*h2)),34.);
+ vec3 sp=vec3(.095)*pow(sqrt(max(0.,1.-h1*h1)),150.)+material.diffuseColor*.72*pow(sqrt(max(0.,1.-h2*h2)),34.);
+ float fr=smoothstep(-.05,.55,dot(geometryNormal,directLight.direction));
  reflectedLight.directDiffuse+=directLight.color*om*(.35+.65*sl)*BRDF_Lambert(material.diffuseColor);
- reflectedLight.directSpecular+=directLight.color*om*sp*(.35+.65*vLun);`;
+ reflectedLight.directSpecular+=directLight.color*fr*sp*(.35+.65*vLun);`;
 function luceCapelli(T,s,f=1){s.fragmentShader=s.fragmentShader.replace("#include <lights_physical_pars_fragment>",T.ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",KK.replace("directSpecular+=","directSpecular+="+f.toFixed(2)+"*")).replace("reflectedLight.directSpecular += irradiance * BRDF_GGX_Multiscatter( directLight.direction, geometryViewDir, geometryNormal, material );","").replace("reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );",""))}
 function capelliBase(T,m0,col,mia){
  const m=new T.MeshStandardMaterial({map:m0.map,color:new T.Color(col).multiplyScalar(1.15),roughness:.62,metalness:0,side:T.DoubleSide,alphaTest:.62,envMapIntensity:.3});
  m.onBeforeCompile=s=>{if(mia)s.uniforms.uMia={value:mia};s.vertexShader="varying float vLun,vCas;varying vec3 vTan;\nattribute vec3 aFilo;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=uv.y;vCas=fract(sin(floor(uv.x*170.)*12.9)*43758.5)-.5;{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f+vec3(0.,1e-5,0.));}");
   s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=.34+.3*smoothstep(0.,.35,vLun);");luceCapelli(T,s,.18)};
- m.customProgramCacheKey=()=>"cap3"+(mia?1:0);return m}
+ m.customProgramCacheKey=()=>"cap5"+(mia?1:0);return m}
 // La calotta dei capelli segue la testa: niente spigoli sul profilo
 function tonda(T,geo){
  const P=geo.attributes.position,n=P.count;let su=-9;for(let i=0;i<n;i++)su=Math.max(su,P.getY(i));const cy=su-.098,l=[];let cz=0,m=0;for(let i=0;i<n;i++)if(P.getY(i)>su-.06){cz+=P.getZ(i);m++}cz/=m||1;
@@ -268,7 +269,7 @@ function filoMat(T,col,mia){
    .replace("#include <project_vertex>","#include <project_vertex>\n{vec3 la=normalize(cross(vTan,normalize(mvPosition.xyz)));float mi=-mvPosition.z*uPx;vPieno=clamp(abs(aInf.x)/mi*1.7,.1,1.);mvPosition.xyz+=la*sign(aInf.x)*(fract(aInf.z*91.7+.5)<=vPieno?max(abs(aInf.x),mi):0.);gl_Position=projectionMatrix*mvPosition;}");
   s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*97.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*="+(mia?".94+.2*vCas":"(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8)")+";").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
   s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>","float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;");luceCapelli(T,s)};
- m.customProgramCacheKey=()=>"filo4"+(mia?1:0);return m}
+ m.customProgramCacheKey=()=>"filo6"+(mia?1:0);return m}
 
 // Occhi umidi e profondi
 // Iride tua: l'immagine si stende sul disco, un occhio alla volta

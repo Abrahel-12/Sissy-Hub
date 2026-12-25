@@ -65,7 +65,7 @@ function tessi(T,m,it,tp,liv){
   sh.vertexShader="attribute vec3 aPie;varying vec3 vPie;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvPie=aPie;");
   sh.fragmentShader="varying vec3 vPie;uniform sampler2D uDet,uPie;uniform float uMed,uDf,uPk;\n"+sh.fragmentShader
    .replace("#include <roughnessmap_fragment>","{float dl=dot(texture2D(uDet,vNormalMapUv).rgb,vec3(.2126,.7152,.0722));diffuseColor.rgb*=mix(1.,clamp(dl/uMed,.3,1.8),uDf);}\n#include <roughnessmap_fragment>")
-   .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP_TANGENTSPACE\nif(vPie.z>.01){vec3 pw=texture2D(uPie,vPie.xy).xyz*2.-1.;normal=normalize(normal+tbn*vec3(pw.xy*uPk*vPie.z,0.));diffuseColor.rgb*=1.-.35*uPk*vPie.z*(1.-pw.z)*4.;}\n#endif")};
+   .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n#ifdef USE_NORMALMAP_TANGENTSPACE\nif(vPie.z>.01){vec3 pw=texture2D(uPie,vPie.xy).xyz*2.-1.;normal=normalize(normal+tbn*vec3(pw.xy*uPk*vPie.z,0.));diffuseColor.rgb*=1.-uPk*vPie.z*(1.-pw.z)*.5;}\n#endif")};
  m.customProgramCacheKey=()=>k()+"ph2";return m}
 
 // ---------- Luce vera ----------
@@ -90,7 +90,7 @@ function capelli(T,col,liv){
  for(let x=0;x<W;x++){const f=R(),v=(f<.16?.5:f<.8?.72+R()*.36:1.12+R()*.4*(1-lu*.5)),ca=(R()-.45)*.16,gr=.86+R()*.1;const m=(b[0]+b[1]+b[2])/3;[0,1,2].forEach(i=>{const s=m+(b[i]-m)*gr;d[x*4+i]=cl(s*v*(1+(i===0?ca:i===2?-ca:0)),2,250)});d[x*4+3]=255}
  g.putImageData(im,0,0);g.drawImage(c,0,0,W,1,0,0,W,H);
  // Radici più scure, lunghezze che schiariscono, punte consumate
- const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,"rgba(12,5,3,.4)");s.addColorStop(.1,"rgba(12,5,3,.24)");s.addColorStop(.38,"rgba(12,5,3,.06)");s.addColorStop(.75,"rgba(255,226,190,"+(.05+.05*lu)+")");s.addColorStop(1,"rgba(255,226,190,"+(.1+.08*lu)+")");g.fillStyle=s;g.fillRect(0,0,W,H);
+ const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,"rgba(12,5,3,.4)");s.addColorStop(.1,"rgba(12,5,3,.24)");s.addColorStop(.38,"rgba(12,5,3,.06)");s.addColorStop(.75,"rgba(255,226,190,"+(.05+.05*lu)+")");s.addColorStop(1,"rgba(255,226,190,"+(.05+.06*lu)+")");g.fillStyle=s;g.fillRect(0,0,W,H);
  for(let i=0;i<W*.8;i++){g.fillStyle=R()<.5?"rgba(0,0,0,.1)":"rgba(255,240,220,.07)";g.fillRect(R()*W,R()*H,1,20+R()*120)}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.userData={tieni:true};capT.set(k,t);if(capT.size>4){const p=capT.keys().next().value;capT.get(p).dispose();capT.delete(p)}return t}
 
