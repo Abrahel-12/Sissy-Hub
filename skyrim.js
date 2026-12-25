@@ -94,7 +94,7 @@ const PASSI={
   vec2 g=vec2(362.5,285.6)+spec(q*900.,vec2(175.8,142.8));vec3 gc=pulita(g,uLod)/max(texture(uPic,g/900.).rgb,.03);float tg=clamp(dot(gc,vec3(1./3.)),.92,1.07);
   vec3 dm=texture(uLo,q).rgb/uMean;float ll=dot(dm,L);dm=ll*(1.+(dm/max(ll,1e-3)-1.)*.62)*tar*rap*pow(tg,1.15);d=mix(d,dm,al.g);
   vec3 m=lin(texture(uMh,q).rgb),h=mix(vec3(.8,.735,.7)*.58+m*.94*.42,vec3(.81,.755,.725)*.58+m*.8*.42,al.b)*(1.+(tg-1.)*.7);
-  O=vec4(srgb(mix(d,h,al.r)),1.);}`,
+  O=comp(q,uLod).x<0.0?vec4(1.,0.,0.,1.):vec4(0.,1.,0.,1.);}`,
  // rilievo nel rosso, lucido nel verde. uA: colore finito, uB: lucido copiato, uSt: mediana, scala, presenza
  lucido:`float m3(vec4 c){return dot(c.rgb,vec3(1./3.));}
  float gr(vec3 c){return dot(c,vec3(.299,.587,.114));}
