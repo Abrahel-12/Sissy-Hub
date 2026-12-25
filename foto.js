@@ -404,4 +404,201 @@ const amplia=setInterval(()=>{
   if(localStorage.getItem("rosahub-cat-ampio")==="1")return;
   localStorage.setItem("rosahub-cat-ampio","1")}catch(e){return}
  if(!NUOVE||!Object.keys(NUOVE).some(s=>(cat[s]||[]).length))scarica()},300);
+ // Solo stile sexy, bimbo e sissy, da più negozi
+const ORDINE=["Lingerie","Abiti","Scarpe","Calze","Parrucche","Top","Gonne","Completi","Accessori","Beauty","Pantaloni","Giacche","Costumi"];
+// d: dominio, s: sezione prevista, p: pagine da 250 prodotti, sicuro: negozio già in stile
+const NEGOZI=[
+{n:"Wigs.com",d:"www.wigs.com",s:"Parrucche",p:3},
+{n:"Playful Promises",d:"playfulpromises.com",s:"Lingerie",p:4,sicuro:1},
+{n:"Honey Birdette",d:"www.honeybirdette.com",s:"Lingerie",p:3,sicuro:1},
+{n:"Dolls Kill",d:"www.dollskill.com",s:"",p:5,sicuro:1},
+{n:"Simmi",d:"simmi.com",s:"Scarpe",p:3,sicuro:1},
+{n:"Public Desire",d:"www.publicdesire.com",s:"Scarpe",p:3,sicuro:1},
+{n:"ColourPop",d:"colourpop.com",s:"Beauty",p:2}];
+let mieiNegozi=[],esiti={};
+try{mieiNegozi=JSON.parse(localStorage.getItem("rosahub-negozi")||"[]");esiti=JSON.parse(localStorage.getItem("rosahub-esiti")||"{}")}catch(e){}
+
+const regola=t=>t.split("\n").map(r=>{const p=r.split("|"),forma=p.pop(),nome=p.pop();return{re:new RegExp(p.join("|"),"i"),nome,forma}});
+REGOLE.Parrucche=regola(`ponytail|Coda posticcia|parrucca
+bang|fringe|Frangia posticcia|parrucca
+topper|hairpiece|extension|clip.?in|Extension|parrucca
+pixie|Parrucca corta|parrucca
+\\bbob\\b|Parrucca a caschetto|parrucca
+long|Parrucca lunga|parrucca
+curl|wav|Parrucca mossa|parrucca
+short|Parrucca corta|parrucca
+lace front|Parrucca lace front|parrucca
+.|Parrucca|parrucca`);
+REGOLE.Scarpe=regola(`over.the.knee|thigh.?high|Cuissardes|stivale
+ankle boot|bootie|Stivaletti|stivale
+boot|Stivali|stivale
+mary.?jane|Mary Jane|jane
+stiletto|spike|Scarpe a spillo|deco
+pump|court|Décolleté|deco
+platform|Scarpe con plateau|plateau
+.|Scarpe col tacco|deco`);
+REGOLE.Lingerie=regola(`babydoll|Babydoll|baby
+garter|suspender|Reggicalze|giarretta
+corset|basque|bustier|Corsetto|corset
+bralette|Bralette|regg
+\\bbras?\\b|Reggiseno|regg
+thong|g-?string|Perizoma|culotte
+pant(y|ies)|brief|knicker|Slip|culotte
+bodysuit|teddy|\\bbody\\b|playsuit|Body|body
+robe|kimono|Vestaglia|vestaglia
+chemise|slip|Sottoveste|slip
+harness|Harness|completo
+\\bset\\b|Completo intimo|completo
+.|Lingerie|completo`);
+REGOLE.Beauty=regola(`gloss|Lip gloss|tubo
+liner|Matita|tubo
+lip|Rossetto|rossetto
+shadow|palette|Ombretto|palette
+blush|Blush|palette
+highlight|Illuminante|vasetto
+mascara|Mascara|tubo
+lash|Ciglia finte|tubo
+nail|Smalto|smalto
+glitter|Glitter|vasetto
+.|Trucco|palette`);
+const CALDO=/mini\b|micro|bodycon|lace(?!.?up)|satin|sheer|mesh|corset|bustier|cut.?out|backless|strapless|halter|plung|deep v|off.?(the.?)?shoulder|\bcrop|\bcami\b|\bslit\b|ruched|sequin|rhinestone|leather|latex|vinyl|\bpvc\b|leopard|pink|\bbow\b|ruffle|feather|\bfur\b|velvet|tulle|\bslip\b|bodysuit|catsuit|fishnet|stiletto|heart|glitter|metallic|\btube\b|strappy|bunny|\bmaid\b|sexy|barbie|bimbo/gi;
+const FORTE=/\bslit\b|bodycon|backless|cut.?out|lace(?!.?up)|satin|sheer|mesh|sequin|strapless|halter|corset|plung|\bslip\b|velvet|leather|latex/i;
+const NOIOSO=/oversized|relaxed|loose|slouchy|baggy|modest|linen|fleece|thermal|sweatpant|jogger|hoodie|sweatshirt|pajama|pyjama|lounge|tunic|button.?(up|down)|utility|cargo|poncho|puffer|parka|casual|basic|everyday|maternity|nursing|t-?shirt|\btee\b|crew ?neck|half.?zip|henley|turtleneck|overall/i;
+const MAI=/\bkids?\b|\bgirls?'? (dress|size)|toddler|\bbaby\b(?!.?(doll|pink|blue))|\bmen's\b|\bmens\b|\bboys?\b|gift ?card|sticker|\bmug\b|poster|\bpet\b|candle|\bbook\b|shipping|insurance|sample|swatch|unisex/i;
+
+function sezione(p){
+ const t=p.title||"",tipo=p.product_type||"",strada=(p.category&&p.category.full_path)||"",tt=t+" "+tipo+" "+strada.split(">").pop();
+ if(MAI.test(tt))return null;
+ if(p.fissa==="Beauty")return/lip|gloss|shadow|palette|blush|highlight|mascara|liner|lash|nail|glitter/i.test(tt)&&!/remover|cleanser|serum|\bbag\b|balm wash/i.test(tt)?"Beauty":null;
+ if(p.fissa==="Parrucche"||/\bwigs?\b|hairpiece|clip.?in/i.test(tt))
+  return/shampoo|conditioner|\bspray\b|wig (cap|liner|stand|brush|comb|grip|care|band)|\btape\b|adhesive|\bkit\b|detangl|holder|mannequin|color ring|headwrap|turban|\bhat\b|scarf/i.test(t)?null:"Parrucche";
+ if(/\btights\b|stocking|hosiery|pantyhose|hold.?ups?|leg ?warmer|\bsocks?\b/i.test(tt)||/thigh.?highs?\b/i.test(t)&&!/boot|slit|dress|skirt/i.test(t))return"Calze";
+ if(/> Shoes/.test(strada)||/\bheels?\b|\bboots?\b|bootie|\bpumps?\b|sandal|sneaker|loafer|slipper|\bflats\b|\bshoes?\b|platforms\b|footwear/i.test(tipo))return"Scarpe";
+ if(/swim|bikini|cover.?up/i.test(tt))return"Costumi";
+ if(/sports? bra|activewear|\byoga\b|workout|athletic|\bgym\b/i.test(tt))return null;
+ if(/lingerie|bralette|\bbras?\b|\brobe\b|night ?(gown|dress)|chemise|babydoll|teddy|garter|suspender|thong|g-?string|knicker|basque|pant(y|ies)\b|underwear|\bbriefs?\b|lace bodysuit|harness|pajama|sleepwear|shapewear/i.test(tt))return"Lingerie";
+ if(/earring|necklace|bracelet|handbag|\bbags?\b|\bbelts?\b|\bhats?\b|sunglasses|jewelry|headband|choker|gloves?\b|purse|hair clip|accessor/i.test(tipo+" "+strada.split(">").pop()))return"Accessori";
+ if(/\bset\b|two.?piece|jumpsuit|romper|playsuit|catsuit/i.test(tt))return"Completi";
+ if(/jacket|\bcoat|blazer|shacket|trench|kimono|\bvest\b/i.test(t)&&!/\bdress\b/i.test(t))return"Giacche";
+ if(/\bdress\b|\bgown\b/i.test(t))return"Abiti";
+ if(/\bskirt\b|\bskorts?\b/i.test(t))return"Gonne";
+ if(/\bpants?\b|trousers?|\bjeans?\b|leggings?|\bshorts\b/i.test(t))return"Pantaloni";
+ if(/dress/i.test(tipo)||/Dresses/.test(strada))return"Abiti";
+ if(/skirt/i.test(tipo))return"Gonne";
+ if(/\btops?\b|blouse|shirt|\btee\b|cami|tank|sweater|bodysuit|corset|bustier/i.test(tt))return"Top";
+ return p.fissa||null}
+function inStile(p,s){
+ const t=p.title||"",caldi=(t.match(CALDO)||[]).length,sera=/date night|party|club|sexy|cocktail|night out/i.test((p.tags||[]).join(" "));
+ if(s==="Parrucche"||s==="Beauty")return true;
+ if(s==="Scarpe")return!/wedge|\bflats?\b|ballet|ballerina|\bslides?\b|slipper|sneaker|trainer|loafer|espadrille|clog|flip|moccasin|\brain\b|snow|winter|hik|fuzzy|fluffy/i.test(t)
+  &&(!/sandal|\bmules?\b/i.test(t)||/stiletto|spike|high heel/i.test(t))&&(/heel|pump|stiletto|boot|platform|mary.?jane|court|oxford/i.test(t+" "+(p.product_type||"")));
+ if(s==="Lingerie")return!/pajama|pyjama|lounge|sleep|night ?shirt|cotton|long sleeve|jogger|\bpants\b|\bshorts?\b|sports?|nursing|shaper|shapewear|shaping|comfort|wireless|t-?shirt/i.test(t+" "+(p.product_type||""));
+ if(s==="Calze")return!/ankle|crew|athletic|compression|sport|wool|cozy|fuzzy|slipper|no.?show/i.test(t);
+ if(s==="Costumi")return!/cover|tankini|rash|swim ?dress|skirted|board|long sleeve|boy ?short/i.test(t);
+ if(s==="Accessori")return/choker|necklace|earring|glove|garter|clutch|\bmini\b|heart|pearl|rhinestone|crystal|\bbow\b|headband|\bfur\b|pink|cat.?eye|corset|chain|anklet|collar|lace|feather|leather|sequin|glitter/i.test(t)&&!/tote|backpack|beanie|\bcap\b|wallet|phone|travel|laptop|tapestry/i.test(t);
+ if(NOIOSO.test(t))return false;
+ if(s==="Pantaloni"||s==="Giacche")return/leather|latex|vinyl|lace(?!.?up)|mesh|sheer|satin|sequin|rhinestone|mini|micro|metallic|leopard|pink|cut.?out|feather|\bfur\b|corset|\bcrop|\bhot\b/i.test(t);
+ if(/maxi|midi/i.test(t)&&!FORTE.test(t))return false;
+ return!!p.sicuro||caldi>1||(caldi===1&&(sera||FORTE.test(t)||/mini\b|micro|\bcrop|\bcami\b|pink/i.test(t)))}
+function coloreDi(p){
+ const f=p.featured_image_url,i=(p.images||[]).find(x=>x.url===f)||(p.images||[])[0],m=i&&/ in ([^–-]+)$/.exec(i.alt||""),v=(p.variants||[])[0];
+ const cerca2=testo=>{let c=null,dove=1e9;COLORI.forEach(x=>{const d=String(testo).search(x[0]);if(d>=0&&d<dove){dove=d;c=x}});return c};
+ return(m&&cerca2(m[1]))||cerca2(p.title)||(v&&v.options&&cerca2(v.options.Color||""))||(/wig|hair/i.test(p.title)&&/blonde?|platinum/i.test((v&&v.options&&v.options.Color)||"")?[0,"Biondo","y"]:null)}
+function battezza(p,s,usati){
+ const t=p.title,r=REGOLE[s].find(x=>x.re.test(t)),c=coloreDi(p),coda=c?" · "+c[1]:"";
+ const det=DETTAGLI.filter(d=>d[0].test(t)&&!r.nome.includes(d[1].split(" ").pop()));
+ // Le parrucche hanno un nome proprio, più utile di un numero
+ const proprio=s==="Parrucche"&&t.includes("|")?" «"+t.split("|")[0].trim()+"»":"",utili=s==="Parrucche"||s==="Beauty"?[]:det;
+ let n=r.nome+proprio+coda;
+ for(let q=Math.min(2,utili.length);!proprio&&q<=Math.min(4,utili.length);q++){
+  n=[r.nome,...utili.slice(0,q).map(d=>d[1])].join(" ")+coda;if(!usati.has(n))break}
+ if(usati.has(n)){let j=2;while(usati.has(n+" n. "+j))j++;n+=" n. "+j}
+ usati.add(n);
+ return{n,k:[r.forma,c?c[2]:"r",(det.find(d=>d[2])||[])[2]||"-"],q:r.nome}}
+
+async function leggiNegozio(z){
+ const fuori=[];
+ for(let n=1;n<=(z.p||3);n++){
+  let l;
+  try{
+   const r=await fetch("https://"+z.d+"/products.json?limit=250&page="+n);
+   if(!r.ok)throw 0;
+   l=(await r.json()).products||[]
+  }catch(e){if(n===1)throw new Error("non disponibile");break}
+  l.forEach(p=>{
+   const i=(p.options||[]).findIndex(o=>/colou?r/i.test(o.name||o)),v=(p.variants||[])[0]||{};
+   const foto=(p.images||[]).map(x=>({url:x.src,alt:""}));if(!foto.length)return;
+   fuori.push({id:z.d+p.id,title:p.title,product_type:p.product_type,tags:[].concat(p.tags||[]),url:"https://"+z.d+"/products/"+p.handle,images:foto,featured_image_url:foto[0].url,variants:[{options:{Color:i<0?"":v["option"+(i+1)]||""}}],fissa:z.s,sicuro:z.sicuro})});
+  if(l.length<250)break}
+ return fuori}
+function smista(prodotti,nuovo,usati,prefisso){
+ let n=0;
+ prodotti.forEach(p=>{
+  const u=p.featured_image_url||((p.images||[])[0]||{}).url;if(!u||!p.title)return;
+  const s=sezione(p);if(!s||!REGOLE[s]||!ORDINE.includes(s)||!inStile(p,s))return;
+  const id=(prefisso+p.id).replace(/[^\w.-]/g,"");
+  if(nuovo[s].some(x=>x.id===id))return;
+  const voto=(p.title.match(CALDO)||[]).length+(p.sicuro?1.5:0)+([...id].reduce((a,x)=>(a*31+x.charCodeAt(0))>>>0,7)%97)/40;
+  nuovo[s].push({...battezza(p,s,usati[s]),id,t:p.title,w:p.url,u:u+(u.includes("?")?"&":"?")+"width=700",v:voto});n++});
+ return n}
+function applica(){
+ ORDINE.forEach(s=>{
+  const l=cat[s]=(cat[s]||[]).filter(x=>!via.has(x.id)).sort((a,b)=>(b.v||0)-(a.v||0)),disegni=ORIGINALI[s]||[];
+  delete LIB[s];
+  if(l.length>=12||(l.length&&!disegni.length))LIB[s]=l;
+  else if(disegni.length)LIB[s]=[...l,...disegni]});
+ Object.keys(LIB).forEach(s=>{if(!ORDINE.includes(s))delete LIB[s]});
+ Object.keys(cat).forEach(s=>{if(!ORDINE.includes(s))delete cat[s]});
+ if(!LIB[reparto])reparto="Lingerie"}
+let faccio="";
+async function scarica(){
+ if(inCorso)return;
+ inCorso=true;problema="";
+ const nuovo={},usati={},conto={};ORDINE.forEach(s=>{nuovo[s]=[];usati[s]=new Set()});
+ const mostraOra=()=>{cat={};ORDINE.forEach(s=>cat[s]=[...nuovo[s]]);applica()};
+ const lista=[{n:"Livostyle",livo:1},...NEGOZI,...mieiNegozi.map(x=>({n:x.d,d:x.d,s:x.s,p:3,sicuro:1}))];
+ let primo=true;
+ for(const z of lista){
+  faccio=z.n;stato();
+  try{
+   let prodotti;
+   if(z.livo){const r=await fetch(URL_CAT);if(!r.ok)throw 0;prodotti=await r.json()}else prodotti=await leggiNegozio(z);
+   conto[z.n]=smista(prodotti,nuovo,usati,z.livo?"lv":"");
+   if(conto[z.n]&&primo){primo=false;mostraOra();aggiornaPagina()}
+  }catch(e){conto[z.n]=-1}}
+ inCorso=false;faccio="";
+ if(ORDINE.reduce((n,s)=>n+nuovo[s].length,0)<30)problema="I negozi non rispondono: controlla la connessione.";
+ else{mostraOra();quando=Date.now();esiti=conto;try{localStorage.setItem("rosahub-esiti",JSON.stringify(esiti))}catch(e){}await salvaCat()}
+ aggiornaPagina()}
+function stato(){
+ avvisa(problema||(inCorso?"Preparo la collezione: "+faccio+"…":caricato?totale()+" capi con foto":"Apro l'Armadio…"));
+ const b=document.getElementById("riprova-foto");if(b)b.hidden=!problema}
+
+const armadio1=pagine.armadio;
+pagine.armadio=function(){
+ armadio1();
+ const c=card("Negozi","Da dove arrivano i capi:");
+ Object.entries(esiti).forEach(([n,q])=>el("div",n+": "+(q<0?"non disponibile":q+" capi"),"",c));
+ mieiNegozi.forEach(z=>el("button","Togli "+z.d,"link",c,()=>{mieiNegozi=mieiNegozi.filter(x=>x!==z);salvaNegozi()}));
+ el("p","Puoi aggiungere un negozio che usa Shopify:","",c);
+ const i=el("input","","",c);i.placeholder="Es. nomenegozio.com";i.autocapitalize="off";i.autocomplete="off";i.spellcheck=false;i.setAttribute("aria-label","Dominio del negozio");
+ const s=el("select","","",c);s.setAttribute("aria-label","Sezione prevista");
+ ["Riconosci da solo",...ORDINE].forEach(x=>el("option",x,"",s));
+ el("button","Aggiungi negozio","vuoto",c,()=>{
+  const d=i.value.trim().toLowerCase().replace(/^https?:\/\//,"").split("/")[0];
+  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/.test(d))return alert("Scrivi solo il dominio, ad esempio nomenegozio.com");
+  if(inCorso)return alert("Aspetta che la collezione sia pronta.");
+  mieiNegozi=mieiNegozi.filter(x=>x.d!==d);mieiNegozi.push({d,s:s.selectedIndex?s.value:""});salvaNegozi()})};
+function salvaNegozi(){
+ try{localStorage.setItem("rosahub-negozi",JSON.stringify(mieiNegozi))}catch(e){}
+ scrollTo(0,0);scarica()}
+
+// La collezione si rifà una volta con il nuovo stile
+const rifinisci=setInterval(()=>{
+ if(!caricato||inCorso)return;
+ clearInterval(rifinisci);
+ try{
+  if(localStorage.getItem("rosahub-cat-sexy")==="1")return;
+  localStorage.setItem("rosahub-cat-sexy","1")}catch(e){return}
+ scarica()},400);
 })();
