@@ -6,7 +6,7 @@ const caso=s=>()=>(s=(s*48271)%2147483647)/2147483647;
 const tela=(w,h=w)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d")]};
 
 // Livelli: definizione del viso, geometria, capelli, effetti
-const LIV={leggera:{viso:2048,fitta:1,fili:6000,stoffa:1024,post:0,nit:2,ombre:1024,foto:2400},alta:{viso:4096,fitta:1,fili:16000,stoffa:2048,post:1,nit:2,ombre:2048,foto:3840},massima:{viso:8192,fitta:1,fili:34000,stoffa:4096,post:1,nit:2,ombre:4096,foto:7680}};
+const LIV={leggera:{viso:2048,fitta:1,fili:6000,stoffa:1024,post:0,nit:2,ombre:1024,foto:2400},alta:{viso:4096,fitta:1,fili:22000,stoffa:2048,post:1,nit:2,ombre:2048,foto:3840},massima:{viso:8192,fitta:1,fili:46000,stoffa:4096,post:1,nit:2,ombre:4096,foto:7680}};
 
 // ---------- Il viso ----------
 // Riquadro frontale di 20 cm attorno al volto: tutto ciò che segue è in metri dal suo centro.
@@ -255,7 +255,7 @@ function fili(T,geo,mat,col,quanti,seme=3){
   // Percorso lisciato e ricampionato a passo costante
   const X=c.map(g=>[p[g*3],p[g*3+1],p[g*3+2]]);for(let s=0;s<3;s++)for(let i=1;i<X.length-1;i++)for(let z=0;z<3;z++)X[i][z]=(X[i-1][z]+2*X[i][z]+X[i+1][z])/4;
   const L=[0];for(let i=1;i<X.length;i++)L.push(L[i-1]+Math.hypot(X[i][0]-X[i-1][0],X[i][1]-X[i-1][1],X[i][2]-X[i-1][2]));const tot=L[L.length-1];if(tot<.05)continue;
-  const fin=tot*(.8+R()*.2),fuori=.0004+Math.pow(R(),4)*.0042,lat=(R()-.5)*.009,on=(R()-.5)*.0046,fr=5+R()*9,fa=R()*6.28,larg=.00017+R()*.0002,cs=R()-.5,base=pos.length/3,pt=[];let h=0;
+  const fin=tot*(.8+R()*.2),fuori=.0004+Math.pow(R(),4)*.0042,lat=(R()-.5)*.009,on=(R()-.5)*.0046,fr=5+R()*9,fa=R()*6.28,larg=.00008+R()*.0001,cs=R()-.5,base=pos.length/3,pt=[];let h=0;
   for(let s=0;s<=SEG;s++){const f=s/SEG,l=fin*f;while(h<L.length-2&&L[h+1]<l)h++;const m=cl((l-L[h])/((L[h+1]-L[h])||1),0,1),g=c[h],b=c[h+1],nx=q[g*3]*(1-m)+q[b*3]*m,ny=q[g*3+1]*(1-m)+q[b*3+1]*m,nz=q[g*3+2]*(1-m)+q[b*3+2]*m,ex=d[g*3],ey=d[g*3+1],ez=d[g*3+2],lx=ny*ez-nz*ey,ly=nz*ex-nx*ez,lz=nx*ey-ny*ex,a=.0012+.0016*(1-lis(.12,.4,f))+.0016*lis(alto0+.05,alto0+.11,p[g*3+1])+fuori*lis(0,.25,f)+on*Math.sin(f*fr+fa)*f*.6,o=lat*(.35+.65*lis(0,.2,f))+on*Math.cos(f*fr*.7+fa)*f;
    pt.push([X[h][0]*(1-m)+X[h+1][0]*m+nx*a+lx*o,X[h][1]*(1-m)+X[h+1][1]*m+ny*a+ly*o,X[h][2]*(1-m)+X[h+1][2]*m+nz*a+lz*o,nx,ny,nz,pr[g],f])}
   for(let s=0;s<2;s++)for(let i=1;i<SEG;i++)for(let z=0;z<3;z++)pt[i][z]=(pt[i-1][z]+2*pt[i][z]+pt[i+1][z])/4;

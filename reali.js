@@ -87,7 +87,7 @@ function capelli(T,col,liv){
  const W=liv==="massima"?8192:liv==="alta"?4096:2048,k=col+W;if(capT.has(k))return capT.get(k);
  const H=512,[c,g]=tela(W,H),R=caso(19),b=rgb(col),lu=(b[0]*3+b[1]*6+b[2])/2550,im=g.createImageData(W,1),d=im.data;
  // Ogni colonna è un filo: chiari, scuri, qualche riflesso caldo
- for(let x=0;x<W;x++){const f=R(),v=(f<.16?.5:f<.8?.72+R()*.36:1.12+R()*.4*(1-lu*.5)),ca=(R()-.45)*.16,gr=.86+R()*.1;const m=(b[0]+b[1]+b[2])/3;[0,1,2].forEach(i=>{const s=m+(b[i]-m)*gr;d[x*4+i]=cl(s*v*(1+(i===0?ca:i===2?-ca:0)),2,250)});d[x*4+3]=255}
+ for(let x=0;x<W;x++){const f=R(),v=(f<.16?.5:f<.8?.72+R()*.36:1.12+R()*.4*(1-lu*.5)),ca=(R()-.45)*.07,gr=.9+R()*.08;const m=(b[0]+b[1]+b[2])/3;[0,1,2].forEach(i=>{const s=m+(b[i]-m)*gr;d[x*4+i]=cl(s*v*(1+(i===0?ca:i===2?-ca:0)),2,250)});d[x*4+3]=255}
  g.putImageData(im,0,0);g.drawImage(c,0,0,W,1,0,0,W,H);
  // Radici più scure, lunghezze che schiariscono, punte consumate
  const s=g.createLinearGradient(0,0,0,H);s.addColorStop(0,"rgba(12,5,3,.4)");s.addColorStop(.1,"rgba(12,5,3,.24)");s.addColorStop(.38,"rgba(12,5,3,.06)");s.addColorStop(.75,"rgba(255,226,190,"+(.05+.05*lu)+")");s.addColorStop(1,"rgba(255,226,190,"+(.05+.06*lu)+")");g.fillStyle=s;g.fillRect(0,0,W,H);

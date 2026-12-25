@@ -181,8 +181,8 @@ function leggiTessuto(it){
 const TS=window.TESSUTI,RL=window.REALI;
 // Stoffa e colore che hai scelto tu per un capo
 const BASE_TIPO={microfibra:"raso",sartoria:"tela",crepe:"tela",camoscio:"velluto",lana:"tela",broccato:"tela"},capoMio=it=>{const c=stato3().capiMiei;return c&&c[chiaveCapo(it)]||{}};
-function taglioSolo(m,taglia){m.onBeforeCompile=s=>{s.vertexShader="attribute float taglio;varying float vTaglio;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvTaglio=taglio;");
- s.fragmentShader="varying float vTaglio;\n"+s.fragmentShader.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=vTaglio;"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;")};m.customProgramCacheKey=()=>"mio"+(taglia||0)}
+function taglioSolo(m,taglia){m.onBeforeCompile=s=>{s.vertexShader="attribute float taglio,aT2;varying float vTaglio,vTag2;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvTaglio=taglio;vTag2=1.-aT2;");
+ s.fragmentShader="varying float vTaglio,vTag2;\n"+s.fragmentShader.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=min(vTaglio,vTag2);"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;")};m.customProgramCacheKey=()=>"mio"+(taglia||0)}
 // La foto dà la tinta, il tessuto viene disegnato: così resta nitido anche da vicinissimo
 function tinta(it,te){
  const mio=it.n&&capoMio(it.da||it).colore;if(mio)return mio;const b="#"+new T.Color(COL[it.k[1]]||"#d98bb0").getHexString();if(!te||!te.colore)return b;
@@ -205,12 +205,12 @@ function stoffa(it,te,taglia){
  const vel=!!m.userData.gamba;
  if(taglia||mappa){
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-   if(taglia)s.vertexShader="attribute float taglio;varying float vTaglio;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvTaglio=taglio;");
+   if(taglia)s.vertexShader="attribute float taglio,aT2;varying float vTaglio,vTag2;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvTaglio=taglio;vTag2=1.-aT2;");
    if(vel)s.vertexShader="attribute vec4 aGam;varying vec4 vGam;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvGam=aGam;");
    let f=s.fragmentShader;if(vel)f=f.replace("#include <uv_pars_fragment>","#include <uv_pars_fragment>\n"+TS.uvGamba(m)).replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\ngUv=vec2(atan(vGam.x,vGam.y)*.63662,vGam.w/.13);");if(mappa)f=f.replace("#include <map_fragment>",mappa+"\n#include <color_fragment>");
    if(fine)f=f.replace("#include <opaque_fragment>",fine+"\n#include <opaque_fragment>");
    // Bordo: cucitura e un'ombra sottile dello spessore
-   if(taglia)f="varying float vTaglio;\n"+f.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=vTaglio;"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;").replace("#include <roughnessmap_fragment>",""+(liscia0?"":"diffuseColor.rgb*=1.-.3*(1.-smoothstep(.0,.0007,abs(tg-.0052)))-.25*(1.-smoothstep(0.,.0011,tg));")+"\n#include <roughnessmap_fragment>");
+   if(taglia)f="varying float vTaglio,vTag2;\n"+f.replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\nfloat tg=min(vTaglio,vTag2);"+(taglia>0&&taglia!==true?"tg=min(tg,"+taglia.toFixed(5)+"-tg);":"")+"if(tg<0.0)discard;").replace("#include <roughnessmap_fragment>",""+(liscia0?"":"diffuseColor.rgb*=1.-.3*(1.-smoothstep(.0,.0007,abs(tg-.0052)))-.25*(1.-smoothstep(0.,.0011,tg));")+"\n#include <roughnessmap_fragment>");
    s.fragmentShader=prima+f};
   m.customProgramCacheKey=()=>"st"+(taglia||0)+(vel?"v":"")+(mappa?"m":"")+prima.length+(liscia0?"b":"")+(vel?TS.uvGamba(m):"")}
  return veste3(m)}
@@ -338,8 +338,8 @@ function costruisci(gruppo,te,capelli){
 
  // Capo aderente: segue la pelle e viene tagliato lungo i bordi
  const veste=(fn,off,it,mat,H)=>{
-  const tag=new Float32Array(n),tt=it&&te[it.c+"|"+it.n],lato=.13;
-  let c=0;for(let i=0;i<n;i++){tag[i]=fn(i,Math.abs(R[i*3]),R[i*3+1],R[i*3+2]);if(tag[i]>0)c++}
+  const tag=new Float32Array(n),tag2=new Float32Array(n).fill(1),tt=it&&te[it.c+"|"+it.n],lato=.13;
+  let c=0;for(let i=0;i<n;i++){const v=fn(i,Math.abs(R[i*3]),R[i*3+1],R[i*3+2]);if(v.length){tag[i]=v[0];tag2[i]=v[1]}else tag[i]=v;if(tag[i]>0)c++}
   if(!c)return;
   const pos=new Float32Array(n*3),uv=new Float32Array(n*2),nuovi=[];
   for(let i=0;i<n;i++){
@@ -349,10 +349,10 @@ function costruisci(gruppo,te,capelli){
    else{const g=y<yCav&&it&&/Pantaloni|Completi/.test(it.c),xx=g?Math.abs(x)-Math.abs(G.anca[0]):x,u=Math.abs(Math.atan2(xx,z-cz))*(g?.075:.14),k=g?0:liscia(yA+.01,yA-.05,y);
     // In basso il disegno passa piatto, davanti e dietro: attorno all'asse si schiaccerebbe
     uv[i*2]=(u+((z>cz?Math.abs(x):Math.PI*.14-Math.abs(x))-u)*k)/lato;uv[i*2+1]=(y-(g?0:liscia(yCav+.05,yCav+.012,y)*Math.max(0,Math.min(.07,cz+.035-z))))/lato}}
-  for(let t=0;t<idx.length;t+=3)if((tag[idx[t]]>0||tag[idx[t+1]]>0||tag[idx[t+2]]>0)&&!(H&&tag[idx[t]]>H&&tag[idx[t+1]]>H&&tag[idx[t+2]]>H))nuovi.push(idx[t],idx[t+1],idx[t+2]);
+  for(let t=0;t<idx.length;t+=3)if((tag[idx[t]]>0||tag[idx[t+1]]>0||tag[idx[t+2]]>0)&&(tag2[idx[t]]>0||tag2[idx[t+1]]>0||tag2[idx[t+2]]>0)&&!(H&&tag[idx[t]]>H&&tag[idx[t+1]]>H&&tag[idx[t+2]]>H))nuovi.push(idx[t],idx[t+1],idx[t+2]);
   const g=new T.BufferGeometry();
   g.setAttribute("position",new T.BufferAttribute(pos,3));g.setAttribute("normal",new T.BufferAttribute(N.slice(),3));
-  g.setAttribute("uv",new T.BufferAttribute(uv,2));g.setAttribute("taglio",new T.BufferAttribute(tag,1));g.setIndex(nuovi);
+  g.setAttribute("uv",new T.BufferAttribute(uv,2));g.setAttribute("taglio",new T.BufferAttribute(tag,1));g.setAttribute("aT2",new T.BufferAttribute(tag2.map(x=>1-x),1));g.setIndex(nuovi);
   // Pieghe della stoffa: più marcate in vita, sotto al seno e ai gomiti, quasi assenti dove è tesa
   if(it&&it.c&&!["Calze","Scarpe"].includes(it.c)){const pi=new Float32Array(n*3),in3=["Lingerie","Costumi"].includes(it.c)?.25:1;for(let i=0;i<n;i++){const x=R[i*3],y=R[i*3+1],z=R[i*3+2],b=braccio(i);if(b>.5)pi.set([(z*2+x)/.2,aS[i]*lungo/.17+.3,(.35+1.1*cam(aS[i]-.52,.12)+.5*cam(aS[i]-.05,.1))*in3],i*3);else pi.set([Math.atan2(x,z-cz)*.13/.3+.27,y/.27,(.16+.75*cam(y-yVita,.055)+.55*cam(y-(yB-.085),.022)+.45*cam(y-(yA+.01),.05)*(1-cam(x,.05)))*in3],i*3)}g.setAttribute("aPie",new T.BufferAttribute(pi,3))}
   const mm=mat||stoffa(it,tt,true);
@@ -366,9 +366,11 @@ function costruisci(gruppo,te,capelli){
  const tessutoDi=it=>te[it.c+"|"+it.n];
  const fuoriB=i=>(.45-braccio(i))*.25;
  // Zone del corpo: valori positivi dentro il capo
- const slip=(alto,sgambo)=>(i,x,y)=>Math.min(alto-y,y-(yCav-.024+sgambo*Math.max(0,x-.012)),fuoriB(i));
+ // Sul fianco resta sempre una fascia: prima il taglio della gamba superava la vita e lì il capo si apriva
+ const slip=(alto,sgambo)=>(i,x,y)=>[Math.min(alto-y,fuoriB(i)),y-Math.min(yCav-.024+sgambo*Math.max(0,x-.012),alto-(sgambo>1.5?.016:.03))];
  const fascia=(giu,su)=>(i,x,y)=>Math.min(su-y,y-giu,fuoriB(i));
- const coppe=(i,x,y,z)=>{const av=z>cz;return Math.min(av?yB+.045+.03*cam(x-xB,.05)-y:yB-.035-y,y-(yB-.075),fuoriB(i))};
+ const lato3=z=>liscia(cz-.03,cz+.05,z);
+ const coppe=(i,x,y,z)=>{const k=lato3(z);return[Math.min(yB-.035+(.08+.03*cam(x-xB,.05))*k-y,fuoriB(i)),y-(yB-.075)]};
  const gambe=(giu,su)=>(i,x,y)=>Math.min(su-y,y-giu,fuoriB(i));
  const manica=fine=>i=>Math.min((braccio(i)-.12)*.25,(fine-aS[i])*lungo,(.5-W.ms[i]-W.md[i])*.2);
  const yMag=yN-.012,spallaCopre=i=>(.75-braccio(i))*.25;
@@ -413,7 +415,7 @@ function costruisci(gruppo,te,capelli){
   const x=aggiungi(g,stoffa(it,tt));x.userData.gonna={nt:NT,ny:NY,tiene:o.sirena?.09:!o.flare?.14:o.flare<.4?.05:.012};return x};
  const orloMini=yCav-.075,orloMidi=yG-.12,orloLungo=yC+.03;
  const chiudi=(it,su,off)=>{const m=it.n;if(/maniche lunghe/.test(m))veste(manica(.96),off,it);else if(/sbuffo/.test(m))veste(manica(.32),off+.012,it);else if(/spalle scoperte/.test(m))veste(i=>Math.min(manica(.3)(i),(aS[i]-.08)*lungo),off+.004,it);else if(!/senza spalline/.test(m))spalline(it,su,off+.002)};
- const bustoFn=(giu,su)=>(i,x,y,z)=>Math.min((z>cz?su+.028*cam(x-xB,.05):su-.03)-y,y-giu,fuoriB(i));
+ const bustoFn=(giu,su)=>(i,x,y,z)=>Math.min(su-.03+(.03+.028*cam(x-xB,.05))*lato3(z)-y,y-giu,fuoriB(i));
 
  // Intimo base, sempre presente quando non c'è altro intimo
 // Intimo facoltativo
@@ -424,7 +426,7 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
   const m=I.n,f=I.k[0];
   if(/Babydoll|Sottoveste/.test(m)){veste(slip(yA+.03,1.1),.002,I);veste(bustoFn(yA+.06,yB+.05),.005,I);const g=gonna(I,yVita,orloMini,{flare:1.1,pieghe:.03,off:.01});g.material.transparent=true;g.material.opacity=.66;spalline(I,yB+.05,.005)}
   else if(/Corsetto/.test(m)){veste(bustoFn(yA+.075,yB+.045),.006,I);veste(slip(yA+.02,1.2),.002,I);const b=new T.MeshStandardMaterial({color:"#f7e9ee"});for(let k=0;k<6;k++){const y=yVita-.03+k*(yB-yVita)/7;filo([sulla(-.016,y,true,.009),sulla(.016,y+.018,true,.009)],.0014,b);filo([sulla(.016,y,true,.009),sulla(-.016,y+.018,true,.009)],.0014,b)}}
-  else if(/Body|intero/.test(m)||f==="body"){veste((i,x,y,z)=>Math.min((z>cz?yB+.045+.03*cam(x-xB,.05):yB-.02)-y,y-(yCav-.024+1.25*Math.max(0,x-.012)),fuoriB(i)),.0025,I);if(!/senza spalline/.test(m))spalline(I,yB+.05,.003)}
+  else if(/Body|intero/.test(m)||f==="body"){veste((i,x,y,z)=>Math.min(yB-.02+(.065+.03*cam(x-xB,.05))*lato3(z)-y,y-(yCav-.024+1.25*Math.max(0,x-.012)),fuoriB(i)),.0025,I);if(!/senza spalline/.test(m))spalline(I,yB+.05,.003)}
   else{
    if(haSotto)veste(slip(/Reggicalze/.test(m)?yA+.02:yA+.03,/Perizoma/.test(m)?1.6:1.15),.0022,I);
    if(haSopra){veste(coppe,.003,I);if(!/senza spalline/.test(m))spalline(I,yB+.055,.003)}
@@ -446,7 +448,7 @@ const haSopra=I&&!/Slip|Perizoma/.test(I.n),
  if(O){
   const m=O.n,f=O.k[0],alto=["camicia","maglia","tee"].includes(f)&&!/senza spalline|spalle scoperte/.test(m),giu=/Body/.test(m)?0:/Crop/.test(m)||f==="bardot"?yB-.115:yA+.085;
   if(alto){veste((i,x,y)=>Math.min(yMag-y,y-giu,spallaCopre(i)),.008,O);veste(manica(f==="tee"?.3:.95),.008,O)}
-  else if(!giu){veste((i,x,y,z)=>Math.min((z>cz?yB+.05:yB)-y,y-(yCav-.024+1.1*Math.max(0,x-.012)),fuoriB(i)),.004,O);chiudi(O,yB+.05,.004)}
+  else if(!giu){veste((i,x,y,z)=>Math.min(yB+.05*lato3(z)-y,y-(yCav-.024+1.1*Math.max(0,x-.012)),fuoriB(i)),.004,O);chiudi(O,yB+.05,.004)}
   else{veste(bustoFn(giu,yB+.05),f==="corset"?.007:.0045,O);chiudi(O,yB+.05,.0045)}}
  const A=V.abito;
  if(A){
