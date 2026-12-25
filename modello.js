@@ -683,7 +683,7 @@ async function usaM(sc,f){const d=await dbM();return new Promise((ok,no)=>{const
 const modelloMio=()=>usaM(false,s=>s.get("mio")).catch(()=>null);
 function cartaMio(padre,rifai){
  const D=stato3(),c=el("section","","card",padre);el("h2","Il tuo personaggio","",c);
- el("p","Formati: GLB (il migliore), VRM o FBX, con lo scheletro. Da Blender: File, Esporta, glTF 2.0, formato GLB. Da Maya: esporta in FBX con le texture incorporate. I file .blend e .ma non si aprono nel browser. Solo personaggi adulti.","",c);
+ el("p","Formati: GLB (il migliore), VRM o FBX, con lo scheletro. Da Blender: File, Esporta, glTF 2.0, formato GLB; gli scheletri Rigify vanno bene. Da Maya: esporta in FBX con le texture incorporate. I file .blend e .ma non si aprono nel browser. Solo personaggi adulti.","",c);
  const a=el("a","Apri Humanoit","link",c);a.href="https://humanoit.dev/";a.target="_blank";a.rel="noopener noreferrer";a.style.display="inline-block";
  const f=el("input","","",c);f.type="file";f.accept=".glb,.vrm,.fbx,model/gltf-binary";f.setAttribute("aria-label","Carica un personaggio");
  const e=el("p","","",c);e.id="mio-info";e.setAttribute("role","status");

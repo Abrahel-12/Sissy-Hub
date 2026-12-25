@@ -252,7 +252,7 @@ function mischia(a,b,k){for(const c in b)if(Array.isArray(b[c]))for(let i=0;i<b[
 function posa(R,p){
  const {T,rest,pa,W,lati,K,bones}=R,v=new T.Vector3();
  const loc=R.loc=bones.map(()=>null),rot=(i,x,y,z)=>{loc[i]=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,"YXZ"))};
- const pel=R.pel,fk=i=>{const f=pa[i];if(f<0){W[i].p.copy(rest[i]);W[i].q.identity();return}
+ const pel=R.pel,fk=i=>{const f=pa[i];if(f<0){W[i].p.copy(rest[i]);if(i===pel)W[i].p.add(R.dp);loc[i]?W[i].q.copy(loc[i]):W[i].q.identity();return}
   W[i].p.copy(rest[i]).sub(rest[f]).applyQuaternion(W[f].q).add(W[f].p);if(i===pel)W[i].p.add(R.dp);W[i].q.copy(W[f].q);if(loc[i])W[i].q.multiply(loc[i])};
  R.dp=new T.Vector3(p.b[0]*K,p.b[1]*K,p.b[2]*K);
  const an=lati[0].ga,altA=rest[an.d].y-(R.suolo),hip=rest[an.a].y-R.suolo;
@@ -291,7 +291,7 @@ function posa(R,p){
   loc[l.ga.d]=W[l.ga.b].q.clone().invert().multiply(qf);W[l.ga.d].q.copy(qf);
   if(l.palla>=0)loc[l.palla]=new T.Quaternion().setFromEuler(new T.Euler(-Math.max(0,p["f"+k][3])*(1-gin)*.95,0,0));
   // Braccia, agganciate al busto
-  const m=p["m"+k],b3=R.busto,meta=v.set(l.s*m[0]*K,m[1]*K+R.suolo,m[2]*K).clone().sub(rest[b3]).applyQuaternion(W[b3].q).add(W[b3].p),g=p["g"+k];
+  const m=p["m"+k].slice();if(R.esterno)m[0]+=.026*lis(.12,.18,m[0])*Math.exp(-(((m[1]-1.01)/.05)**2));const b3=R.busto,meta=v.set(l.s*m[0]*K,m[1]*K+R.suolo,m[2]*K).clone().sub(rest[b3]).applyQuaternion(W[b3].q).add(W[b3].p),g=p["g"+k];
   due(l.br,meta,new T.Vector3(l.s*g[0],g[1],g[2]).normalize().applyQuaternion(W[b3].q));
   // Spalla: la parte alta segue il braccio senza torcersi
   const Qb=W[b3].q,c=l.br;if(R.TOR&&l.clav>=0){const i=R.TOR["s"+(k?"r":"l")],qc=W[l.clav].q,a0=rest[c.b].clone().sub(rest[c.a]).normalize(),d1=W[c.b].p.clone().sub(W[c.a].p).normalize().applyQuaternion(qc.clone().invert());loc[i]=new T.Quaternion().setFromUnitVectors(a0,d1)}
@@ -347,6 +347,13 @@ function panni(R,dt,posto){if(!R.panni.length)return;R.g.updateMatrixWorld(true)
 // Riconosce gli scheletri di Humanoit, Unreal, Mixamo e VRoid e li muove con le stesse pose.
 const OSSA=[["pelvis",/^(pelvis|hips|j_?bip_?c_?hips)$/],["spine",/^(spine_?0?\d?|chest|upperchest|j_?bip_?c_?(spine|chest|upperchest))$/],["neck",/^(neck(_?0?\d)?|j_?bip_?c_?neck)$/],["head",/^(head|j_?bip_?c_?head)$/]];
 const PARTI=[["clavicle",/^(clavicle|shoulder)$/],["upperarm",/^(upperarm|arm)$/],["lowerarm",/^(lowerarm|forearm)$/],["hand",/^hand$/],["thigh",/^(thigh|upleg|upperleg)$/],["calf",/^(calf|leg|lowerleg|shin)$/],["foot",/^foot$/],["ball",/^(ball|toebase|toes?)$/],["index",/^(index|handindex)$/],["middle",/^(middle|handmiddle)$/],["ring",/^(ring|handring)$/],["pinky",/^(pinky|handpinky|little)$/],["thumb",/^(thumb|handthumb)$/]];
+// Rigify, lo scheletro standard di Blender: DEF-spine, DEF-upper_arm.L, DEF-f_index.01.L…
+const RIGIFY={shoulder:"clavicle",upper_arm:"upperarm",forearm:"lowerarm",hand:"hand",thigh:"thigh",shin:"calf",foot:"foot",toe:"ball",f_index:"index",f_middle:"middle",f_ring:"ring",f_pinky:"pinky",thumb:"thumb"};
+function rigify(n){
+ let x=n.toLowerCase();if(/^(org|mch|wgt)[-_]/.test(x))return null;x=x.replace(/^def[-_]/,"");
+ let m=/^spine[._]?(\d{3})?$/.exec(x);if(m){const k=+(m[1]||0);return k===0?"pelvis":k<4?"spine":k<6?"neck":k===6?"head":null}
+ m=/^([a-z_]+?)(?:[._]?(\d\d))?[._]?([lr])(?:[._]?(\d{3}))?$/.exec(x);if(!m||m[4]||!RIGIFY[m[1]])return null;
+ return RIGIFY[m[1]]+(m[2]?"_"+m[2]:"")+"_"+m[3]}
 function riconosci(n){
  let x=n.toLowerCase().replace(/^.*[:|]/,"").replace(/^mixamorig\d*/,"").replace(/_end$|\.end$/,"#");
  for(const [k,re] of OSSA)if(re.test(x))return k;
@@ -358,8 +365,10 @@ function riconosci(n){
 function adotta(T,gltf){
  const ogg=gltf.scene,g=new T.Group(),est=gltf.parser&&gltf.parser.json&&gltf.parser.json.extensions||{};fisici(T,ogg);if(est.VRM)ogg.rotation.y=Math.PI;
  g.add(ogg);g.updateMatrixWorld(true);const trov=new Map(),conta={};let vert=0;
+ const vero=b=>b.userData&&b.userData.name||b.name||"",occhi=[];let rf=false;ogg.traverse(b=>{if(b.isBone&&/^def[-_](spine|upper_arm)/i.test(vero(b)))rf=true});
  ogg.traverse(b=>{if(b.isMesh){vert+=b.geometry.attributes.position.count;b.frustumCulled=false;b.castShadow=b.receiveShadow=true}
-  if(b.isBone||b.type==="Object3D"&&b.children.length){const k=riconosci(b.name||"");if(!k||k!=="spine"&&k!=="neck"&&trov.has(k))return;
+  if(b.isBone||b.type==="Object3D"&&b.children.length){const nm=vero(b),oc=/^(?:def[-_])?(?:eye[._]?([lr])|(left|right)[._]?eye|j_adj_([lr])_faceeye|eye[._]?(left|right))$/i.exec(nm.replace(/^mixamorig\d*:?/i,""));if(oc)occhi.push(b);
+   const k=(rf?rigify:riconosci)(nm);if(!k||k!=="spine"&&k!=="neck"&&trov.has(k))return;
    if(k==="spine"||k==="neck"){conta[k]=(conta[k]||0)+1;trov.set(k+"_0"+conta[k],b)}else trov.set(k,b)}});
  const serve=["pelvis","spine_01","head","upperarm_l","lowerarm_l","hand_l","upperarm_r","lowerarm_r","hand_r","thigh_l","calf_l","foot_l","thigh_r","calf_r","foot_r"].filter(k=>!trov.has(k));
  if(serve.length)throw new Error("mancano le ossa: "+serve.slice(0,4).join(", "));
@@ -369,7 +378,7 @@ function adotta(T,gltf){
  const pa=bones.map(b=>{let p=b.parent;while(p&&!bones.includes(p))p=p.parent;return p?bones.indexOf(p):-1});
  // Prima i genitori: l'ordine di visita lo garantisce già
  const R=catene({T,g,bones,rest,pa,nomi,lato:rest[nomi.indexOf("upperarm_l")].x>0?1:-1,volti:[],suolo:0,panni:[]});
- const larg=Math.abs(rest[R.ix("upperarm_l")].x)/R.K,lun=(R.lati[0].br.l1+R.lati[0].br.l2)/R.K;R.riposo=[0,1].map(()=>[larg+.1,1.4-lun*.965,.03]);
+ R.esterno=true;const larg=Math.abs(rest[R.ix("upperarm_l")].x)/R.K,lun=(R.lati[0].br.l1+R.lati[0].br.l2)/R.K;R.riposo=[0,1].map(()=>[larg+.1,1.4-lun*.965,.03]);
  const pq=new T.Quaternion(),gq=new T.Quaternion(),pv=new T.Vector3(),Wq=bones.map(()=>new T.Quaternion());
  R.applica=()=>{g.getWorldQuaternion(gq).invert();
   bones.forEach((b,i)=>{Wq[i].copy(R.W[i].q);if(R.loc[i]&&pa[i]>=0)Wq[i].copy(Wq[pa[i]]).multiply(R.loc[i]);else if(R.loc[i])Wq[i].copy(R.loc[i]);else if(pa[i]>=0)Wq[i].copy(Wq[pa[i]]);
@@ -377,7 +386,10 @@ function adotta(T,gltf){
    if(i===R.pel){pv.copy(rest[i]).add(R.dp);g.localToWorld(pv);b.parent.worldToLocal(pv);b.position.copy(pv)}
    b.quaternion.copy(pq).multiply(Wq[i]).multiply(Q0[i])})};
  const pal=[];ogg.traverse(m=>{const d=m.morphTargetDictionary;if(!d)return;const k=Object.keys(d).filter(x=>/^(blink_?(left|right)?|eyeblink_?(left|right|l|r)|eyesclosed|.*eye_close|ctrl_expressions_eyeblink[lr])$/i.test(x));const due=k.some(x=>/left|_?l$/i.test(x))?k.filter(x=>/left|right|_?[lr]$/i.test(x)):k.slice(0,1);if(due.length)pal.push([m,due.map(x=>d[x])])});
- R.batti=b=>pal.forEach(([m,i])=>i.forEach(k=>m.morphTargetInfluences[k]=b));
+ // Gli occhi del personaggio seguono lo sguardo, se hanno le loro ossa
+ const oc=occhi.map(b=>({b,q:b.quaternion.clone(),w:b.getWorldQuaternion(new T.Quaternion())})),dq=new T.Quaternion(),eu=new T.Euler();oc.forEach(o=>o.wi=o.w.clone().invert());
+ R.batti=(b,sg)=>{pal.forEach(([m,i])=>i.forEach(k=>m.morphTargetInfluences[k]=b));if(sg)oc.forEach(o=>{eu.set(-.22*sg[1],.34*sg[0],0);dq.setFromEuler(eu);o.b.quaternion.copy(o.q).multiply(dq.premultiply(o.wi).multiply(o.w))})};
+ if(window.MATERIA&&MATERIA.vesti3)MATERIA.vesti3(T,ogg);
  return{R,g,vert,alta:bx.max.y,viso:rest[R.testa].y+.07*R.K,busto:rest[R.busto].y+.02,gambe:rest[R.lati[0].ga.b].y,clip:gltf.animations||[]}}
 
 // I materiali semplici dei file FBX diventano fisici, così prendono luci e riflessi della scena

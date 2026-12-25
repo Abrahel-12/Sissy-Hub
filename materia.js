@@ -166,6 +166,37 @@ function fitta(T,geo){
  const mo=geo.morphAttributes.position;if(mo){g.morphAttributes.position=mo.map(A=>{const v=new Float32Array(tot*3);for(let i=0;i<n;i++)for(let c=0;c<3;c++)v[i*3+c]=A.getComponent(i,c);for(let i=n;i<tot;i++)for(let c=0;c<3;c++)v[i*3+c]=(v[nuovi[(i-n)*2]*3+c]+v[nuovi[(i-n)*2+1]*3+c])/2;return new T.BufferAttribute(v,3)});g.morphTargetsRelative=geo.morphTargetsRelative}
  return g}
 
+// ---------- Materiali dei personaggi importati ----------
+// Si parte dalle texture del file; qui la pelle diventa morbida, i capelli sfumano ai bordi, le calze velano
+const SSS=T=>T.ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",`
+ vec3 nLiscia=normalize(mix(geometryNormal,normalize(vNormal)*(gl_FrontFacing?1.:-1.),.6));float nl=dot(nLiscia,directLight.direction);
+ vec3 wr=vec3(.44,.17,.09);vec3 sss=pow(clamp((vec3(nl)+wr)/(1.+wr),0.,1.),vec3(1.25))/(1.+wr*.45);
+ reflectedLight.directDiffuse+=sss*directLight.color*BRDF_Lambert(material.diffuseColor);`);
+function vesti3(T,ogg){
+ const mesh=[];ogg.traverse(b=>{if(b.isMesh)mesh.push(b)});
+ if(!granaT){granaT=new T.CanvasTexture(grana());granaT.wrapS=granaT.wrapT=T.RepeatWrapping;granaT.anisotropy=8}
+ const base=(v,o)=>{const m=new T.MeshPhysicalMaterial({map:v.map,color:v.color,normalMap:v.normalMap||null,roughnessMap:v.roughnessMap||null,metalnessMap:null,roughness:v.roughness===undefined?.6:v.roughness,metalness:0,side:v.side,transparent:v.transparent,alphaTest:v.alphaTest,opacity:v.opacity,...o});if(v.normalScale)m.normalScale.copy(v.normalScale);m.name=v.name;return m};
+ const cura=(b,v)=>{
+  ["map","normalMap","roughnessMap"].forEach(k=>{if(v[k])v[k].anisotropy=16});const n=((v.name||"")+" "+(b.name||"")).toLowerCase(),nm=(v.name||b.name||"").toLowerCase();
+  if(/body|skin|pelle|corpo|face|head(?!band)/.test(nm)&&v.map){
+   const m=base(v,{clearcoat:.1,clearcoatRoughness:.4,specularIntensity:.75,sheen:.2,sheenRoughness:.45,sheenColor:new T.Color("#ffb9a0"),ior:1.42}),gr=granaT;
+   m.onBeforeCompile=s=>{s.uniforms.uGr={value:gr};s.vertexShader="varying vec2 vPel;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvPel=uv;");
+    s.fragmentShader="varying vec2 vPel;uniform sampler2D uGr;\n"+s.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n{vec3 p=-vViewPosition;vec3 sx=dFdx(p),sy=dFdy(p);float h=texture2D(uGr,vPel*46.).r*.00026;vec2 d=vec2(texture2D(uGr,(vPel+dFdx(vPel))*46.).r*.00026-h,texture2D(uGr,(vPel+dFdy(vPel))*46.).r*.00026-h);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float de=dot(sx,r1);if(!gl_FrontFacing)de=-de;normal=normalize(abs(de)*normal-sign(de)*(d.x*r1+d.y*r2));}")
+     .replace("#include <lights_physical_pars_fragment>",SSS(T))};
+   m.customProgramCacheKey=()=>"pelleMia";return m}
+  if(/stocking|tights|calz|collant|nylon/.test(n)&&(v.transparent||v.alphaTest)){
+   const m=base(v,{transparent:true,alphaTest:.02,depthWrite:true,side:T.FrontSide,sheen:.25,sheenRoughness:.35,sheenColor:new T.Color("#ffffff").multiplyScalar(.35)});
+   m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>","{float nv=abs(dot(normalize(normal),normalize(vViewPosition)));diffuseColor.a=min(1.,diffuseColor.a*(1.+.9*pow(1.-nv,2.)));}\n#include <opaque_fragment>")};m.customProgramCacheKey=()=>"calzaMia";return m}
+  if(/hair|capell|\bcap\b|ponytail|bangs|fringe/.test(nm)){v.userData.doppio=true;return base(v,{transparent:false,alphaTest:.55,side:T.DoubleSide,roughness:.46,anisotropy:.75,anisotropyRotation:Math.PI/2,specularIntensity:.55,envMapIntensity:.5})}
+  if(/lash|brow|ciglia/.test(nm)){v.transparent=true;v.depthWrite=false;v.alphaTest=.02;v.side=T.DoubleSide;b.castShadow=false;return v}
+  if(/glass|cornea|eyewet|tear/.test(nm)){const m=new T.MeshPhysicalMaterial({color:"#000000",transparent:true,blending:T.AdditiveBlending,roughness:.07,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:2,depthWrite:false});m.name=v.name;b.castShadow=false;return m}
+  if(/eye|occhi|iris|sclera/.test(nm)){b.castShadow=false;b.receiveShadow=false;v.roughness=Math.min(.35,v.roughness===undefined?1:v.roughness);v.roughnessMap=null;v.needsUpdate=true;return v}
+  if(v.isMeshStandardMaterial&&!v.isMeshPhysicalMaterial&&v.map&&!v.metalnessMap&&!v.metalness)return base(v,{sheen:.3,sheenRoughness:.55,sheenColor:new T.Color("#ffffff").multiplyScalar(.4)});
+  return v};
+ mesh.forEach(b=>{if(Array.isArray(b.material)){b.material=b.material.map(v=>cura(b,v));return}const v=b.material;b.material=cura(b,v);
+  // Capelli in due passate: ciocche piene davanti, punte sfumate dopo
+  if(v.userData.doppio){const m2=b.material.clone();m2.transparent=true;m2.alphaTest=.03;m2.depthWrite=false;m2.specularIntensity=.12;m2.envMapIntensity=.15;m2.anisotropy=0;m2.roughness=.85;const c=b.isSkinnedMesh?new T.SkinnedMesh(b.geometry,m2):new T.Mesh(b.geometry,m2);c.name=b.name+"_punte";c.position.copy(b.position);c.quaternion.copy(b.quaternion);c.scale.copy(b.scale);if(b.isSkinnedMesh)c.bind(b.skeleton,b.bindMatrix);if(b.morphTargetInfluences)c.morphTargetInfluences=b.morphTargetInfluences;c.frustumCulled=false;c.renderOrder=3;c.receiveShadow=true;b.parent.add(c)}})}
+
 // ---------- Capelli ----------
 // Riflesso lungo il filo (Kajiya-Kay), con due lobi e radici più scure
 const KK=`
@@ -251,5 +282,5 @@ function catena(T,E,r,scena,camera){
  c.addPass(new E.RenderPass(scena,camera));c.addPass(bl);c.addPass(new E.OutputPass());
  return{misura(w,h,p){c.setPixelRatio(p);c.setSize(w,h)},disegna(){c.render()},via(){c.passes.forEach(p=>p.dispose&&p.dispose());rt.dispose();c.dispose()}}}
 
-window.MATERIA={LIV,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
+window.MATERIA={LIV,vesti3,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
 })();
