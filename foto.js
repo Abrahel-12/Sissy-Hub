@@ -425,4 +425,84 @@ async function avvio(){
  caricato=true;
  if(tab==="armadio")mostra(true)}
 avvio();
+ // Controllo: categoria del prodotto e analisi della foto
+const REPARTI={Abiti:/dress|gown/,Top:/\btops?\b|blouse|shirt|\btees?\b|sweater|cardigan|tank|cami|corset|bustier|knit|tunic/,Gonne:/skirt/,Lingerie:/intimate|lingerie|\bbras?\b|pant(y|ies)|underwear|robe|sleep|night|pajama|chemise|shapewear|corset|garter/,Calze:/sock|hosiery|tights|stocking|leg.?warmer/,Scarpe:new RegExp(SCA+"|bootie|mule|stiletto|wedge"),Accessori:new RegExp(ACC+"|accessor|headband|choker|pendant|tiara|hair"),Beauty:new RegExp(BEA+"|beauty|eye|lip|nail|face|brush|blush|foundation|perfume|bath|body|lash")};
+const MINIMI={Abiti:.38,Top:.4,Gonne:.42,Lingerie:.24,Calze:.18,Scarpe:.24,Accessori:.07,Beauty:.14};
+const COLORE_EN={n:"black",b:"white",g:"grey",r:"pink",f:"fuchsia",o:"red",h:"burgundy",p:"coral",k:"brown",s:"nude",y:"yellow",d:"gold",e:"green",z:"turquoise",u:"blue",v:"purple",l:"lilac"};
+function secchio(r,g,b){
+ r/=255;g/=255;b/=255;
+ const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m,s=d?d/(1-Math.abs(2*l-1)):0;
+ if(l<.16)return"n";
+ if(s<.13||d<.06)return l>.84?"b":l<.27?"n":"g";
+ let h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;
+ if(h<14||h>=345)return l<.27?"h":l>.66?"r":"o";
+ if(h<42)return l<.42?"k":l>.7?"s":"p";
+ if(h<68)return l<.5?"d":"y";
+ if(h<160)return"e";
+ if(h<196)return"z";
+ if(h<252)return"u";
+ if(h<292)return l>.64?"l":"v";
+ return l>.68?"r":l<.27?"h":"f"}
+async function esamina(x,s){
+ let img;
+ try{const r=await fetch(x.u);if(!r.ok)return null;img=await r.blob()}catch(e){return{}}
+ const u=URL.createObjectURL(img);
+ try{
+  const i=new Image();i.src=u;await i.decode();
+  const L=80,sc=L/Math.max(i.naturalWidth,i.naturalHeight),w=Math.max(8,Math.round(i.naturalWidth*sc)),h=Math.max(8,Math.round(i.naturalHeight*sc));
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);
+  const d=g.getImageData(0,0,w,h).data,a=[0,1,2].map(k=>(d[k]+d[(w-1)*4+k]+d[(h-1)*w*4+k]+d[(h*w-1)*4+k])/4);
+  let x0=w,x1=-1,y0=h,y1=-1,n=0,tratti=0;const conta={};
+  for(let y=0;y<h;y++){
+   let dentro=false;
+   for(let q=0;q<w;q++){
+    const p=(y*w+q)*4,pieno=Math.abs(d[p]-a[0])+Math.abs(d[p+1]-a[1])+Math.abs(d[p+2]-a[2])>36;
+    if(pieno){
+     n++;if(q<x0)x0=q;if(q>x1)x1=q;if(y<y0)y0=y;if(y>y1)y1=y;
+     if(!dentro)tratti++;
+     const z=secchio(d[p],d[p+1],d[p+2]);conta[z]=(conta[z]||0)+1}
+    dentro=pieno}}
+  if(n<w*h*.03)return null;
+  const bw=x1-x0+1,bh=y1-y0+1,pieno=n/(bw*bh),forma=bh/bw,righeMedie=tratti/bh;
+  if(pieno<MINIMI[s])return null;
+  if(s==="Abiti"&&forma<1.15)return null;
+  if(s==="Top"&&(forma<.55||forma>2.4))return null;
+  // Scritte e loghi hanno molti tratti separati su ogni riga
+  if(!["Accessori","Calze","Lingerie"].includes(s)&&righeMedie>3.1)return null;
+  try{await(await caches.open(CASSA)).put(indirizzo(x.id),new Response(img,{headers:{"Content-Type":img.type||"image/jpeg"}}));archivio.add(x.id)}catch(e){}
+  return{col:Object.entries(conta).sort((p,q)=>q[1]-p[1])[0][0]}
+ }catch(e){return null}finally{URL.revokeObjectURL(u)}}
+// Questa versione sostituisce quella scritta più in alto
+async function completaRicerca(s,r){
+ const sez=cat[s],nuovi=[],pieno=()=>nuovi.length>=PER_RICERCA||sez.l.length>=PER_SEZIONE;
+ for(let pag=0;pag<4&&!pieno();pag++){
+  const pagina=await ricerca(r.q,pag),cand=pagina.filter(x=>buono(x,s,r)&&REPARTI[s].test(x.c));
+  for(let i=0;i<cand.length&&!pieno();i+=4){
+   const gruppo=cand.slice(i,i+4).filter(x=>!sez.l.some(y=>y.id===x.id||y.t===x.t)),esiti=await Promise.all(gruppo.map(x=>esamina(x,s)));
+   if(cat[s]!==sez)return;
+   gruppo.forEach((x,j)=>{
+    const e=esiti[j];
+    if(!e||pieno()||sez.l.some(y=>y.id===x.id||y.t===x.t))return;
+    const noto=TINTE.some(t=>t[0].test(x.t)),testo=noto||!e.col?x.t:x.t+" "+COLORE_EN[e.col];
+    const y={...battezza({...x,t:testo},r,new Set(sez.l.map(z=>z.n))),i:x.i,id:x.id,t:x.t,q:r.q,u:x.u,o:x.o};
+    sez.l.push(y);nuovi.push(y)})}
+  if(pagina.length<BLOCCO)break}
+ if(cat[s]!==sez)return;
+ sez.f.push(r.q);LIB[s]=sez.l.length?sez.l:ORIGINALI[s];
+ salvaSez(s);nuovi.forEach(archivia);mostraNuovi(s,nuovi)}
+const scheda1=scheda;
+scheda=function(n,c){
+ scheda1(n,c);
+ if(voce(n,c))el("button","Non c'entra: togli dalla collezione","link",app,()=>{
+  const l=cat[c].l,i=l.findIndex(x=>x.n===n);
+  if(i>=0)l.splice(i,1);
+  salvaSez(c);mostra()})};
+// La vecchia collezione non era controllata: va ricreata una volta
+const rifai=setInterval(()=>{
+ if(!caricato)return;
+ clearInterval(rifai);
+ try{if(localStorage.getItem("rosahub-controllo")==="1")return;localStorage.setItem("rosahub-controllo","1")}catch(e){return}
+ Object.keys(RICETTE).forEach(s=>{cat[s]=nuovaSez();LIB[s]=ORIGINALI[s];salvaSez(s)});
+ ricerche.clear();mostra(true)},100);
 })();
