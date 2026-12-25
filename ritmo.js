@@ -220,4 +220,102 @@ pagine.madame=function(){
  el("button","Apri","btn",k,()=>apri());
  app.insertBefore(k,app.children[1])};
 mostra();
+ // Esplora Pixabay e aggiungi le foto scelte
+const st2=document.createElement("style");
+st2.textContent=`
+.esplora{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.esplora button{position:relative;border:0;padding:0;background:#0003;overflow:hidden}
+.esplora img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.esplora button:after{content:"";position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#0005;color:#fff;font:700 16px/24px sans-serif;text-align:center}
+.esplora .on:after{content:"✓";background:#d6417f}
+.esplora .on img,.esplora .gia img{opacity:.6}
+.esplora .gia:after{content:"✓";background:#3f8f63}
+.barra-scelta{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3}`;
+document.head.append(st2);
+const SPUNTI=[["Lingerie","woman lingerie"],["Boudoir","woman boudoir"],["Calze","woman stockings"],["Tacchi","woman high heels"],["Corsetti","woman corset"],["Pin-up","pin up woman"],["Raso","woman satin"],["Abiti da sera","woman evening dress"],["Glamour","glamour woman portrait"],["Burlesque","burlesque woman"]];
+const NO_IT=/bambin|ragazzin|neonat|adolescen|scuola|student|figli[ao]|piccola|incinta|gravidanza/;
+const DONNA_IT=/\bdonn[ae]\b|\bmodell[ae]\b|\bsignor[ae]\b/;
+const PREF="rosahub-ritmo-preferite";
+// l: foto che Pixabay non lascia copiare, tenute come collegamento; id: tutte quelle già aggiunte
+let pref={l:[],id:[]};
+try{pref=Object.assign(pref,JSON.parse(localStorage.getItem(PREF)||"{}"))}catch(e){}
+function salvaPref(){try{localStorage.setItem(PREF,JSON.stringify(pref))}catch(e){}}
+async function chiediPix(par){
+ const k=chiavePix();if(!k)throw new Error("Prima inserisci la chiave Pixabay in Orgasm Diet, alla voce Immagini.");
+ let r;
+ try{r=await fetch("https://pixabay.com/api/?"+new URLSearchParams({key:k,image_type:"photo",safesearch:"true",...par}))}
+ catch(e){throw new Error("Connessione a Pixabay non riuscita.")}
+ if(!r.ok)throw new Error(r.status===429?"Troppe richieste: riprova tra un minuto.":"Pixabay non accetta la richiesta (codice "+r.status+").");
+ return(await r.json()).hits||[]}
+const adatta=x=>{
+ const g=String(x.tags||"").toLowerCase(),adulta=DONNA.test(g)||DONNA_IT.test(g);
+ return!NO.test(g)&&!NO_IT.test(g)&&(adulta||!/girl|ragazz/.test(g))};
+async function aggiungiFoto(h){
+ if(pref.id.includes(h.id))return;
+ try{
+  const r=await fetch(h.largeImageURL||h.webformatURL);if(!r.ok)throw 0;
+  const b=await riduci(await r.blob());await usa(true,s=>s.add(b))
+ }catch(e){pref.l.push({id:h.id,u:h.largeImageURL||h.webformatURL,t:Date.now()})}
+ pref.id.push(h.id);salvaPref()}
+async function preferite(){
+ // I collegamenti di Pixabay scadono dopo un giorno: li rinnovo
+ for(const x of pref.l.filter(y=>Date.now()-y.t>7.5e7).slice(0,60)){
+  try{const h=(await chiediPix({id:String(x.id)}))[0];if(h){x.u=h.largeImageURL||h.webformatURL;x.t=Date.now()}}catch(e){break}}
+ salvaPref();
+ return pref.l.filter(y=>Date.now()-y.t<8.6e7).map(y=>y.u)}
+const raccogli0=raccogli;
+raccogli=async function(c){
+ const r=await raccogli0(c);
+ if(c.mie&&pref.l.length){r.l.push(...await preferite());mescola(r.l)}
+ return r};
+
+function esplora(){
+ pulisci();testa("Esplora Pixabay","Tocca le foto che vuoi tenere.","madame");
+ el("button","‹ Torna a Orgasm Diet","link",app,()=>apri());
+ const q=el("input","","",app);q.type="search";q.placeholder="Cerca, es. donna calze nere";q.setAttribute("aria-label","Cerca su Pixabay");
+ const temi=el("div","","chip",app),msg=el("p","","",app),g=el("div","","esplora",app);msg.setAttribute("role","status");
+ const altre=el("button","Altre foto","vuoto",app,()=>carica(true));altre.hidden=true;
+ const barra=el("div","","barra-scelta",app),tieni=el("button","","btn",barra);barra.hidden=true;
+ const link=el("p","Foto fornite da ","",app),a=el("a","Pixabay","",link);a.href="https://pixabay.com/";a.target="_blank";a.rel="noopener";a.style.color="inherit";
+ let ora=null,pagina=1,turno=0;const scelte2=new Map();
+ const conta=()=>{barra.hidden=!scelte2.size;tieni.textContent="Aggiungi "+scelte2.size+" foto"};
+ async function carica(avanti){
+  if(!ora)return;
+  const t=++turno;pagina=avanti?pagina+1:1;if(!avanti)g.replaceChildren();
+  msg.textContent="Cerco…";altre.hidden=true;
+  try{
+   const tutte=await chiediPix({...ora,per_page:"40",page:String(pagina)});
+   if(t!==turno)return;
+   const l=tutte.filter(adatta);
+   l.forEach(h=>{
+    const b=el("button","",pref.id.includes(h.id)?"gia":scelte2.has(h.id)?"on":"",g,()=>{
+     if(b.className==="gia")return;
+     if(scelte2.has(h.id)){scelte2.delete(h.id);b.className=""}else{scelte2.set(h.id,{h,b});b.className="on"}
+     b.setAttribute("aria-pressed",scelte2.has(h.id));conta()});
+    const i=el("img","","",b);i.loading="lazy";i.src=h.webformatURL;i.alt="Foto di "+h.user});
+   msg.textContent=g.children.length?"":"Nessuna foto adatta. Prova con altre parole.";
+   altre.hidden=tutte.length<40
+  }catch(e){if(t===turno){msg.textContent=e.message;if(avanti){pagina--;altre.hidden=false}}}}
+ SPUNTI.forEach(([nome,testo])=>{const b=el("button",nome,"",temi,()=>{
+  [...temi.children].forEach(x=>x.className="");b.className="on";q.value="";ora={q:testo};carica()})});
+ q.onkeydown=e=>{
+  if(e.key!=="Enter"||!q.value.trim())return;
+  [...temi.children].forEach(x=>x.className="");ora={q:q.value.trim().slice(0,90),lang:"it"};q.blur();carica()};
+ tieni.onclick=async()=>{
+  const l=[...scelte2.values()];tieni.disabled=true;
+  for(let i=0;i<l.length;i++){tieni.textContent="Salvo "+(i+1)+" di "+l.length+"…";await aggiungiFoto(l[i].h);l[i].b.className="gia"}
+  scelte2.clear();tieni.disabled=false;conta();petali()};
+ temi.firstChild.click()}
+
+const apri0=apri;
+apri=function(resta){
+ apri0(resta);
+ const k=card("Esplora Pixabay","Cerca nuove foto e aggiungile alle tue."+(pref.id.length?" Ne hai già aggiunte "+pref.id.length+".":""));
+ el("button","Scegli le foto","btn",k,esplora);
+ el("button","Apri il sito","vuoto",k,()=>window.open("https://pixabay.com/","_blank","noopener"));
+ if(pref.l.length)el("button","Rimuovi le foto collegate","link",k,()=>{
+  if(!confirm("Rimuovere le foto tenute come collegamento?"))return;
+  const via=new Set(pref.l.map(x=>x.id));pref={l:[],id:pref.id.filter(x=>!via.has(x))};salvaPref();apri(true)});
+ app.insertBefore(k,app.lastElementChild===k?app.children[app.children.length-2]:null);
+ if(resta===true)app.className="fermo"};
 })();
