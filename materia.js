@@ -39,7 +39,7 @@ function viso(T,S,opz){
  luce(0,.0,.007,.026,.32);luce(0,-.009,.008,.008,.35);luce(0,.048,.032,.018,.22);luce(0,-.066,.011,.008,.22);due(s=>luce(s*.043,.002,.018,.009,.34));
  // Labbra: solchi verticali e superficie più liscia
  r.save();r.clip(lab.tutto);r.fillStyle="rgb(134,"+(opz.gloss?26:74)+",0)";r.fillRect(-.03,-.06,.06,.035);
- for(let i=0;i<420;i++){const x=-.0225+R()*.045,su=R()<.45,y0=su?-.0315:-.0415,y1=su?-.0405:-.053;r.lineWidth=.00006+R()*.00019;r.strokeStyle=R()<.62?"rgba(66,96,0,"+(.18+R()*.32)+")":"rgba(182,60,0,.24)";r.beginPath();r.moveTo(x*.97,y0);r.quadraticCurveTo(x*1.02+(R()-.5)*.0009,(y0+y1)/2,x*(su?1:.86),y1);r.stroke()}r.restore();
+ for(let i=0,M=S>4096?1900:S>2048?1200:700;i<M;i++){const x=-.0225+R()*.045,su=R()<.45,y0=su?-.0315:-.0415,y1=su?-.0405:-.053;r.lineWidth=.00004+R()*R()*.0002;r.strokeStyle=R()<.62?"rgba(52,104,0,"+(.12+R()*.3)+")":"rgba(190,56,0,.2)";r.beginPath();r.moveTo(x*.97,y0);r.quadraticCurveTo(x*1.02+(R()-.5)*.0009,(y0+y1)/2,x*(su?1:.86),y1);r.stroke()}r.restore();
  // Piega delle palpebre
  due(s=>{r.strokeStyle="rgba(70,140,0,.5)";r.lineWidth=.0006;r.beginPath();r.moveTo(s*.0165,.0235);r.bezierCurveTo(s*.022,.0302,s*.036,.0312,s*.047,.0238);r.stroke()});
 
@@ -47,7 +47,7 @@ function viso(T,S,opz){
  t.clearRect(-.1,-.1,.2,.21);
  const tr=opz.trucco===undefined?1:opz.trucco;
  due(s=>{
-  al(t,.15*tr,()=>{sf(t,s*.045,-.007,.024,.015,"#d8506a",s*.5);sf(t,s*.052,-.002,.018,.01,"#d8506a",s*.5)});
+  al(t,.095*tr,()=>{sf(t,s*.045,-.007,.024,.015,"#d8506a",s*.5);sf(t,s*.052,-.002,.018,.01,"#d8506a",s*.5)});
   // Ombretto sfumato
   al(t,.42*tr,()=>{sf(t,s*.034,.0282,.0175,.0068,"#7a3f3c",s*-.05);sf(t,s*.0435,.0258,.0085,.006,"#4d2224",s*.35)});
   al(t,.3*tr,()=>sf(t,s*.026,.0262,.008,.0032,"#f3c9b4"));al(t,.22*tr,()=>sf(t,s*.036,.0143,.013,.0026,"#5b2b2c",s*.05));
@@ -77,7 +77,8 @@ function viso(T,S,opz){
  t.save();t.clip(lab.tutto);t.globalAlpha=op*.8;
  t.strokeStyle=c2;for(let i=0;i<7;i++){t.globalAlpha=op*.17;t.lineWidth=.0009*(i+1);t.stroke(lab.linea)}
  al(t,op*.55,()=>{sf(t,0,-.0475,.0125,.0036,c3);due(s=>sf(t,s*.0062,-.0352,.006,.0021,c3,s*-.25))});al(t,op*.4,()=>due(s=>sf(t,s*.0205,-.0412,.005,.006,c2)));
- for(let i=0;i<260;i++){const x=-.0215+R()*.043,su=R()<.42;t.globalAlpha=.07+R()*.12;t.strokeStyle=R()<.5?c2:c3;t.lineWidth=.0001+R()*.0002;t.beginPath();t.moveTo(x,su?-.032:-.0418);t.lineTo(x*(su?1:.88),su?-.0405:-.0525);t.stroke()}
+ for(let i=0;i<380;i++){const x=-.0225+R()*.045,y=-.0535+R()*.023;al(t,.05+R()*.09,()=>sf(t,x,y,.0008+R()*.0024,.0006+R()*.0014,R()<.55?c2:c3,R()*3))}
+ for(let i=0,M=S>4096?4200:S>2048?2600:1500;i<M;i++){const x=-.0222+R()*.0444,su=R()<.42,cu=(R()-.5)*.0014,l=.35+R()*.65,y0=su?-.0315:-.0412,y1=su?-.0407:-.0528,a=y0+(y1-y0)*R()*(1-l),b=a+(y1-y0)*l;t.globalAlpha=.05+R()*.17;t.strokeStyle=R()<.68?c2:c3;t.lineWidth=.000025+R()*R()*.00013;t.beginPath();t.moveTo(x*(su?.97:1),a);t.quadraticCurveTo(x*(su?1:.95)+cu,(a+b)/2,x*(su?1.01:.87),b);t.stroke()}
  if(opz.labbraImg){const im=opz.labbraImg,w=.0465,h=.0225,k=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;t.globalAlpha=.94;t.save();t.translate(0,-.042);t.scale(1,-1);t.drawImage(im,-iw/2,-ih/2,iw,ih);t.restore();t.globalAlpha=.35;t.strokeStyle="#3a0a14";t.lineWidth=.0007;t.stroke(lab.linea)}
  t.restore();t.globalAlpha=1;
  const tx=(c,srgb)=>{const x=new T.CanvasTexture(c);if(srgb)x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;x.generateMipmaps=true;x.minFilter=T.LinearMipmapLinearFilter;return x};
@@ -210,15 +211,22 @@ const KK=`
  vec3 tg=normalize(vTan);float tl=dot(tg,directLight.direction),sl=sqrt(max(0.,1.-tl*tl));vec3 hh=normalize(directLight.direction+geometryViewDir);
  vec3 t1=normalize(tg+geometryNormal*(-.09+vCas*.1)),t2=normalize(tg+geometryNormal*(.13+vCas*.12));float h1=dot(t1,hh),h2=dot(t2,hh);
  float om=smoothstep(-.35,.55,dot(geometryNormal,directLight.direction));
- vec3 sp=vec3(.115)*pow(sqrt(max(0.,1.-h1*h1)),150.)+material.diffuseColor*1.25*pow(sqrt(max(0.,1.-h2*h2)),34.);
+ vec3 sp=vec3(.095)*pow(sqrt(max(0.,1.-h1*h1)),150.)+material.diffuseColor*.72*pow(sqrt(max(0.,1.-h2*h2)),34.);
+ float fr=smoothstep(-.05,.55,dot(geometryNormal,directLight.direction));
  reflectedLight.directDiffuse+=directLight.color*om*(.35+.65*sl)*BRDF_Lambert(material.diffuseColor);
- reflectedLight.directSpecular+=directLight.color*om*sp*(.35+.65*vLun);`;
+ reflectedLight.directSpecular+=directLight.color*fr*sp*(.35+.65*vLun);`;
 function luceCapelli(T,s,f=1){s.fragmentShader=s.fragmentShader.replace("#include <lights_physical_pars_fragment>",T.ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );",KK.replace("directSpecular+=","directSpecular+="+f.toFixed(2)+"*")).replace("reflectedLight.directSpecular += irradiance * BRDF_GGX_Multiscatter( directLight.direction, geometryViewDir, geometryNormal, material );","").replace("reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );",""))}
 function capelliBase(T,m0,col,mia){
  const m=new T.MeshStandardMaterial({map:m0.map,color:new T.Color(col).multiplyScalar(1.15),roughness:.62,metalness:0,side:T.DoubleSide,alphaTest:.62,envMapIntensity:.3});
  m.onBeforeCompile=s=>{if(mia)s.uniforms.uMia={value:mia};s.vertexShader="varying float vLun,vCas;varying vec3 vTan;\nattribute vec3 aFilo;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=uv.y;vCas=fract(sin(floor(uv.x*170.)*12.9)*43758.5)-.5;{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f+vec3(0.,1e-5,0.));}");
   s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n"+(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=.34+.3*smoothstep(0.,.35,vLun);");luceCapelli(T,s,.18)};
- m.customProgramCacheKey=()=>"cap3"+(mia?1:0);return m}
+ m.customProgramCacheKey=()=>"cap5"+(mia?1:0);return m}
+// La calotta dei capelli segue la testa: niente spigoli sul profilo
+function tonda(T,geo){
+ const P=geo.attributes.position,n=P.count;let su=-9;for(let i=0;i<n;i++)su=Math.max(su,P.getY(i));const cy=su-.098,l=[];let cz=0,m=0;for(let i=0;i<n;i++)if(P.getY(i)>su-.06){cz+=P.getZ(i);m++}cz/=m||1;
+ for(let i=0;i<n;i++){const x=P.getX(i),y=P.getY(i)-cy,z=P.getZ(i)-cz,r=Math.hypot(x,y,z);if(y>-.03)l.push([i,x/r,y/r,z/r,r])}if(l.length>6000)return;
+ const nuovi=l.map(a=>{const p=lis(-.005,.05,a[2]*a[4]);if(p<.01)return a[4];let s=0,t=0;for(const b of l){const c=a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(c<.8)continue;const w=Math.exp((c-1)*42);s+=w*b[4];t+=w}return a[4]+(s/t+.0008-a[4])*p*.85});
+ l.forEach((a,k)=>P.setXYZ(a[0],a[1]*nuovi[k],cy+a[2]*nuovi[k],cz+a[3]*nuovi[k]));P.needsUpdate=true;geo.computeVertexNormals()}
 // Direzione delle ciocche sulla rete: verso le punte, dalla mappa
 function direzione(T,geo){
  const P=geo.attributes.position,U=geo.attributes.uv,n=P.count,a=new Float32Array(n*3),I=geo.index.array;
@@ -240,7 +248,7 @@ function fili(T,geo,mat,col,quanti,seme=3){
  for(let k=0;k<G;k++){const l=[...vi[k]].map(e=>{const x=p[e*3]-p[k*3],y=p[e*3+1]-p[k*3+1],z=p[e*3+2]-p[k*3+2];return[(x*d[k*3]+y*d[k*3+1]+z*d[k*3+2])/(Math.hypot(x,y,z)||1),e]}).sort((a,b)=>b[0]-a[0]);l.slice(0,2).forEach((x,c)=>{if(x[0]>.62)giu[k*2+c]=x[1]});l.slice(-2).reverse().forEach((x,c)=>{if(x[0]<-.62)su[k*2+c]=x[1]})}
  const pos=[],tan=[],nor=[],inf=[],ji=[],jw=[],ind=[],SEG=22,via=(m,k)=>{const a=m[k*2],b=m[k*2+1];return b>=0&&R()<.35?b:a};
  let fatti=0,prove=0;while(fatti<quanti&&prove<quanti*4){prove++;
-  let k=Math.floor(R()*G);if(op[k]<.45||Math.abs(p[k*3])<.0015)continue;const ls=p[k*3]>0?1:-1;const visti=new Set([k]),c=[k];let e=k;
+  let k=Math.floor(R()*G);if(op[k]<.45||Math.abs(p[k*3])<.0004)continue;const ls=p[k*3]>0?1:-1;const visti=new Set([k]),c=[k];let e=k;
   for(let s=0;s<160;s++){e=via(su,e);if(e<0||visti.has(e)||op[e]<.3||p[e*3]*ls<-.0005&&p[e*3+1]>alto0)break;visti.add(e);c.unshift(e)}e=k;
   for(let s=0;s<260;s++){e=via(giu,e);if(e<0||visti.has(e)||op[e]<.12)break;visti.add(e);c.push(e)}
   if(c.length<9)continue;
@@ -259,9 +267,9 @@ function filoMat(T,col,mia){
  const m=new T.MeshStandardMaterial({color:new T.Color(col).multiplyScalar(1.05),roughness:.6,side:T.DoubleSide,envMapIntensity:.3});const px={value:.0005};m.userData.px=px;
  m.onBeforeCompile=s=>{s.uniforms.uPx=px;if(mia)s.uniforms.uMia={value:mia};s.vertexShader="uniform float uPx;attribute vec3 aFilo,aInf;varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.vertexShader.replace("#include <defaultnormal_vertex>","#include <defaultnormal_vertex>\nvLun=aInf.y;vCas=aInf.z;vBor=sign(aInf.x);{vec3 f=aFilo;\n#ifdef USE_SKINNING\nf=vec4(skinMatrix*vec4(f,0.)).xyz;\n#endif\nvTan=normalize(normalMatrix*f);}")
    .replace("#include <project_vertex>","#include <project_vertex>\n{vec3 la=normalize(cross(vTan,normalize(mvPosition.xyz)));float mi=-mvPosition.z*uPx;vPieno=clamp(abs(aInf.x)/mi*1.7,.1,1.);mvPosition.xyz+=la*sign(aInf.x)*(fract(aInf.z*91.7+.5)<=vPieno?max(abs(aInf.x),mi):0.);gl_Position=projectionMatrix*mvPosition;}");
-  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*7.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*=(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8);").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
+  s.fragmentShader=(mia?"uniform sampler2D uMia;\n":"")+"varying float vLun,vCas,vBor,vPieno;varying vec3 vTan;\n"+s.fragmentShader.replace("#include <map_fragment>",(mia?"diffuseColor.rgb=texture2D(uMia,vec2(fract(vCas*97.3+.5),1.-vLun)).rgb;":"")+"diffuseColor.rgb*="+(mia?".94+.2*vCas":"(.6+.45*smoothstep(0.,.25,vLun)+.22*smoothstep(.6,1.,vLun))*(1.+vCas*.8)")+";").replace("#include <alphatest_fragment>","if(diffuseColor.a<.03)discard;").replace("float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;","float faceDirection=1.;");
   s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>","float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;");luceCapelli(T,s)};
- m.customProgramCacheKey=()=>"filo4"+(mia?1:0);return m}
+ m.customProgramCacheKey=()=>"filo6"+(mia?1:0);return m}
 
 // Occhi umidi e profondi
 // Iride tua: l'immagine si stende sul disco, un occhio alla volta
@@ -289,5 +297,5 @@ function catena(T,E,r,scena,camera){
  c.addPass(new E.RenderPass(scena,camera));c.addPass(bl);c.addPass(new E.OutputPass());
  return{misura(w,h,p){c.setPixelRatio(p);c.setSize(w,h)},disegna(){c.render()},via(){c.passes.forEach(p=>p.dispose&&p.dispose());rt.dispose();c.dispose()}}}
 
-window.MATERIA={LIV,vesti3,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
+window.MATERIA={LIV,tonda,vesti3,uvIride,viso,pelle,attributiViso,fitta,capelliBase,direzione,fili,filoMat,occhi,effetti,catena,tinteLabbra,scala};
 })();
