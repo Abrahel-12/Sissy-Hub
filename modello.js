@@ -1,5 +1,6 @@
 (()=>{
 let standard,atelier;
+const usaAtelier=()=>!!(dati.modello?.freya6&&dati.modello?.mio);
 function setMode(D,isV6){
  D.freya6=isV6;D.revisione53=true;D.vetrina=false;D.atelierFreya=isV6;D.freyaLocale=false;D.clip=false;D.idFile=Date.now();
  if(isV6){D.coordinato="A";D.atGonna=true;D.atCalze=true;D.atScarpe=false;D.gia=1;
@@ -1071,11 +1072,9 @@ function camerino(){
 // Gli aggiornamenti in sottofondo (foto dei negozi) non devono chiudere il Camerino aperto
 const mostra0=mostra;mostra=function(r){if(r===true&&app.querySelector(".scena"))return;return mostra0(r)};
 standard=camerinoApri;function camerinoApri(){camerino()}
-const armadio0=pagine.armadio;
-pagine.armadio=function(){armadio0();const b=el("button","Camerino 3D","btn",app,camerino);app.insertBefore(b,app.children[1])};
 const scheda0=scheda;
 scheda=function(n,c){
- scheda0(n,c);
+ scheda0(n,c);if(usaAtelier())return;
  const y=(LIB[c]||[]).find(x=>x.n===n),it={n,c,k:y?y.k:figura(n,c)};
  if(!posto(it))return;
  const b=el("button","Prova sul modello 3D","btn",app,()=>{
@@ -2969,11 +2968,9 @@ function camerino(){
 // Gli aggiornamenti in sottofondo (foto dei negozi) non devono chiudere il Camerino aperto
 const mostra0=mostra;mostra=function(r){if(r===true&&app.querySelector(".scena"))return;return mostra0(r)};
 atelier=camerinoApri;function camerinoApri(){camerino()}
-const armadio0=pagine.armadio;
-pagine.armadio=function(){armadio0();const b=el("button","Camerino 3D","btn",app,camerino);app.insertBefore(b,app.children[1])};
 const scheda0=scheda;
 scheda=function(n,c){
- scheda0(n,c);
+ scheda0(n,c);if(!usaAtelier())return;
  const y=(LIB[c]||[]).find(x=>x.n===n),it={n,c,k:y?y.k:figura(n,c)};
  if(!posto(it))return;
  const b=el("button","Prova sul modello 3D","btn",app,()=>{
@@ -3022,5 +3019,8 @@ cuoci=function(m,w){
  return cuoci0(m,buoni)};
 })();
 
-window.CAMERINO=function(){return dati.modello?.freya6&&dati.modello?.mio?atelier():standard()}
+window.CAMERINO=function(){return usaAtelier()?atelier():standard()};
+const armadio0=pagine.armadio;
+pagine.armadio=function(){armadio0();const b=el("button","Camerino 3D","btn",app,()=>window.CAMERINO());app.insertBefore(b,app.children[1])};
+
 })();
