@@ -350,7 +350,7 @@ function posa(R,p){
   loc[l.ga.d]=W[l.ga.b].q.clone().invert().multiply(qf);W[l.ga.d].q.copy(qf);
   if(l.palla>=0)loc[l.palla]=new T.Quaternion().setFromEuler(new T.Euler(-Math.max(0,p["f"+k][3])*(1-gin)*.95,0,0));
   // Braccia, agganciate al busto
-  const m=p["m"+k].slice();if(R.esterno)m[0]+=(R.freya?.063:.026)*lis(.12,.18,m[0])*Math.exp(-(((m[1]-1.01)/.05)**2));const b3=R.busto,meta=v.set(l.s*m[0]*K,m[1]*K+R.suolo,m[2]*K).clone().sub(rest[b3]).applyQuaternion(W[b3].q).add(W[b3].p),g=p["g"+k];
+  const m=p["m"+k].slice();if(R.esterno)m[0]+=.026*lis(.12,.18,m[0])*Math.exp(-(((m[1]-1.01)/.05)**2));const b3=R.busto,meta=v.set(l.s*m[0]*K,m[1]*K+R.suolo,m[2]*K).clone().sub(rest[b3]).applyQuaternion(W[b3].q).add(W[b3].p),g=p["g"+k];
   due(l.br,meta,new T.Vector3(l.s*g[0],g[1],g[2]).normalize().applyQuaternion(W[b3].q));
   // Spalla: la parte alta segue il braccio senza torcersi
   const Qb=W[b3].q,c=l.br;if(R.TOR&&l.clav>=0){const i=R.TOR["s"+(k?"r":"l")],qc=W[l.clav].q,a0=rest[c.b].clone().sub(rest[c.a]).normalize(),d1=W[c.b].p.clone().sub(W[c.a].p).normalize().applyQuaternion(qc.clone().invert());loc[i]=new T.Quaternion().setFromUnitVectors(a0,d1)}
@@ -450,7 +450,7 @@ function adotta(T,gltf){
  // Gli occhi del personaggio seguono lo sguardo, se hanno le loro ossa
  const oc=occhi.map(b=>({b,q:b.quaternion.clone(),w:b.getWorldQuaternion(new T.Quaternion())})),dq=new T.Quaternion(),eu=new T.Euler();oc.forEach(o=>o.wi=o.w.clone().invert());
  R.batti=(b,sg)=>{pal.forEach(([m,i])=>i.forEach(k=>m.morphTargetInfluences[k]=b));if(sg)oc.forEach(o=>{eu.set(-.22*sg[1],.34*sg[0],0);dq.setFromEuler(eu);o.b.quaternion.copy(o.q).multiply(dq.premultiply(o.wi).multiply(o.w))})};
- if(window.MATERIA&&MATERIA.vesti3&&!ogg.getObjectByProperty("name","B_Under"))MATERIA.vesti3(T,ogg);
+ // Il personaggio esterno conserva i materiali del file.
  return{R,g,vert,alta:bx.max.y,viso:rest[R.testa].y+.07*R.K,busto:rest[R.busto].y+.02,gambe:rest[R.lati[0].ga.b].y,clip:gltf.animations||[]}}
 
 // I materiali semplici dei file FBX diventano fisici, così prendono luci e riflessi della scena
