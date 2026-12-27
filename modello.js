@@ -12,7 +12,7 @@ async function matchV6(f){
  try{const h=new DataView(await f.slice(0,20).arrayBuffer());if(h.getUint32(0,true)!==0x46546c67)return false;
  const n=h.getUint32(12,true);if(n>16777216)return false;
  const g=JSON.parse(await f.slice(20,20+n).text());
- return g.nodes.some(o=>o.extras?.atelier_id==='atelier_freya_8k')&&g.nodes.some(o=>o.extras?.atelier_slot==='Body'&&g.meshes[o.mesh]?.primitives.length===1)&&(g.asset?.extras?.version===6||g.nodes.some(o=>o.extras?.atelier_version===6))
+ return g.nodes.some(o=>o.extras?.atelier_id==='atelier_freya_8k')&&g.nodes.some(o=>o.extras?.atelier_slot==='Body'&&g.meshes[o.mesh]?.primitives.length===1)&&([6,7].includes(g.asset?.extras?.version)||g.nodes.some(o=>[6,7].includes(o.extras?.atelier_version)))
  }catch{return false}
 }
 (()=>{
@@ -1702,7 +1702,7 @@ function atelierDress(B,P,te,wig){
       geom.setAttribute('skinIndex',new T.BufferAttribute(inds,4));geom.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
     }
     if(a.userData.taglioFreya||a.userData.gonna)sfumaPesiFreya(geom,a.userData.taglioFreya||a.userData.gonna);const mesh=new T.SkinnedMesh(geom,material);if(a.userData.taglioFreya)mesh.userData.taglioFreya=a.userData.taglioFreya;if(a.userData.gonna)mesh.userData.gonna=a.userData.gonna;mesh.bind(body.skeleton,body.bindMatrix);mesh.castShadow=!material.transparent;mesh.receiveShadow=true;mesh.frustumCulled=false;
-    mesh.name='Armadio_'+(material.userData.atelierNome||'dettaglio');mesh.renderOrder=material.transparent?3:0;next.push(mesh)
+    mesh.userData.fyHair=!!(a.userData.chioma||a.userData.propria);mesh.name='Armadio_'+(material.userData.atelierNome||'dettaglio');mesh.renderOrder=material.transparent?3:0;next.push(mesh)
  }
  for(const o of layer.children.slice()){
    layer.remove(o);o.geometry.dispose();if(!o.userData.tieni)o.material.dispose()
@@ -2366,7 +2366,155 @@ async function apriScena(box){
  r.localClippingEnabled=true;const magia=creaMagia(scena);
  const taglia=(g,su)=>{const p=new T.Plane(new T.Vector3(0,su?1:-1,0),99);g.traverse(x=>{if(x.material)x.material.clippingPlanes=[p]});g.userData.piano=p};
  const chiudiMagia=()=>{if(vecchio){libera(vecchio.g);vecchio=null}magia.ferma();if(gruppo&&gruppo.userData.piano)gruppo.userData.piano.constant=99};
- let atelierCorrente=null;
+ // Freya: secondary motion in world metres, shared by the garment and its lining.
+function dinamicaFreya(B,cam){
+ const V=()=>new T.Vector3(),cl=(x,a,b)=>Math.max(a,Math.min(x,b)),smooth=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
+ const sk=B.pelle.skeleton,bone=k=>sk.bones[B.boneId(k)],head=bone('spine006'),chest=bone('spine003'),hip=bone('thighl');
+ if(!head||!chest||!hip)return null;
+ const U={},hair=[],surface=[],covered=new WeakSet();
+ const pendulum=(name,b,offset)=>{
+  const x=V(),v=V(),last=V(),vel=V(),pivot=new T.Vector3(...offset),a=V();
+  let ready=false;
+  U[name]={value:x};
+  return {x,v,step(dt,k,damping,gravity,limit,extra,gain){
+   const p=pivot.clone().applyMatrix4(b.matrixWorld);
+   if(!ready||p.distanceTo(last)>.2){last.copy(p);vel.setScalar(0);ready=true}
+   const speed=p.clone().sub(last).multiplyScalar(1/dt).clampLength(0,2.4);
+   a.copy(speed).sub(vel).multiplyScalar(-gain/dt).clampLength(0,12);
+   last.copy(p);vel.copy(speed);a.y-=gravity*9.81;a.add(extra);
+   const count=Math.ceil(dt*120),h=dt/count;
+   for(let j=0;j<count;j++){
+    v.addScaledVector(a,h).addScaledVector(x,-k*h).multiplyScalar(Math.exp(-damping*h));
+    x.addScaledVector(v,h).clampLength(0,limit)
+   }
+  },zero(){v.setScalar(0);x.setScalar(0);ready=false}}
+ };
+ const upper=pendulum('fyUpper',chest,[0,.02,.08]),lower=pendulum('fyLower',hip,[0,0,0]);
+ const locks=[-1,0,1].map((s,i)=>pendulum('fyLock'+i,head,[s*.09,0,-.08]));
+ U.fySelect={value:-1};
+ const css='uniform vec3 fyLock0,fyLock1,fyLock2,fyUpper,fyLower;\nuniform float fySelect;\n';
+ const bend=`
+  float fyT=smoothstep(0.,.52,1.59-position.y);
+  float fyA=smoothstep(-.105,-.012,position.x);
+  float fyB=smoothstep(.012,.105,position.x);
+  vec3 fyDelta=mix(mix(fyLock0,fyLock1,fyA),fyLock2,fyB)*fyT;
+  fyDelta.y+=min(.055,dot(fyDelta.xz,fyDelta.xz)*1.3);
+  fyLight=fyT*(fySelect<-.5?0.:(fySelect<.5?1.-fyA:(fySelect<1.5?fyA-fyB:fyB)));
+ `;
+ const soft=`
+  float fySide=1.-smoothstep(.135,.20,abs(position.x));
+  float fyChest=fySide*smoothstep(1.075,1.23,position.y)*(1.-smoothstep(1.245,1.39,position.y))*smoothstep(-.025,.095,position.z);
+  float fyPelvis=(1.-smoothstep(.165,.23,abs(position.x)))*smoothstep(.68,.87,position.y)*(1.-smoothstep(.89,1.10,position.y));
+  vec3 fyDelta=fyUpper*fyChest+fyLower*fyPelvis;
+ `;
+ const move=`
+  mat3 fyM=mat3(modelMatrix);
+  transformed+=(fyDelta*fyM)/max(vec3(.000001),vec3(dot(fyM[0],fyM[0]),dot(fyM[1],fyM[1]),dot(fyM[2],fyM[2])));
+  #include <project_vertex>`;
+ function patch(m,isHair,depth=false){
+  if(covered.has(m))return;covered.add(m);
+  const old=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.customProgramCacheKey=()=>key+'-fy57-'+isHair+'-'+depth;
+  m.onBeforeCompile=function(sh,r){
+   old.call(this,sh,r);Object.assign(sh.uniforms,U);
+   const vary=isHair?'varying float fyLight;\n':'';
+   sh.vertexShader=css+vary+sh.vertexShader.replace('#include <project_vertex>',(isHair?bend:soft)+move);
+   if(isHair&&!depth)sh.fragmentShader=vary+sh.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=vec3(.30,.135,.055)*fyLight;\n#include <opaque_fragment>');
+  };m.needsUpdate=true
+ }
+ function apply(o,isHair){
+  if(!o.isSkinnedMesh)return;
+  if(isHair)hair.push(o);
+  patch(o.material,isHair);
+  if(o.castShadow&&!o.customDepthMaterial){
+   const m=o.material,depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:m.map,alphaTest:m.alphaTest,alphaMap:m.alphaMap});
+   patch(depth,isHair,true);o.customDepthMaterial=depth;
+   o.geometry.addEventListener('dispose',()=>depth.dispose())
+  }
+ }
+ function dress(){
+  hair.length=0;
+  for(const slot of ['Body','A','B','Gonna','Calze','Hair'])for(const part of B.parts[slot]||[])part.traverse(o=>apply(o,slot==='Hair'));
+  B.layer.traverse(o=>apply(o,!!o.userData.fyHair));
+  surface.length=0;
+  for(const o of hair){
+   const p=o.geometry.attributes.position;
+   for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/460)))if(p.getY(i)<1.53)surface.push([o,i])
+  }
+ }
+ const ray=new T.Raycaster(),plane=new T.Plane(),anchor=V(),goal=V(),sq=V(),tip=V(),base=V(),zero=V();
+ let grab=null,clock=0,rev=-1;
+ const visible=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ function pick(uv){
+  cam.updateMatrixWorld();B.root.updateWorldMatrix(true,true);
+  ray.setFromCamera(new T.Vector2(...uv),cam);
+  let min=Infinity,hit=null;
+  for(const [o,i] of surface){
+   if(!visible(o))continue;
+   const a=o.geometry.attributes.position,x=a.getX(i),t=smooth((1.59-a.getY(i))/.52);
+   if(t<.095)continue;
+   const l=smooth((x+.105)/.093),r=smooth((x-.012)/.093);
+   tip.copy(locks[0].x).lerp(locks[1].x,l).lerp(locks[2].x,r).multiplyScalar(t);
+   tip.y+=Math.min(.055,1.3*(tip.x**2+tip.z**2));
+   o.getVertexPosition(i,sq).applyMatrix4(o.matrixWorld).add(tip);
+   const d=ray.ray.distanceToPoint(sq),z=sq.distanceTo(cam.position),score=d+.022*z;
+   if(d<cl(z*.013,.012,.038)&&score<min){min=score;hit={p:sq.clone(),k:x<-.058?0:x>.058?2:1,t}}
+  }
+  if(!hit)return null;
+  const body=B.pelle,dist=hit.p.distanceTo(cam.position);
+  for(let i=0;i<body.geometry.attributes.position.count;i+=37){
+   body.getVertexPosition(i,sq).applyMatrix4(body.matrixWorld);
+   if(sq.distanceTo(cam.position)<dist-.035&&ray.ray.distanceToPoint(sq)<.024)return null
+  }
+  return hit
+ }
+ function start(id,uv,D){
+  const h=pick(uv);if(!h)return false;
+  plane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(V()),h.p);
+  if(!ray.ray.intersectPlane(plane,anchor))return false;
+  grab={id,k:h.k,t:Math.max(.35,h.t),depth:0};base.copy(locks[h.k].x);goal.copy(base);U.fySelect.value=h.k;
+  return true
+ }
+ function drag(uv,dz=0){
+  if(!grab)return;
+  ray.setFromCamera(new T.Vector2(...uv),cam);
+  grab.depth=cl(grab.depth+dz,-.18,.18);
+  if(ray.ray.intersectPlane(plane,sq))goal.copy(sq).sub(anchor).addScaledVector(plane.normal,grab.depth).multiplyScalar(1/grab.t).add(base).clampLength(0,.27)
+ }
+ function release(D,cancel=false){
+  if(grab&&!cancel){
+   const pins=D.fyPins??={};
+   if(D.fyHold)pins[grab.k]=goal.clone().applyQuaternion(B.root.getWorldQuaternion(new T.Quaternion()).invert()).toArray();
+   else delete pins[grab.k];
+   salva()
+  }
+  grab=null;U.fySelect.value=-1
+ }
+ function step(dt,D){
+  if(!Number.isFinite(dt)||dt<=0)return;dt=cl(dt,.001,.05);clock+=dt;
+  if(grab&&(!D.fyEdit||D.vetrina||rev!==(D.fyReset||0)))release(D,true);
+  rev=D.fyReset||0;
+  B.root.updateWorldMatrix(true,true);
+  const q=B.root.getWorldQuaternion(new T.Quaternion()),front=new T.Vector3(0,0,1).applyQuaternion(q);
+  const g=cl(D.fyGravity??1,0,1.5),wind=D.vento||0;
+  if(D.fyBody!==false){
+   upper.step(dt,370,23,g*.24,.013,zero,.4);lower.step(dt,440,27,g*.18,.01,zero,.32)
+  }else{upper.zero();lower.zero()}
+  locks.forEach((s,i)=>{
+   const pin=D.fyPins?.[i],held=grab?.k===i,free=!held&&!pin;
+   const extra=held?goal.clone():pin?V().fromArray(pin).applyQuaternion(q):V();
+   if(free)extra.set(wind*(2.6+1.6*Math.sin(clock*3+i)),0,-wind*(1+Math.cos(clock*2))).applyQuaternion(q);
+   else extra.multiplyScalar(280);
+   s.step(dt,free?68:280,free?9:30,free?g*.32:0,.27,extra,free?.75:0);
+   const forward=s.x.dot(front);
+   if(forward>.012){s.x.addScaledVector(front,.012-forward);s.v.addScaledVector(front,-Math.max(0,s.v.dot(front)))}
+   s.x.y=cl(s.x.y,-.086,.20)
+  })
+ }
+ return {dress,start,drag,release,step,get id(){return grab?.id}}
+}
+
+ let atelierCorrente=null;const fy=()=>atelierCorrente?.dyn;
  async function adatta(m,t){
   const P=stato3(),te={},capi=Object.values(P.v);await preparaTx();
   const [wig]=await Promise.all([P.v.parrucca&&!P.v.coloreFreya?caricaCapelli(tipoCapelli(P.v.parrucca.n)):null,...capi.map(async it=>{if(!window.FreyaLocale&&!["Parrucche","Beauty"].includes(it.c))te[it.c+"|"+it.n]=await leggiTessuto(it)})]);
@@ -2402,6 +2550,7 @@ async function apriScena(box){
   if(m.vetrina)m.vetrina.visible=!!P.vetrina;
   if(P.vetrina){m.g.position.z=0;m.g.rotation.y=0;A.z=A.ang=0}
   if(m.R){m.R.panni=P.vetrina?[]:trascino(m.atelier);m.R.freya=true}
+  m.dyn??=dinamicaFreya(m.atelier,camera);m.dyn?.dress();
   const el=document.getElementById("mio-info");if(el)el.textContent="Atelier Freya · Armadio attivo. Completo "+(P.coordinato||'A')+".";
  }
  async function importato(t){
@@ -2442,20 +2591,22 @@ async function apriScena(box){
  const sposta=(x,y2)=>{const h=Math.max(1,c.clientHeight),k=2*Math.tan(camera.fov*Math.PI/360)*vd/h,e=camera.matrixWorld.elements;pan.x-=(e[0]*x-e[4]*y2)*k;pan.y-=(e[1]*x-e[5]*y2)*k;pan.z-=(e[2]*x-e[6]*y2)*k;sciolta=true};
  const zoom=k=>{vd=Math.max(.14,Math.min(16,vd*k))};
  c.addEventListener("pointerdown",e=>{dita.set(e.pointerId,[e.clientX,e.clientY]);mosso=0;tocco();try{c.setPointerCapture(e.pointerId)}catch(x){}
+  if(dita.size>1&&fy()?.id!=null)fy().release(stato3(),true);
+  if(dita.size===1&&e.button===0&&!e.altKey&&!e.shiftKey&&!sfilata&&stato3().fyEdit&&!stato3().vetrina&&fy()?.start(e.pointerId,ndc(e),stato3())){c.style.cursor='grabbing';return}
   if(dita.size===1&&e.button===0&&!e.altKey&&!e.shiftKey&&muoviCorpo()&&!sfilata){if(statica()&&gruppo){return}if(TC.prendi(ndc(e))){c.style.cursor="grabbing"}}
   else if(dita.size>1&&TC.presa()){TC.lascia();salva()}});
  c.addEventListener("pointermove",e=>{
   [mira[0],mira[1]]=ndc(e);
   const p=dita.get(e.pointerId);if(!p){if(e.pointerType==="mouse")c.style.cursor=muoviCorpo()&&!sfilata&&!statica()&&TC.punta(mira)?"grab":"move";return}tocco();
   const dx=e.clientX-p[0],dy=e.clientY-p[1];mosso+=Math.abs(dx)+Math.abs(dy);
-  if(TC.presa())TC.muovi(ndc(e));
+  if(fy()?.id===e.pointerId)fy().drag(ndc(e));else if(TC.presa())TC.muovi(ndc(e));
   else if(dita.size===1){if(e.shiftKey||e.buttons===2||e.buttons===4)sposta(dx,dy);else gira3(dx*.0085,dy*.0085)}
   dita.set(e.pointerId,[e.clientX,e.clientY]);
   if(dita.size===2&&!TC.presa()){const [a,b]=[...dita.values()],l=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pinza)zoom(pinza/l);if(medio)sposta(m[0]-medio[0],m[1]-medio[1]);pinza=l;medio=m}});
- const via=e=>{dita.delete(e.pointerId);pinza=0;medio=null;if(TC.presa()){const t=TC.lascia();c.style.cursor="grab";if(t!=="stoffa"){salva();if(vivo&&vivo.suPosa)vivo.suPosa()}}};
- c.addEventListener("pointerup",via);c.addEventListener("pointercancel",via);c.addEventListener("contextmenu",e=>e.preventDefault());c.addEventListener("pointerleave",()=>{if(!TC.presa())TC.punta(null)});
- c.addEventListener("dblclick",e=>{if(!TC.cerca(ndc(e)))inquadra(vista)});
- c.addEventListener("wheel",e=>{e.preventDefault();tocco();const k=e.deltaY*(e.deltaMode?.03:.0011);if(TC.presa()){TC.spingi(-k*.35);TC.muovi(ndc(e))}else zoom(Math.exp(k))},{passive:false});
+ const via=e=>{if(fy()?.id===e.pointerId){fy().release(stato3(),e.type==='pointercancel');c.style.cursor='move'}dita.delete(e.pointerId);pinza=0;medio=null;if(TC.presa()){const t=TC.lascia();c.style.cursor="grab";if(t!=="stoffa"){salva();if(vivo&&vivo.suPosa)vivo.suPosa()}}};
+ c.addEventListener("lostpointercapture",via);c.addEventListener("pointerup",via);c.addEventListener("pointercancel",via);c.addEventListener("contextmenu",e=>e.preventDefault());c.addEventListener("pointerleave",()=>{if(!TC.presa())TC.punta(null)});
+ c.addEventListener("dblclick",e=>{if(!stato3().fyEdit&&!TC.cerca(ndc(e)))inquadra(vista)});
+ c.addEventListener("wheel",e=>{e.preventDefault();tocco();const k=e.deltaY*(e.deltaMode?.03:.0011);if(fy()?.id!=null)fy().drag(ndc(e),-k*.25);else if(TC.presa()){TC.spingi(-k*.35);TC.muovi(ndc(e))}else zoom(Math.exp(k))},{passive:false});
  c.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){if(TC.annulla()){salva();if(vivo.suPosa)vivo.suPosa()}e.preventDefault();return}const k={ArrowLeft:()=>gira3(12*.01,0),ArrowRight:()=>gira3(-.12,0),ArrowUp:()=>gira3(0,.08),ArrowDown:()=>gira3(0,-.08),"+":()=>zoom(.9),"-":()=>zoom(1.1)}[e.key];if(k){k();tocco();e.preventDefault()}});
  let prima=performance.now(),lenti=0,scatta=null;
  (function gira(){
@@ -2467,10 +2618,10 @@ async function apriScena(box){
   if(gruppo&&nit>1){lenti=gr>.034?lenti+1:Math.max(0,lenti-1);if(lenti>50){nit=Math.max(1,nit-.35);r.setPixelRatio(nit);lw=0;lenti=0}}
   const w=box.clientWidth,h=box.clientHeight;
   if(w&&(w!==lw||h!==lh)){lw=w;lh=h;r.setSize(w,h,false);if(filtro)filtro.misura(w,h,nit);pxH=h;camera.aspect=w/h;camera.updateProjectionMatrix();if(!sciolta)inquadra(vista)}
-  const D=stato3();if(D.posa==="mia"&&!window.TOCCO.buona(D.mia))D.posa="eleganza";const P=D.posa,fermo=ora/1000-ultimoTocco>5&&!sciolta;A.mia=D.mia;const info=P==="mia"?{pouf:D.mia.sedere>.2,cuscino:D.mia.gin>.4}:M3.info[P];
+  const D=stato3();if(D.posa==="mia"&&!window.TOCCO.buona(D.mia))D.posa="eleganza";const P=D.posa,fermo=ora/1000-ultimoTocco>5&&!sciolta&&!D.fyEdit;A.mia=D.mia;const info=P==="mia"?{pouf:D.mia.sedere>.2,cuscino:D.mia.gin>.4}:M3.info[P];
   if(ossa&&!statica()){
    if(P==="passerella"&&A.nome!==P)giro=0;A.nome=P;ossa.vento=(D.vento||0)*(D.vento||0);ossa.mani=TC.mani(ossa);const rel=Math.atan2(Math.sin(giro-A.ang),Math.cos(giro-A.ang)),lontano=Math.abs(rel)>1.25,u=matchMedia("(pointer:fine)").matches?mira:[0,0];
-   const g=D.guarda&&!lontano?[Math.max(-1,Math.min(1,rel*1.05+u[0]*.35)),Math.max(-1,Math.min(1,u[1]*.4+Math.max(-1,Math.min(1,Math.sin(su)*.6))))]:null;
+   const g=D.guarda&&!D.fyEdit&&!lontano?[Math.max(-1,Math.min(1,rel*1.05+u[0]*.35)),Math.max(-1,Math.min(1,u[1]*.4+Math.max(-1,Math.min(1,Math.sin(su)*.6))))]:null;
    if(!calmo||!A.cur||P!==A.pr){A.pr=P;for(let i=0,q=calmo?40:1;i<q;i++){if(mix&&D.clip){if(!mix.en){mix.m.clipAction(mix.c[0]).reset().play();mix.en=true}mix.m.update(dt);A.z=A.ang=0}else {if(mix&&mix.en){mix.m.stopAllAction();mix.en=false;A.cur=null}M3.passo(ossa,A,calmo?.05:dt,{guarda:g,cambio:prossimoLook,aperti:!!scatta})}}
     const po=info&&info.pouf?{y:.478,z:-.34,r:.3}:null;
     gruppo.position.z=A.z;gruppo.rotation.y=A.ang;if(calmo)for(let i=0;i<30;i++)M3.panni(ossa,.017,po);else M3.panni(ossa,dt,po);
@@ -2479,6 +2630,7 @@ async function apriScena(box){
    }}
   else if(gruppo){if(vecchio)chiudiMagia();gruppo.position.z=0;gruppo.rotation.y=0;if(!calmo&&fermo)giro+=dt*.21}
   if(ossa&&!statica()&&P!=="passerella"&&!calmo&&fermo&&vista==="Intera"){const o=.26*Math.sin(ora/1000*.16);giro+=(o-Math.atan2(Math.sin(giro),Math.cos(giro)))*dt*.55}
+  fy()?.step(dt,D);
   if(palco){const i=info;palco.pouf.visible=!!(i&&i.pouf);palco.cus.visible=!!(i&&i.cuscino);palco.anima(ora/1000,calmo?0:dt);palco.luce.position.z=3.9+A.z*.8;palco.luce.target.position.z=A.z}
   om.forEach((m,k)=>{const l=ossa&&ossa.capsule&&!statica()&&P!=="devota"&&ossa.lati[k];m.visible=!!l;if(!l)return;const a=new T.Vector3(),b=new T.Vector3();ossa.bones[l.ga.d].getWorldPosition(a);ossa.bones[l.palla].getWorldPosition(b);m.position.x=(a.x+b.x)/2;m.position.z=(a.z+b.z)/2;m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);m.material.opacity=Math.max(0,1-Math.max(0,b.y-.045)*9)});
   // Viso e busto: la camera segue davvero la testa e le spalle
@@ -2775,6 +2927,18 @@ function camerino(){
   const p=D.pose=D.pose||[];
   if(D.posa==="mia")el("button","Salva questa posa","vuoto",s,()=>{const n=prompt("Che nome diamo a questa posa?","Posa "+(p.length+1));if(!n)return;p.push({n:n.trim()||"Posa",p:window.TOCCO.copiaPosa(D.mia)});salva();disegna(true)});
   if(p.length){el("p","Le tue pose","",s);const c=el("div","","indosso",s);c.style.flexWrap="wrap";p.forEach((x,i)=>{const b=el("div","","capino",c);el("button",x.n,"",b,()=>{D.mia=JSON.parse(JSON.stringify(x.p));metti("mia")});const t=el("button","✕","via",b,()=>{if(confirm("Eliminare «"+x.n+"»?")){p.splice(i,1);salva();disegna(true)}});t.setAttribute("aria-label","Elimina "+x.n)})}
+  if(D.atelierFreya){
+   const f=el("section","","",fo);el("h2","Fisica e capelli","",f);
+   const toggle=(key,on,off,defaultOn=false)=>scelte(f,[[true,on],[false,off]],x=>x===(D[key]??defaultOn),x=>{D[key]=x;salva();disegna(true)});
+   toggle('fyBody','Corpo dinamico','Corpo stabile',true);
+   cursore(f,"Gravità",0,1.5,.05,D.fyGravity??1,perc,x=>{D.fyGravity=x});
+   toggle('fyEdit','Muovi capelli','Ruota normalmente');
+   if(D.fyEdit){
+    toggle('fyHold','Mantieni posizione','Lascia ricadere');
+    el('p','Ruota la modella di spalle trascinando lo sfondo. Afferra i ricci sotto la nuca e trascina a sinistra, al centro o a destra. Usa la rotella per la profondità. Le radici restano ferme.','',f)
+   }
+   el("button","Ripristina capelli","vuoto",f,()=>{D.fyPins={};D.fyReset=Date.now();salva()})
+  }
   const g=el("section","","",fo);el("h2","Movimento","",g);cursore(g,"Vento su capelli e gonne",0,1,.05,D.vento||0,x=>x?perc(x):"fermo",x=>{D.vento=x});
   if(D.posa!=="ferma"&&D.posa!=="mia")scelte(g,[[true,"Ti guarda"],[false,"Sguardo libero"]],x=>x===D.guarda,x=>{D.guarda=x;salva();disegna(true)})},
 
