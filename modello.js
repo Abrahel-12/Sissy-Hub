@@ -687,17 +687,21 @@ async function apriScena(box,disegnaStatoImport=()=>{}){
  const muoviCorpo=()=>{const m=stato3().mani;return m===undefined?matchMedia("(pointer:fine)").matches:m};
  const statica=()=>stato3().posa==="ferma";
  const inquadra=n=>{vista=n;sciolta=false;pan.set(0,0,0);su=Math.atan2(Math.sin(su),Math.cos(su));if(Math.abs(su)>.6)su=.05;const st=box.clientWidth<box.clientHeight*.7?1.12:1;[vy,vd]=n==="Busto"?[quote.busto,1.9]:n==="Viso"?[quote.viso,.95]:n==="Gambe"?[quote.gambe-.06,2.55]:[quote.alta*.52,quote.alta*2.45*st]};
- const libera=g=>{scena.remove(g);g.traverse(x=>{if(x.skeleton&&x.skeleton.boneTexture)x.skeleton.dispose();if(x.geometry)x.geometry.dispose();if(x.material&&!x.userData.tieni){if(x.material.map&&x.material.map.isCanvasTexture&&!x.material.map.userData.tieni)x.material.map.dispose();x.material.dispose()}})};
+ const libera=g=>{scena.remove(g);g.traverse(x=>{if(x.skeleton&&x.skeleton.boneTexture)x.skeleton.dispose();if(x.geometry)x.geometry.dispose();if(x.material&&!x.userData.tieni){if(x.material.map?.userData.fodera)x.material.map.dispose();if(x.material.map&&x.material.map.isCanvasTexture&&!x.material.map.userData.tieni)x.material.map.dispose();x.material.dispose()}})};
  function cambiaPalco(){const n=stato3().scena;if(n===palcoN)return;if(palco)palco.via();palcoN=n;palco=M3.scenario(T,scena,r,n,livello3())}
  // Trasformazione: un anello di luce sale e lascia dietro di sé il nuovo abito
  r.localClippingEnabled=true;const magia=creaMagia(scena);
  const taglia=(g,su)=>{const p=new T.Plane(new T.Vector3(0,su?1:-1,0),99);g.traverse(x=>{if(x.material)x.material.clippingPlanes=[p]});g.userData.piano=p};
  const chiudiMagia=()=>{if(vecchio){libera(vecchio.g);vecchio=null}magia.ferma();if(gruppo&&gruppo.userData.piano)gruppo.userData.piano.constant=99};
  async function importato(t){
+  tessutiFreya=null;
   const f=await modelloMio();if(t!==turno||!box.isConnected)return true;if(!f)return false;
   const u=URL.createObjectURL(f);let m;try{const fbx=/\.fbx$/i.test(f.name||"");let dato;if(fbx){const g=await(await caricaFBX()).loadAsync(u);dato={scene:g,animations:g.animations||[]}}else dato=await Carica.loadAsync(u);
    try{m=M3.adotta(T,dato)}catch(e){m=M3.statua(T,dato);m.nota=" Non ha uno scheletro riconoscibile, quindi resta fermo ("+e.message+")."}}finally{URL.revokeObjectURL(u)}
   if(t!==turno||!box.isConnected)return true;
+  const fodere=await vesteFodera(T,m.g);
+  if(t!==turno||!box.isConnected)return true;
+  tessutiFreya=fodere;
   chiudiMagia();if(gruppo)libera(gruppo);gruppo=m.g;ossa=m.R;quote=m;scena.add(gruppo);A.cur=null;mix=m.clip.length?{m:new T.AnimationMixer(gruppo),c:m.clip}:null;
   if(mix)mix.m.clipAction(m.clip[0]).play();
   avviso.remove();inquadra(vista);const e=document.getElementById("mio-info");if(e)e.textContent="In scena il tuo personaggio: "+m.vert.toLocaleString("it-IT")+" vertici"+(m.nota?"."+m.nota:mix?", con "+m.clip.length+" animazioni del file.":".");return true}
@@ -794,6 +798,63 @@ function creaMagia(scena){
 const dbM=()=>new Promise((ok,no)=>{const q=indexedDB.open("rosahub-modello",1);q.onupgradeneeded=()=>q.result.createObjectStore("m");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 async function usaM(sc,f){const d=await dbM();return new Promise((ok,no)=>{const t=d.transaction("m",sc?"readwrite":"readonly"),q=f(t.objectStore("m"));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})}
 const modelloMio=()=>usaM(false,s=>s.get("mio")).catch(()=>null);
+const partiFodera=["Torace","Bacino"];
+let tessutiFreya=null;
+async function vesteFodera(T,g){
+ const found={};
+ g.traverse(o=>{for(const m of [].concat(o.material||[]))for(const p of partiFodera)if(m.name==="Fodera_"+p)found[p]=m});
+ if(!partiFodera.every(p=>found[p]))return null;
+ const api={};
+ for(const p of partiFodera){
+  const m=found[p],original=m.color.clone();
+  api[p]=async value=>{
+   let map=null;
+   if(value?.image){
+    const url=URL.createObjectURL(value.image);
+    try{map=await new T.TextureLoader().loadAsync(url)}finally{URL.revokeObjectURL(url)}
+    map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.wrapS=T.RepeatWrapping;map.userData.fodera=true;
+   }
+   if(m.map?.userData.fodera)m.map.dispose();
+   m.map=map;
+   if(value?.color)m.color.set(value.color);else m.color.copy(original);
+   m.needsUpdate=true;
+  };
+  try{await api[p](await usaM(false,s=>s.get("fodera5-"+p)))}catch(err){console.warn("Fodera",err)}
+ }
+ return api;
+}
+function pannelloFodera(c){
+ const details=el("details","","",c);el("summary","Fodere di Freya V5","",details);
+ el("p","Puoi colorare ogni fascia o caricare un tessuto. I capi indossati possono coprirla. Le scelte restano in questo browser.","",details);
+ for(const p of partiFodera){
+  const box=el("fieldset","","",details);el("legend",p,"",box);
+  const key="fodera5-"+p;
+  const color=el("input","","",box);color.type="color";color.value="#481d2d";color.setAttribute("aria-label","Colore "+p);
+  const file=el("input","","",box);file.type="file";file.accept="image/png,image/jpeg,image/webp";file.setAttribute("aria-label","Tessuto "+p);file.style.maxWidth="100%";
+  const info=el("p","","",box);info.setAttribute("role","status");
+  let value=null;
+  function show(){color.value=value?.color||"#481d2d";info.textContent=value?.image?.name|| (value?.color||"Colore originale")}
+  const reset=el("button","Ripristina "+p.toLowerCase(),"link",box);reset.type="button";
+  box.disabled=true;
+  usaM(false,s=>s.get(key)).then(v=>{value=v;show();box.disabled=false}).catch(()=>{info.textContent="Archivio del browser non disponibile."});
+  async function change(next){
+   const apply=tessutiFreya?.[p];
+   if(!apply){info.textContent="Attendi il caricamento di Freya V5 o importa il GLB V5.";return}
+   box.disabled=true;
+   try{
+    await apply(next);
+    await usaM(true,s=>next?s.put(next,key):s.delete(key));
+    value=next;show();
+   }catch(err){await apply(value).catch(()=>{});info.textContent="Impossibile applicare il tessuto. Controlla immagine e spazio libero."}
+   finally{file.value="";box.disabled=false}
+  }
+  file.onchange=()=>{if(file.files[0])change({image:file.files[0],color:"#ffffff"})};
+  color.onchange=()=>change({...value,color:color.value});
+  reset.onclick=()=>change(null);
+ }
+}
+
+
 function cartaMio(padre,rifai){
  const D=stato3(),c=el("section","","card",padre);el("h2","Il tuo personaggio","",c);
  el("p","Formati: GLB (il migliore), VRM o FBX, con lo scheletro. Da Blender: File, Esporta, glTF 2.0, formato GLB; gli scheletri Rigify vanno bene. Da Maya: esporta in FBX con le texture incorporate. I file .blend e .ma non si aprono nel browser. Solo personaggi adulti.","",c);
@@ -804,6 +865,7 @@ function cartaMio(padre,rifai){
  modelloMio().then(m=>{if(!m||!c.isConnected)return;
   scelte(c,[[false,"Modella del sito"],[true,"Il mio personaggio"]],x=>x===!!D.mio,x=>{D.mio=x;D.freyaLocale=false;D.atelierFreya=false;salva();rifai()});
   scelte(c,[[false,"Pose dell'hub"],[true,"Animazione del file"]],x=>x===!!D.clip,x=>{D.clip=x;salva();rifai()});
+  if(D.mio)pannelloFodera(c);
   el("button","Elimina il mio personaggio","link",c,async()=>{if(!confirm("Eliminare il personaggio da questo browser?"))return;await usaM(true,s=>s.delete("mio"));D.mio=false;salva();rifai()})});
  el("small","Il file resta in questo browser. Non caricarlo su GitHub: i modelli di Humanoit hanno termini propri. Gli abiti della Libreria e la pelle Skyrim si applicano alla modella del sito. Il GLB mantiene i propri oggetti e materiali.","",c)}
 
