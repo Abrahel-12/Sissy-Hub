@@ -4,7 +4,7 @@
 (()=>{
 const FONTE="https://dl.polyhaven.org/file/ph-assets/",cl=(x,a,b)=>Math.max(a,Math.min(b,x)),caso=s=>()=>(s=(s*48271)%2147483647)/2147483647;
 const tela=(w,h=w)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return[c,c.getContext("2d",{willReadFrequently:false})]};
-const MIS={leggera:{c:"1k",n:"1k",r:"1k"},alta:{c:"2k",n:"2k",r:"2k"},massima:{c:"8k",n:"8k",r:"4k"}};
+const MIS={leggera:{c:"1k",n:"1k",r:"1k"},alta:{c:"2k",n:"2k",r:"2k"},massima:{c:"8k",n:"8k",r:"8k"}};
 // nome del file, lato in cm, forza del rilievo, forza del disegno, pieghe
 const STOFFE={raso:["crepe_satin",26.3,.75,.75,.3],microfibra:["bi_stretch",26.4,.6,.7,.12],tela:["stretch_poplin",29,.9,.85,.24],sartoria:["terlenka",26.6,.9,.9,.2],crepe:["crepe_georgette",26.2,.9,.8,.26],maglia:["knitted_fleece",26.8,1.15,.85,.16],velluto:["velour_velvet",28,1,.9,.3],saia:["denim_fabric_06",25.4,1,.75,.26],pelle:["leather_white",30,.75,.55,.2],vernice:["leather_white",30,.12,.0,.22],camoscio:["scuba_suede",28,1,.9,.16],lana:["caban",27.4,1,.9,.24],broccato:["floral_jacquard",25.3,1,.85,.3]};
 const NOMI={auto:"Automatica",raso:"Raso",microfibra:"Microfibra",tela:"Cotone",sartoria:"Tessuto sartoriale",crepe:"Crêpe",maglia:"Maglia",velluto:"Velluto",saia:"Denim",pelle:"Pelle",vernice:"Vernice",camoscio:"Camoscio",lana:"Lana",broccato:"Broccato",pizzo:"Pizzo",tulle:"Tulle",paillettes:"Paillettes"};
@@ -27,8 +27,8 @@ function prendi(T,tp,liv,giri){
  const L=MIS[liv]||MIS.alta,u=(m,q)=>FONTE+"Textures/jpg/"+q+"/"+n+"/"+n+"_"+m+"_"+q+".jpg",metti=(t,i)=>{t.dispose();t.image=i;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true};
  const tris=async(c,no,ro)=>{const [a,b,d]=await Promise.all([immagine(u("diff",c)),immagine(u("nor_gl",no)),immagine(u("rough",ro))]);if(!mag.has(k))return;g.med=media(a,true)||.5;g.medR=media(d,false)||.5;metti(g.det,a);metti(g.nor,b);metti(g.rug,d);g.pronto=true;g.chi.splice(0).forEach(f=>f());if(g.dopo)g.dopo()};
  // Prima una versione leggera, subito; poi quella definitiva
- (async()=>{try{if(liv==="massima")await tris("2k","2k","1k");await tris(L.c,L.n,L.r)}catch(e){if(!g.pronto)g.chi.length=0}})();
- const max=liv==="massima"?6:14;while(mag.size>max){const p=mag.keys().next().value,q=mag.get(p);[q.nor,q.rug,q.det].forEach(t=>t.dispose());mag.delete(p)}
+ (async()=>{try{await tris(L.c,L.n,L.r)}catch(e){if(!g.pronto)g.chi.length=0}})();
+ const max=liv==="massima"?4:14;while(mag.size>max){const p=mag.keys().next().value,q=mag.get(p);[q.nor,q.rug,q.det].forEach(t=>t.dispose());mag.delete(p)}
  return g}
 // Pieghe larghe della stoffa addosso: tensioni e morbidezze, comuni a tutti i capi
 let pieT=null;
@@ -113,7 +113,7 @@ function iride(T,col,liv){
 // ---------- Gioielli ----------
 let graT=null;
 function graffi(T){if(graT)return graT;const S=1024,[c,g]=tela(S),R=caso(91);g.fillStyle="#8c8c8c";g.fillRect(0,0,S,S);for(let i=0;i<2600;i++){const x=R()*S,y=R()*S,a=R()*6.28,l=10+R()*90;g.strokeStyle=R()<.6?"rgba(255,255,255,.12)":"rgba(0,0,0,.12)";g.lineWidth=.5+R()*.9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}graT=new T.CanvasTexture(c);graT.wrapS=graT.wrapT=T.RepeatWrapping;graT.repeat.set(2,2);graT.userData={tieni:true};return graT}
-const metallo=(T,arg)=>new T.MeshPhysicalMaterial({color:arg?"#e9e8ea":"#f0c272",metalness:1,roughness:.34,roughnessMap:graffi(T),envMapIntensity:2.1,clearcoat:.25,clearcoatRoughness:.1});
+const metallo=(T,arg)=>new T.MeshPhysicalMaterial({color:arg?"#e9e8ea":"#f0c272",metalness:1,roughness:.34,roughnessMap:null,envMapIntensity:2.1,clearcoat:.25,clearcoatRoughness:.1});
 const perla=T=>new T.MeshPhysicalMaterial({color:"#f3e8dc",roughness:.24,clearcoat:1,clearcoatRoughness:.12,iridescence:.85,iridescenceIOR:1.35,iridescenceThicknessRange:[180,420],sheen:.5,sheenColor:new T.Color("#ffd9e4"),sheenRoughness:.3,envMapIntensity:1.4});
 const pietra=(T,col)=>{const c=new T.Color(col),h={};c.getHSL(h);if(h.l>.82||h.s<.12)c.set("#dfe9f2");else c.setHSL(h.h,Math.min(1,h.s*1.25),Math.min(.36,h.l*.62));return new T.MeshPhysicalMaterial({color:c,roughness:.03,metalness:.15,ior:2.2,specularIntensity:1,clearcoat:1,clearcoatRoughness:.01,iridescence:.35,iridescenceIOR:1.8,envMapIntensity:4,flatShading:true,emissive:c.clone().multiplyScalar(.12)})};
 // Taglio a brillante: tavola, corona, padiglione
